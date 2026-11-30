@@ -74,6 +74,12 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  async rewrites() {
+    return [
+      // Static link-in-bio page (public/link-in-bio/index.html) at amextechnology.com/link-in-bio.
+      { source: "/link-in-bio", destination: "/link-in-bio/index.html" },
+    ];
+  },
   async headers() {
     return [
       {
