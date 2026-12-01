@@ -681,7 +681,7 @@
 }
 .articleImage {
   position: relative;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 9;
   margin-bottom: 18px;
   overflow: hidden;
   border-radius: 6px;

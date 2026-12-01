@@ -94,7 +94,7 @@ export default function BlogPage() {
             >
               <div className="flex flex-col md:flex-row">
                 {/* Visual */}
-                <div className="w-full md:w-2/5 h-56 md:h-72 relative overflow-hidden flex-shrink-0">
+                <div className="w-full md:w-2/5 aspect-video relative overflow-hidden flex-shrink-0">
                   {featured.image ? (
                     <Image
                       src={featured.image}
@@ -156,7 +156,7 @@ export default function BlogPage() {
                 className="group rounded-2xl border border-[#dadcd1] bg-[#f7f6f2] overflow-hidden hover:border-[#c9cbbf] hover:bg-[#efeee6] transition-all duration-300 flex flex-col"
               >
                 {/* Visual */}
-                <div className="h-44 relative overflow-hidden">
+                <div className="aspect-video relative overflow-hidden">
                   {post.image ? (
                     <Image
                       src={post.image}

@@ -195,7 +195,7 @@ export default async function BlogPostPage({ params }: Props) {
         <article className="pb-24 max-w-7xl mx-auto px-6">
           {post.image && (
             <div className="w-full rounded-2xl border border-[#dadcd1] overflow-hidden mb-12 relative">
-              <div className="relative w-full" style={{ aspectRatio: "16/7", minHeight: 320 }}>
+              <div className="relative w-full" style={{ aspectRatio: "16/9", minHeight: 320 }}>
                 <Image
                   src={post.image}
                   alt={`${post.title} — guide by Amex Technology`}
