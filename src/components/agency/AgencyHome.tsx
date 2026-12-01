@@ -202,7 +202,10 @@ export default function AgencyHome() {
             </Link>
           </div>
           <div className={s.blogGrid}>
-            {blogPosts.slice(0, 3).map((post) => (
+            {[...blogPosts]
+              .sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime())
+              .slice(0, 3)
+              .map((post) => (
               <Link
                 key={post.slug}
                 href={`/blog/${post.slug}`}

@@ -58,7 +58,9 @@ const blogSchema = {
 
 export default function BlogPage() {
   const featured = blogPosts.find((p) => p.featured);
-  const rest = blogPosts.filter((p) => !p.featured);
+  const rest = blogPosts
+    .filter((p) => !p.featured)
+    .sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime());
 
   return (
     <div className="bg-[#f7f6f2] text-[#111111] min-h-screen">
