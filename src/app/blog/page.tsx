@@ -6,6 +6,7 @@ import Footer from "@/components/layout/Footer";
 import CTASection from "@/components/home/CTASection";
 import Breadcrumb from "@/components/ui/Breadcrumb";
 import { blogPosts } from "@/data/blog";
+import { sortBlogPosts } from "@/lib/blogOrder";
 import FixItCTA from "@/components/blog/FixItCTA";
 import { ArrowRight, Clock } from "lucide-react";
 
@@ -58,9 +59,7 @@ const blogSchema = {
 
 export default function BlogPage() {
   // Newest first: the most recently published post is the featured one, the rest follow by date.
-  const sorted = [...blogPosts].sort(
-    (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime(),
-  );
+  const sorted = sortBlogPosts(blogPosts);
   const featured = sorted[0];
   const rest = sorted.slice(1);
 
