@@ -5,11 +5,10 @@ export type HeroBlogPost = Pick<BlogPost, "slug" | "title" | "category" | "readT
 // Runs on the server (page.tsx) so the full blog data, article bodies
 // included, never ships in the client bundle.
 export function pickHeroPosts(all: BlogPost[]): HeroBlogPost[] {
-  const featured = all.find((p) => p.featured) ?? all[0];
-  const others = all
-    .filter((p) => p.slug !== featured.slug)
-    .sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime())
-    .slice(0, 3);
+  // Newest first: the most recently published post leads, then the next three by date.
+  const sorted = [...all].sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime());
+  const featured = sorted[0];
+  const others = sorted.slice(1, 4);
   return [featured, ...others].map(({ slug, title, category, readTime, gradientFrom, gradientTo }) => ({
     slug,
     title,

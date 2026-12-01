@@ -57,10 +57,12 @@ const blogSchema = {
 };
 
 export default function BlogPage() {
-  const featured = blogPosts.find((p) => p.featured);
-  const rest = blogPosts
-    .filter((p) => !p.featured)
-    .sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime());
+  // Newest first: the most recently published post is the featured one, the rest follow by date.
+  const sorted = [...blogPosts].sort(
+    (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime(),
+  );
+  const featured = sorted[0];
+  const rest = sorted.slice(1);
 
   return (
     <div className="bg-[#f7f6f2] text-[#111111] min-h-screen">
