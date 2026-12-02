@@ -1,7 +1,8 @@
 import type { GradeResult } from "./grade";
 
-// Booking page for "book a free call" links (Cal.com). Falls back to the contact page.
-export const BOOKING_URL = process.env.NEXT_PUBLIC_CAL_LINK || "https://amextechnology.com/contact?service=Website";
+// Booking page for "book a free call" links (Calendly).
+import { CALENDLY_URL } from "@/data/company";
+export const BOOKING_URL = CALENDLY_URL;
 
 // Plain-text report emailed to someone who asked for it on /tools/website-grader.
 export function gradeReportText(r: GradeResult, name?: string): string {

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { CalendarCheck, CheckCircle2, Loader2, Mail, Search, XCircle } from "lucide-react";
 import type { GradePreview } from "@/lib/siteGrader/grade";
 
-const BOOKING_URL = process.env.NEXT_PUBLIC_CAL_LINK || "/contact?service=Website";
+import { CALENDLY_URL as BOOKING_URL } from "@/data/company";
 const STEPS = ["Loading your homepage", "Checking phone and speed basics", "Checking what Google sees", "Scoring"];
 const inputCls =
   "min-w-0 px-4 py-3 rounded-xl border border-[#c9cbbf] bg-white text-[#111111] placeholder:text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#9a722a]/50";

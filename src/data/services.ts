@@ -100,6 +100,7 @@ export const services: Service[] = [
     ],
     accentColor: "#B8860B",
     iconName: "MessageSquareQuote",
+    image: "/images/services/answers-in-ai-search.webp",
   },
   {
     slug: "crm-automation",
@@ -150,6 +151,7 @@ export const services: Service[] = [
     ],
     accentColor: "#B8860B",
     iconName: "Palette",
+    image: "/images/services/website-app-design.webp",
   },
   {
     slug: "devops-deployment",
@@ -166,6 +168,7 @@ export const services: Service[] = [
     ],
     accentColor: "#B8860B",
     iconName: "Cloud",
+    image: "/images/services/hosting-maintenance.webp",
     aliases: ["maintenance-support"],
   },
 ];

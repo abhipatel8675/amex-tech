@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Phone, ArrowUpRight, Mail, Clock, Globe, ShieldCheck, MapPin } from "lucide-react";
+import { Phone, ArrowUpRight, Mail, Clock, Globe, ShieldCheck, MapPin, CalendarCheck } from "lucide-react";
 import ContactForm from "@/components/contact/ContactForm";
 import s from "./agency.module.css";
 import {
@@ -10,6 +10,7 @@ import {
   OFFICE_HOURS_NOTE,
   MAP_EMBED_URL,
   MAP_LINK_URL,
+  CALENDLY_URL,
 } from "@/data/company";
 export default function AgencyContact() {
   return (
@@ -42,6 +43,12 @@ export default function AgencyContact() {
             </p>
             <div className="mt-9 space-y-7">
               {[
+                {
+                  icon: CalendarCheck,
+                  title: "Prefer to talk?",
+                  text: "Book a free 30-minute call",
+                  href: "#book",
+                },
                 {
                   icon: Mail,
                   title: "Prefer email?",
@@ -118,6 +125,22 @@ export default function AgencyContact() {
             </p>
             <ContactForm />
           </div>
+        </div>
+      </section>
+      <section id="book" className={s.section} style={{ paddingTop: 0 }}>
+        <div className={s.wrap}>
+          <h2 className="text-2xl tracking-tight mb-2">Book a free 30-minute call.</h2>
+          <p className="text-sm text-[#111111] mb-5">
+            Pick a time that suits you. Times are shown in your own time zone.
+          </p>
+          <iframe
+            title="Book a call with Amex Technology"
+            src={`${CALENDLY_URL}?hide_gdpr_banner=1&background_color=ffffff&primary_color=94712e`}
+            width="100%"
+            height="700"
+            loading="lazy"
+            className="w-full rounded-lg border border-[#dddfd3] bg-white"
+          />
         </div>
       </section>
       <section className={s.section} style={{ paddingTop: 0 }}>

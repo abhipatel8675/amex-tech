@@ -3391,7 +3391,7 @@ From the dropdown, click **Download as zip**. Replit will package your entire pr
 
 The file will be named after your Repl (e.g., \`my-project.zip\`). Depending on project size, 
 
-![Replit three-dot menu showing the 'Download as ZIP' export option](/images/blog/how-to-download-zip-file-from-replit/2.png)
+![Replit three-dot menu showing the 'Download as ZIP' export option](/images/blog/how-to-download-zip-file-from-replit/2.webp)
 
 
 If the option is missing, check:
@@ -3400,7 +3400,7 @@ If the option is missing, check:
 - You're in the editor view, not the cover page
 
 
-![Replit IDE with project files open — ready for ZIP export or GitHub push](/images/blog/how-to-download-zip-file-from-replit/3.png)
+![Replit IDE with project files open — ready for ZIP export or GitHub push](/images/blog/how-to-download-zip-file-from-replit/3.webp)
 
 ## Method 2: Push to GitHub, Then Clone Locally
 
@@ -3447,7 +3447,7 @@ The \`.replit\` and \`replit.nix\` files in the ZIP are Replit-specific configur
 
 ### Step 1: Extract the ZIP
 
-![Extracting a Replit ZIP archive — project files unzipped and opened in VS Code locally](/images/blog/how-to-download-zip-file-from-replit/4.png)
+![Extracting a Replit ZIP archive — project files unzipped and opened in VS Code locally](/images/blog/how-to-download-zip-file-from-replit/4.webp)
 
 On Mac or Windows, double-click the \`.zip\` file to extract it. On Linux or in a terminal:
 
@@ -3651,7 +3651,7 @@ After selecting your preference, click **Add**. Vercel will now show you the exa
 
 ## Step 2: The DNS Records Vercel Requires
 
-![Complete step-by-step infographic for connecting a GoDaddy domain to Vercel with DNS records and SSL](/images/blog/connect-vercel-app-godaddy-domain/2.png)
+![Complete step-by-step infographic for connecting a GoDaddy domain to Vercel with DNS records and SSL](/images/blog/connect-vercel-app-godaddy-domain/2.webp)
 
 Vercel will show you two records (sometimes three, depending on your setup). The standard records for a root + www configuration are:
 
@@ -3715,7 +3715,7 @@ GoDaddy will show a confirmation dialog asking you to review the changes. Confir
 
 ## Step 4: Wait for DNS Propagation
 
-![DNS propagation world map — changes spreading from your registrar to global DNS servers](/images/blog/connect-vercel-app-godaddy-domain/4.png)
+![DNS propagation world map — changes spreading from your registrar to global DNS servers](/images/blog/connect-vercel-app-godaddy-domain/4.webp)
 
 DNS changes do not apply instantly — they propagate across global DNS servers over time. The propagation window is technically up to **48 hours**, but in practice most DNS resolvers pick up changes within **15–60 minutes**.
 
@@ -3742,7 +3742,7 @@ When this returns \`76.76.21.21\`, your A record has propagated to your local DN
 
 ## Step 5: SSL Certificate — Automatic via Let's Encrypt
 
-![Vercel Domains dashboard showing SSL certificate automatically provisioned via Let's Encrypt](/images/blog/connect-vercel-app-godaddy-domain/5.png)
+![Vercel Domains dashboard showing SSL certificate automatically provisioned via Let's Encrypt](/images/blog/connect-vercel-app-godaddy-domain/5.webp)
 
 One of Vercel's best features is **automatic SSL provisioning**. You do not need to buy or configure a certificate separately.
 
@@ -3893,7 +3893,7 @@ The orange/grey distinction is the most common source of confusion for new Cloud
 
 ## Step 1: Create a Cloudflare Account and Add Your Site
 
-![Cloudflare Add a Site dashboard — Step 1 of 4: Enter your root domain to get started](/images/blog/how-to-setup-cloudflare-dns/1.png)
+![Cloudflare Add a Site dashboard — Step 1 of 4: Enter your root domain to get started](/images/blog/how-to-setup-cloudflare-dns/1.webp)
 
 ### Create the Account
 
@@ -3909,7 +3909,7 @@ Cloudflare will prompt you to choose a plan. Select **Free** unless you have a s
 
 ## Step 2: Review Your Imported DNS Records
 
-![Cloudflare DNS Manager showing imported A, CNAME, MX and TXT records with proxy status](/images/blog/how-to-setup-cloudflare-dns/2.png)
+![Cloudflare DNS Manager showing imported A, CNAME, MX and TXT records with proxy status](/images/blog/how-to-setup-cloudflare-dns/2.webp)
 
 Cloudflare performs an automatic scan of your domain's existing DNS records. This is one of its most useful features — it gives you a pre-populated record set to review rather than requiring you to enter everything from scratch.
 
@@ -3932,7 +3932,7 @@ Once you've reviewed and corrected the records, click **Continue**.
 
 ## Step 3: Update Your Nameservers at Your Registrar
 
-![Diagram showing how to replace registrar nameservers with Cloudflare nameservers (abby.ns and ben.ns)](/images/blog/how-to-setup-cloudflare-dns/3.png)
+![Diagram showing how to replace registrar nameservers with Cloudflare nameservers (abby.ns and ben.ns)](/images/blog/how-to-setup-cloudflare-dns/3.webp)
 
 Cloudflare will give you two custom nameserver addresses — something like:
 
@@ -4162,7 +4162,7 @@ In the settings panel, look for the **GitHub** section. If you haven't connected
 
 ### Step 3: Create and Push the Repository
 
-![Publishing a Lovable project repository to GitHub remote — Publish Workflow dialog](/images/blog/how-to-export-code-from-lovable/2.png)
+![Publishing a Lovable project repository to GitHub remote — Publish Workflow dialog](/images/blog/how-to-export-code-from-lovable/2.webp)
 
 Once connected, give your repository a name and select whether it should be public or private. Click **Push to GitHub**. Lovable will initialize a Git repository from your project and push all the generated code to a new GitHub repo under your account.
 
@@ -4172,7 +4172,7 @@ Going forward, changes you make in the Lovable editor can be synced back to GitH
 
 ## Cloning the Repo and Running Locally
 
-![Clone repository, install dependencies, and run dev server — complete local setup workflow](/images/blog/how-to-export-code-from-lovable/3.png)
+![Clone repository, install dependencies, and run dev server — complete local setup workflow](/images/blog/how-to-export-code-from-lovable/3.webp)
 
 With your code on GitHub, getting it running locally takes four commands.
 
@@ -4370,7 +4370,7 @@ This is why developers reach for email delivery services. For years, SendGrid an
 
 ## Creating a Resend Account and Getting Your API Key
 
-![Resend API Keys dashboard — Create API Key button and existing development key](/images/blog/how-to-setup-resend-email/1.png)
+![Resend API Keys dashboard — Create API Key button and existing development key](/images/blog/how-to-setup-resend-email/1.webp)
 
 Go to [resend.com](https://resend.com) and sign up with your GitHub account or email. The onboarding flow is fast — you're in the dashboard within two minutes.
 
@@ -4389,7 +4389,7 @@ On Vercel or any deployment platform, add this as a secret environment variable.
 
 ## Adding and Verifying Your Sending Domain
 
-![Resend Domains dashboard showing SPF, DKIM, and DMARC DNS verification records for a verified domain](/images/blog/how-to-setup-resend-email/3.png)
+![Resend Domains dashboard showing SPF, DKIM, and DMARC DNS verification records for a verified domain](/images/blog/how-to-setup-resend-email/3.webp)
 
 You can send from Resend's shared domain (\`onboarding@resend.dev\`) immediately, but for production you must send from your own domain. This is both a deliverability requirement (Gmail and Outlook increasingly filter mail from shared sender pools) and a branding requirement.
 
@@ -4447,7 +4447,7 @@ That's the only dependency needed for sending emails. For React Email templates 
 
 ## Sending Your First Email With the SDK
 
-![Resend dashboard showing an API POST request and live email preview delivered successfully](/images/blog/how-to-setup-resend-email/2.png)
+![Resend dashboard showing an API POST request and live email preview delivered successfully](/images/blog/how-to-setup-resend-email/2.webp)
 
 With the SDK installed and your API key in environment variables, sending an email takes five lines:
 
@@ -4533,7 +4533,7 @@ const html = await render(<WelcomeEmail name="Jane" loginUrl="https://app.exampl
 
 ## Integrating Resend in a Next.js App Router API Route
 
-![Next.js and Resend developer workflow — API route, email template, dashboard, and Gmail inbox](/images/blog/how-to-setup-resend-email/5.png)
+![Next.js and Resend developer workflow — API route, email template, dashboard, and Gmail inbox](/images/blog/how-to-setup-resend-email/5.webp)
 
 Here is a complete, production-ready API route at \`src/app/api/send/route.ts\`:
 
@@ -4768,7 +4768,7 @@ Keep the **secret key** (\`sb_secret_...\`, or the legacy **service_role** key) 
 
 ## Step 2: Install the SDK and Configure Environment Variables
 
-![Supabase project API Settings showing Project URL, anon public key, and service role key](/images/blog/connect-nextjs-react-with-supabase/image-2.png)
+![Supabase project API Settings showing Project URL, anon public key, and service role key](/images/blog/connect-nextjs-react-with-supabase/image-2.webp)
 
 ![VS Code editor with .env.local file open — NEXT_PUBLIC_SUPABASE_URL and keys configured](/images/blog/connect-nextjs-react-with-supabase/pasted-image-3.png)
 
@@ -5083,7 +5083,7 @@ Realtime respects RLS, so each user only receives changes to rows their SELECT p
 
 ## Step 9: File Uploads With Supabase Storage
 
-![Supabase Storage dashboard alongside real-time database update workflow diagram](/images/blog/connect-nextjs-react-with-supabase/4.png)
+![Supabase Storage dashboard alongside real-time database update workflow diagram](/images/blog/connect-nextjs-react-with-supabase/4.webp)
 
 Create a storage bucket in **Storage → New Bucket**. Set it to private unless files need to be publicly accessible.
 
@@ -5240,7 +5240,7 @@ Click it to start the connection flow. The first time, Lovable will ask you to a
 
 ## Step 2: Authorize Lovable on GitHub
 
-![GitHub authorization screen requesting Lovable repository permissions — Authorize Lovable button](/images/blog/how-to-connect-github-with-lovable/2.png)
+![GitHub authorization screen requesting Lovable repository permissions — Authorize Lovable button](/images/blog/how-to-connect-github-with-lovable/2.webp)
 
 You'll be redirected to GitHub to install and authorize the Lovable app. GitHub asks which account or organization to install it on, and whether to grant access to **all repositories** or **only select repositories**.
 
@@ -5248,7 +5248,7 @@ Choosing "only select repositories" is the safer option — grant access to a si
 
 ## Step 3: Create or Select a Repository
 
-![Lovable Create New Repository screen — repository name, Public/Private toggle, and Create Repository button](/images/blog/how-to-connect-github-with-lovable/3.png)
+![Lovable Create New Repository screen — repository name, Public/Private toggle, and Create Repository button](/images/blog/how-to-connect-github-with-lovable/3.webp)
 
 Back in Lovable, you can now either:
 
@@ -5259,7 +5259,7 @@ Pick a name, choose public or private, and confirm. Lovable performs the first c
 
 ## Step 4: How Two-Way Sync Works
 
-![Two-way synchronization workflow between Lovable, GitHub, and your local developer machine](/images/blog/how-to-connect-github-with-lovable/4.png)
+![Two-way synchronization workflow between Lovable, GitHub, and your local developer machine](/images/blog/how-to-connect-github-with-lovable/4.webp)
 
 After connecting, Lovable and GitHub stay in sync automatically:
 
@@ -5270,7 +5270,7 @@ This is what makes a hybrid workflow possible — non-technical teammates keep p
 
 ## Working Locally After Connecting
 
-![Complete workflow: Lovable Project → Connect GitHub → Clone Repository → Develop Locally → Push → Auto-Sync to Lovable](/images/blog/how-to-connect-github-with-lovable/5.png)
+![Complete workflow: Lovable Project → Connect GitHub → Clone Repository → Develop Locally → Push → Auto-Sync to Lovable](/images/blog/how-to-connect-github-with-lovable/5.webp)
 
 To edit the project on your own machine, clone the repository:
 
@@ -5388,7 +5388,7 @@ In the Lovable editor, click **Publish** (top-right). This pushes your project l
 
 ## Step 2: Add Your Domain in Lovable
 
-![Lovable Domains & Branding screen — Connect Custom Domain button with CNAME and TXT DNS records](/images/blog/how-to-connect-custom-domain-with-lovable/2.png)
+![Lovable Domains & Branding screen — Connect Custom Domain button with CNAME and TXT DNS records](/images/blog/how-to-connect-custom-domain-with-lovable/2.webp)
 
 Open **Project Settings** and find the **Domains** section. Click **Connect domain** (or **Add custom domain**) and enter the exact domain you want to use — for example \`yourbrand.com\` or \`www.yourbrand.com\`.
 
@@ -5396,7 +5396,7 @@ Lovable then shows you the **exact DNS records** to add. Leave this screen open 
 
 ## Step 3: Add the DNS Records at Your Registrar
 
-![DNS records diagram for custom domain: A Record, CNAME, DNS Verification TXT, and SSL Certificate](/images/blog/how-to-connect-custom-domain-with-lovable/3.png)
+![DNS records diagram for custom domain: A Record, CNAME, DNS Verification TXT, and SSL Certificate](/images/blog/how-to-connect-custom-domain-with-lovable/3.webp)
 
 Log into your domain registrar and open its **DNS management** page. Add the records Lovable gave you. Typically that means one of:
 
@@ -5409,7 +5409,7 @@ If your registrar is Cloudflare, set the record to **DNS only** (grey cloud) whi
 
 ## Step 4: Verify and Wait for HTTPS
 
-![Lovable Domain Status dashboard showing Verified & Active with SSL Certificate and HTTPS Enabled](/images/blog/how-to-connect-custom-domain-with-lovable/4.png)
+![Lovable Domain Status dashboard showing Verified & Active with SSL Certificate and HTTPS Enabled](/images/blog/how-to-connect-custom-domain-with-lovable/4.webp)
 
 Back in Lovable, the domain status moves to **verifying**. Once the DNS records are detected, Lovable issues an SSL certificate automatically and your site becomes available over **https://** at your custom domain.
 
@@ -5417,7 +5417,7 @@ DNS changes can take anywhere from a few minutes to 48 hours to propagate, thoug
 
 ## Verifying It Works
 
-![Lovable publishing workflow: Publish Project → Add Custom Domain → Configure DNS → Verify Domain → Enable HTTPS → Website Live](/images/blog/how-to-connect-custom-domain-with-lovable/5.png)
+![Lovable publishing workflow: Publish Project → Add Custom Domain → Configure DNS → Verify Domain → Enable HTTPS → Website Live](/images/blog/how-to-connect-custom-domain-with-lovable/5.webp)
 
 Open your domain in a browser. You should see your Lovable site load with a padlock (valid HTTPS). To confirm the record has propagated, check it with a tool like whatsmydns.net and make sure it resolves to the value Lovable gave you.
 
