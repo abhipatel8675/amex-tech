@@ -123,7 +123,7 @@ export default function HireDevelopersPage() {
               <div>
                 <p className={s.eyebrow}>Good people. Careful work.</p>
                 <h1>
-                  The expertise you need.
+                  Hire developers with the expertise you need.
                   <br />
                   <em>The collaboration you want.</em>
                 </h1>
@@ -155,6 +155,13 @@ export default function HireDevelopersPage() {
                     <Check size={14} /> Clear engagement terms
                   </span>
                 </div>
+                <p className={s.intro}>
+                  Hire by skill:{" "}
+                  <Link href="/hire-nextjs-developer">Next.js developer</Link>,{" "}
+                  <Link href="/hire-react-developer">React developer</Link>,{" "}
+                  <Link href="/supabase-developer">Supabase developer</Link>,{" "}
+                  <Link href="/gohighlevel-expert">GoHighLevel expert</Link>.
+                </p>
               </div>
               <div className={s.hireHeroImage}>
                 <Image
