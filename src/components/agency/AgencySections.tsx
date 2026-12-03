@@ -86,7 +86,7 @@ export function ServiceGrid({ full = false }: { full?: boolean }) {
               <div className={s.serviceImage}>
                 <Image
                   src={service.image}
-                  alt=""
+                  alt={service.title}
                   fill
                   sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 380px"
                 />

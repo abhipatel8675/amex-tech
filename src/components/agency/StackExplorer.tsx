@@ -58,7 +58,7 @@ export default function StackExplorer({ groups }: { groups: ExplorerGroup[] }) {
                 {p.image ? (
                   <Image
                     src={p.image}
-                    alt=""
+                    alt={`${p.title} project screenshot`}
                     fill
                     sizes={i === 0 ? "(max-width: 900px) 100vw, 34vw" : "(max-width: 900px) 50vw, 17vw"}
                   />

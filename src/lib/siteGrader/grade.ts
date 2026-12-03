@@ -33,12 +33,12 @@ export type GradeResult = {
 const CITY_RE = /\b(los angeles|gardena|torrance|long beach|carson|hawthorne|inglewood|compton|redondo beach|manhattan beach|hermosa beach|lawndale|lomita|harbor city|san pedro|wilmington|downey|norwalk|whittier|cerritos|lakewood|bellflower|paramount|south gate|lynwood|huntington park|bell gardens|culver city|santa monica|west hollywood|beverly hills|pasadena|glendale|burbank|alhambra|monterey park|el monte|west covina|arcadia|pomona|anaheim|irvine|santa ana|orange county|riverside|san diego|san jose|san francisco|sacramento|fresno|oakland|[a-z]+,\s*(ca|california)\b)/i;
 const BUILDERS: [RegExp, string][] = [
   [/wixstatic|static\.parastorage/i, "Wix"],
-  [/squarespace/i, "Squarespace"],
-  [/img1\.wsimg\.com|godaddy/i, "GoDaddy"],
-  [/weebly/i, "Weebly"],
-  [/wp-content|wordpress/i, "WordPress"],
-  [/webflow/i, "Webflow"],
-  [/duda|dudaone/i, "Duda"],
+  [/static1\.squarespace\.com|squarespace-cdn\.com|<meta[^>]+generator[^>]+squarespace/i, "Squarespace"],
+  [/img1\.wsimg\.com|<meta[^>]+generator[^>]+(godaddy|starfield)/i, "GoDaddy"],
+  [/editmysite\.com|weeblycloud\.com/i, "Weebly"],
+  [/wp-content|wp-includes|<meta[^>]+generator[^>]+wordpress/i, "WordPress"],
+  [/assets\.website-files\.com|data-wf-page|<meta[^>]+generator[^>]+webflow/i, "Webflow"],
+  [/irp\.cdn-website\.com|dudaone|<meta[^>]+generator[^>]+duda/i, "Duda"],
 ];
 
 const text = (html: string) =>
@@ -60,7 +60,10 @@ export async function gradeSite(input: string): Promise<GradeResult> {
   const description =
     attr(html, /<meta[^>]+name=["']description["'][^>]*content=["']([^"']*)["']/i) ||
     attr(html, /<meta[^>]+content=["']([^"']*)["'][^>]*name=["']description["']/i);
-  const city = (title.match(CITY_RE) ?? body.match(CITY_RE))?.[0] ?? null;
+  const schemaCity = attr(html, /\\?"addressLocality\\?"\s*:\s*\\?"([^"\\]+)/i);
+  const city =
+    (title.match(CITY_RE) ?? body.match(CITY_RE))?.[0] ??
+    (schemaCity && new RegExp(`\\b${schemaCity.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(`${title} ${body}`) ? schemaCity : null);
   const builder = BUILDERS.find(([re]) => re.test(html))?.[1] ?? null;
   const years = [...html.matchAll(/(?:©|&copy;|copyright)\s*(?:\d{4}\s*[-–]\s*)?(20\d{2})/gi)].map((m) => Number(m[1]));
   const footerYear = years.length ? Math.max(...years) : null;
@@ -138,7 +141,7 @@ export async function gradeSite(input: string): Promise<GradeResult> {
       fix: "Add one clear heading, like \"Licensed Plumber in Torrance\".",
     },
     {
-      id: "schema", group: "Getting found on Google", weight: 7, pass: /"@type"\s*:\s*"(LocalBusiness|Plumber|RoofingContractor|HVACBusiness|Electrician|HomeAndConstructionBusiness|GeneralContractor|HousePainter|Locksmith|MovingCompany|ProfessionalService|AutoRepair|Dentist|Restaurant|Store)/i.test(html),
+      id: "schema", group: "Getting found on Google", weight: 7, pass: /"@type"\s*:\s*\[?\s*(?:"[^"]*"\s*,\s*)*"(LocalBusiness|Plumber|RoofingContractor|HVACBusiness|Electrician|HomeAndConstructionBusiness|GeneralContractor|HousePainter|Locksmith|MovingCompany|ProfessionalService|AutoRepair|Dentist|Restaurant|Store)/i.test(html),
       title: "Local business details for Google",
       why: "Structured business data (name, phone, address, hours) helps you appear in map results.",
       fix: "Add LocalBusiness schema with your name, phone, address, hours and service area.",
