@@ -31,6 +31,11 @@ export type GradeResult = {
 };
 
 const CITY_RE = /\b(los angeles|gardena|torrance|long beach|carson|hawthorne|inglewood|compton|redondo beach|manhattan beach|hermosa beach|lawndale|lomita|harbor city|san pedro|wilmington|downey|norwalk|whittier|cerritos|lakewood|bellflower|paramount|south gate|lynwood|huntington park|bell gardens|culver city|santa monica|west hollywood|beverly hills|pasadena|glendale|burbank|alhambra|monterey park|el monte|west covina|arcadia|pomona|anaheim|irvine|santa ana|orange county|riverside|san diego|san jose|san francisco|sacramento|fresno|oakland|[a-z]+,\s*(ca|california)\b)/i;
+// Outside the California list: "Austin, TX" style US/Canada/Australia addresses (case-sensitive so
+// words like "in" or "or" don't count), full state/province names, and large cities worldwide.
+const REGION_CODE_RE = /\b[A-Z][a-z]+(?: [A-Z][a-z]+){0,2},\s*(A[LKZR]|C[AOT]|D[EC]|FL|GA|HI|I[DLNA]|K[SY]|LA|M[EDAINSOT]|N[EVHJMYCD]|O[HKR]|PA|RI|S[CD]|T[NX]|UT|V[TA]|W[AVIY]|ON|QC|BC|AB|MB|SK|NS|NB|NL|PE|NSW|VIC|QLD|WA|SA|TAS|ACT|NT)\b/;
+const WORLD_CITY_RE = /\b(new york|chicago|houston|phoenix|philadelphia|san antonio|dallas|austin|jacksonville|columbus|charlotte|indianapolis|seattle|denver|boston|nashville|portland|las vegas|atlanta|miami|tampa|orlando|minneapolis|detroit|baltimore|toronto|vancouver|montreal|calgary|ottawa|edmonton|london|manchester|birmingham|leeds|glasgow|liverpool|bristol|edinburgh|dublin|sydney|melbourne|brisbane|perth|adelaide|auckland|wellington|dubai|abu dhabi|sharjah|doha|riyadh|singapore|ahmedabad|mumbai|delhi|new delhi|bangalore|bengaluru|hyderabad|chennai|kolkata|pune|surat|vadodara|rajkot|gandhinagar|jaipur|lucknow|indore|chandigarh|noida|gurgaon|gurugram|kochi|nagpur|bhopal|texas|florida|new jersey|ontario|british columbia|queensland|new south wales|victoria|gujarat|maharashtra|karnataka)\b/i;
+
 const BUILDERS: [RegExp, string][] = [
   [/wixstatic|static\.parastorage/i, "Wix"],
   [/static1\.squarespace\.com|squarespace-cdn\.com|<meta[^>]{0,200}generator[^>]{0,200}squarespace/i, "Squarespace"],
@@ -62,7 +67,7 @@ export async function gradeSite(input: string): Promise<GradeResult> {
     attr(html, /<meta[^>]+content=["']([^"']*)["'][^>]*name=["']description["']/i);
   const schemaCity = attr(html, /\\?"addressLocality\\?"\s*:\s*\\?"([^"\\]+)/i);
   const city =
-    (title.match(CITY_RE) ?? body.match(CITY_RE))?.[0] ??
+    (title.match(CITY_RE) ?? body.match(CITY_RE) ?? `${title} ${body}`.match(REGION_CODE_RE) ?? `${title} ${body}`.match(WORLD_CITY_RE))?.[0] ??
     (schemaCity && new RegExp(`\\b${schemaCity.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(`${title} ${body}`) ? schemaCity : null);
   const builder = BUILDERS.find(([re]) => re.test(html))?.[1] ?? null;
   const years = [...html.matchAll(/(?:©|&copy;|copyright)\s*(?:\d{4}\s*[-–]\s*)?(20\d{2})/gi)].map((m) => Number(m[1]));
