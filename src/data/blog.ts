@@ -4008,6 +4008,8 @@ When you set a DNS record in Cloudflare, each record has a **proxy status** togg
 
 For most web traffic (A records, CNAME records for your site), you want the **orange cloud**. For records that should bypass Cloudflare — like MX records for email, or certain third-party verification records — you leave them grey.
 
+**Exception: sites hosted on Vercel.** Vercel recommends connecting directly and setting those records to **DNS only** (grey cloud), because Vercel already runs its own CDN and SSL. See the Vercel section below.
+
 The orange/grey distinction is the most common source of confusion for new Cloudflare users. If your security or performance settings aren't applying, the first thing to check is whether the relevant record is actually proxied.
 
 ## Step 1: Create a Cloudflare Account and Add Your Site
@@ -4020,7 +4022,7 @@ Go to [cloudflare.com](https://cloudflare.com) and sign up for a free account. T
 
 ### Add Your Domain
 
-After logging in, click **Add a Site** from your dashboard. Enter your root domain (e.g., \`yourdomain.com\`) without any subdomain or protocol prefix. Click **Add Site**.
+After logging in, go to **Domains** in the dashboard and select **Onboard a domain**. Enter your root domain (e.g., \`yourdomain.com\`) without any subdomain or protocol prefix, choose to have Cloudflare scan for your existing DNS records, and select **Continue**.
 
 ### Select a Plan
 
@@ -4066,7 +4068,7 @@ These are unique to your account. You need to log into wherever you registered y
 
 The process varies by registrar, but the general steps are:
 
-1. Log into your domain registrar (GoDaddy, Namecheap, Google Domains, etc.)
+1. Log into your domain registrar (GoDaddy, Namecheap, Squarespace, Hostinger, etc.). If DNSSEC is turned on at your registrar, turn it off before changing nameservers, or your domain can stop resolving. You can turn it back on later from Cloudflare.
 2. Find the domain management or DNS settings for your domain
 3. Look for a **Nameservers** section — it may be labeled "Custom DNS", "Change Nameservers", or similar
 4. Delete the existing nameservers (usually 2–4 entries from your registrar)
@@ -4087,7 +4089,9 @@ When this returns Cloudflare's nameservers, the switch is complete.
 
 ## Step 4: Configure SSL/TLS Mode
 
-Once your domain is active in Cloudflare, go to **SSL/TLS** in the left sidebar. The encryption mode you choose here determines how Cloudflare communicates with your origin server.
+Once your domain is active in Cloudflare, go to **SSL/TLS → Overview**. The encryption mode you choose here determines how Cloudflare communicates with your origin server.
+
+Many zones now default to **Automatic SSL/TLS**, where Cloudflare picks the most secure mode your origin supports and never lowers it. If you see **Custom SSL/TLS** instead, choose the mode yourself using the options below. Cloudflare recommends **Full** or **Full (strict)**.
 
 ### Flexible SSL
 
@@ -4118,6 +4122,8 @@ Configuration recommendations:
 - **Include Subdomains:** Enable only if all subdomains serve HTTPS
 - **Preload:** Leave off initially — preloading submits your domain to browser preload lists and is difficult to reverse
 
+On the same **Edge Certificates** page, turn on **Always Use HTTPS** so any \`http://\` request is redirected to \`https://\`.
+
 **Caution:** HSTS is a one-way commitment for the duration of max-age. Don't enable it if there's any chance you'll need to serve HTTP from this domain during that window.
 
 ### Bot Fight Mode
@@ -4128,23 +4134,21 @@ If you have specific integrations that use automated HTTP requests (monitoring t
 
 ## Step 6: Performance Settings
 
-### Brotli Compression
+### Compression (Brotli and Zstandard)
 
-Under **Speed → Optimization**, enable **Brotli**. Brotli is a modern compression algorithm that typically achieves 15–25% better compression ratios than Gzip for text-based assets (HTML, CSS, JavaScript). Supported by all modern browsers, it reduces page weight with zero configuration required.
+You no longer need to switch compression on. Cloudflare compresses text content (HTML, CSS, JavaScript) automatically: on the Free plan it uses Zstandard by default, and on Pro and Business plans it uses Brotli. Older guides tell you to enable a **Brotli** toggle under Speed settings — that toggle is gone. If you need different behaviour, use **Compression Rules**.
 
-### Auto Minify
+### Minify at Build Time (Auto Minify Was Removed)
 
-Also under **Speed → Optimization**, enable minification for JavaScript, CSS, and HTML. Cloudflare strips whitespace, comments, and unnecessary characters from these files before serving them to visitors. This is a zero-risk performance win for most sites.
+Cloudflare's **Auto Minify** setting has been retired, so you won't find it in the dashboard anymore. Minify your files when you build the site instead. Next.js, Vite, Astro and most modern frameworks already do this automatically in production builds, and WordPress caching plugins can do it for WordPress sites.
 
-**Note:** If you're already minifying at build time (which Next.js, Vite, and most modern frameworks do automatically), enabling Cloudflare's minification on top has minimal additional benefit. But it doesn't hurt.
+## Cloudflare + Vercel: Use DNS Only (or Full (Strict) if You Proxy)
 
-## Cloudflare + Vercel: Setting SSL to Full
+If your site is hosted on Vercel, Vercel's own guidance is to **connect directly where possible**: keep your DNS at Cloudflare, but set the records that point to Vercel (the \`@\` A record and the \`www\` CNAME) to **DNS only** (grey cloud). Vercel then handles the CDN, caching and SSL certificate itself, and you avoid two layers of caching and SSL fighting each other.
 
-If you're deploying on Vercel and routing traffic through Cloudflare, there's one critical configuration step that trips up many developers.
+You *can* place Cloudflare's proxy in front of Vercel if you need a Cloudflare-only feature. In that case, set Cloudflare's SSL mode to **Full (Strict)** — never Flexible.
 
-Vercel automatically provisions Let's Encrypt SSL certificates for all deployments — including your custom domain. This means your origin always has a valid, trusted certificate. You should set Cloudflare's SSL mode to **Full (Strict)**.
-
-**Why this matters:** If you leave SSL set to **Flexible**, here's what happens:
+**Why this matters:** If you proxy through Cloudflare with SSL set to **Flexible**, here's what happens:
 
 1. Visitor hits Cloudflare over HTTPS
 2. Cloudflare forwards to Vercel over HTTP
@@ -4172,7 +4176,7 @@ Setting SSL to **Full (Strict)** breaks this loop by having Cloudflare connect t
 
 **Cause:** One record is proxied and one isn't, creating inconsistent SSL behavior.
 
-**Fix:** Ensure consistent proxy status across your A record (\`@\`) and CNAME (\`www\`). Both should be Proxied (orange cloud) for a standard setup.
+**Fix:** Ensure consistent proxy status across your A record (\`@\`) and CNAME (\`www\`). Both should be Proxied (orange cloud) for a standard setup, or both DNS only if the site is hosted on Vercel.
 
 ### Cloudflare Shows "Not Active" After 24 Hours
 
@@ -4183,7 +4187,7 @@ Setting SSL to **Full (Strict)** breaks this loop by having Cloudflare connect t
 ## Frequently Asked Questions
 
 **Do I need to transfer my domain to Cloudflare to use it?**
-No. Cloudflare Registrar is optional. You can keep your domain registered anywhere (GoDaddy, Namecheap, Google Domains) and simply update the nameservers to point to Cloudflare. The registrar and the DNS provider are separate roles.
+No. Cloudflare Registrar is optional. You can keep your domain registered anywhere (GoDaddy, Namecheap, Squarespace and others) and simply update the nameservers to point to Cloudflare. The registrar and the DNS provider are separate roles.
 
 **Will Cloudflare affect my Google Search Console verification?**
 TXT records used for domain verification pass through Cloudflare DNS without issue. As long as the verification TXT record was imported (or you add it manually), Search Console verification works normally.
@@ -4193,6 +4197,9 @@ Yes, through a feature called **Cloudflare for SaaS** or by using CNAME setup (a
 
 **Does enabling the orange cloud hide my real server IP?**
 Yes. When a record is proxied, Cloudflare's IP addresses are returned in DNS queries instead of your origin IP. This is one of the key security benefits — it prevents attackers from targeting your origin directly.
+
+**Should I proxy a Vercel site through Cloudflare?**
+Usually not. Vercel recommends connecting directly, so set the records pointing to Vercel to DNS only (grey cloud) and let Vercel handle SSL and caching. If you do proxy, use the Full (Strict) SSL mode, never Flexible.
 
 **Is the free plan enough for a production site?**
 For most sites, yes. The free plan includes unlimited bandwidth, DDoS protection, the global CDN, free SSL, Bot Fight Mode, and basic firewall rules. The paid plans add more advanced WAF rules, image optimization, analytics, and support. Start with free and upgrade when you hit a specific limitation.
@@ -4214,14 +4221,14 @@ Explore our [software development services](/services), see our [Portfolio](/por
     featured: false,
     image: "/images/blog/how-to-setup-cloudflare-dns/4.webp",
     author: { name: "Amex Technology Team", url: "https://amextechnology.com/about" },
-    updatedAt: "2026-07-15",
+    updatedAt: "2026-12-03",
     keywords: ["Cloudflare", "DNS", "Security", "Performance", "Cloudflare DNS setup", "nameservers"],
     metaTitle: "How to Set Up Cloudflare DNS: Step-by-Step Guide (2026)",
     metaDescription: "Set up Cloudflare DNS from scratch: add your site, update nameservers, configure SSL/TLS, security, and performance. Full 2026 walkthrough.",
     faq: [
       {
         question: "Do I need to transfer my domain to Cloudflare to use it?",
-        answer: "No. Cloudflare Registrar is optional. You can keep your domain registered anywhere (GoDaddy, Namecheap, Google Domains) and simply update the nameservers to point to Cloudflare. The registrar and the DNS provider are separate roles.",
+        answer: "No. Cloudflare Registrar is optional. You can keep your domain registered anywhere (GoDaddy, Namecheap, Squarespace and others) and simply update the nameservers to point to Cloudflare. The registrar and the DNS provider are separate roles.",
       },
       {
         question: "Will Cloudflare affect my Google Search Console verification?",
@@ -4234,6 +4241,10 @@ Explore our [software development services](/services), see our [Portfolio](/por
       {
         question: "Does enabling the orange cloud hide my real server IP?",
         answer: "Yes. When a record is proxied, Cloudflare's IP addresses are returned in DNS queries instead of your origin IP. This is one of the key security benefits — it prevents attackers from targeting your origin directly.",
+      },
+      {
+        question: "Should I proxy a Vercel site through Cloudflare?",
+        answer: "Usually not. Vercel recommends connecting directly, so set the records pointing to Vercel to DNS only (grey cloud) and let Vercel handle SSL and caching. If you do proxy, use the Full (Strict) SSL mode, never Flexible.",
       },
       {
         question: "Is the free plan enough for a production site?",
