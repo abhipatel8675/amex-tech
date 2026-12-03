@@ -393,10 +393,10 @@ export const servicePages: Record<string, ServicePage> = {
   },
 
   "crm-automation": {
-    metaTitle: "GoHighLevel & CRM Automation Services",
+    metaTitle: "GoHighLevel Expert & CRM Automation Services",
     metaDescription:
       "GoHighLevel and HubSpot setup, repair and automation: forms and calls sent to your sales pipeline, automatic text and email follow-up, and checks for lost enquiries.",
-    h1: "GoHighLevel & CRM Automation",
+    h1: "GoHighLevel Expert & CRM Automation",
     intro: [
       "Amex Technology sets up and repairs customer management systems (CRMs) so no enquiry slips through. Website forms and calls go straight into your GoHighLevel or HubSpot pipeline, follow-ups send automatically by text and email, and you can see which sources actually turn into customers.",
       "We also handle the harder connection work most CRM consultants don't: linking custom websites, phone systems and payment tools to your CRM.",
