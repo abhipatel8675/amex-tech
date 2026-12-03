@@ -698,23 +698,24 @@ The "Invalid API key" error means Supabase rejected the \`apikey\` header on you
 
 ## Why It Happens
 
-Every Supabase project has two public-facing keys: the \`anon\` key and the \`service_role\` key. The error shows up when your app sends a key that Supabase can't validate against the project it's pointed at.
+Every Supabase project has a key you can ship to the browser and a key that must stay on your server. Newer projects use a **publishable key** (\`sb_publishable_...\`) and a **secret key** (\`sb_secret_...\`). Older projects also have the legacy JWT-based \`anon\` and \`service_role\` keys, which keep working alongside the new ones until Supabase retires them in early 2027. Only the publishable (or legacy \`anon\`) key is meant to be public. The error shows up when your app sends a key that Supabase can't validate for the project it's pointed at.
 
 ![Broken or missing Supabase API key causing "Database Access Denied"](/images/blog/fix-supabase-invalid-api-key/3.webp)
 
 Common causes:
 
-- **Wrong key type** - using the \`service_role\` key where an \`anon\` key is expected, or vice versa.
+- **Secret key in the browser** - a secret key (\`sb_secret_...\`) is rejected when it's sent from a browser. Client-side code must use the publishable key.
+- **Legacy keys turned off** - if someone disabled the project's legacy \`anon\`/\`service_role\` keys, any app still using them gets this error until it switches to the publishable and secret keys.
 - **Key from a different project** - copy-pasted from an old project or a teammate's \`.env\` file.
 - **Env var not loaded or typo'd** - the variable name is misspelled, or the file isn't picked up by your build tool.
-- **Using the JWT secret instead of the anon key** - the JWT secret is a signing secret, not an API key, and Supabase will reject it outright.
+- **Using the JWT secret instead of an API key** - the JWT secret is a signing secret, not an API key, and Supabase will reject it outright.
 - **Extra whitespace or a trailing newline** - pasting a key from a password manager or terminal often adds an invisible character that breaks the string.
 
 ## The Fix
 
-### 1. Get the correct keys from Project Settings
+### 1. Get the correct keys from the dashboard
 
-In the Supabase dashboard, go to **Project Settings > API**. You'll see the **Project URL**, the **anon public** key, and the **service_role** key. Copy the \`anon\` key for anything that runs in the browser.
+In the Supabase dashboard, open your project and go to **Settings > API Keys** (the **Connect** button at the top of the project also shows the URL and publishable key). Copy the **publishable key** for anything that runs in the browser. If your app still uses the legacy \`anon\` key, you'll find it on the legacy keys tab of the same page.
 
 ![Before and after: missing keys in .env.local versus active keys in the Supabase API console](/images/blog/fix-supabase-invalid-api-key/4.webp)
 
@@ -724,7 +725,7 @@ In a Next.js project, set both values in \`.env.local\`:
 
 \`\`\`bash
 NEXT_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key-here
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_your-key-here
 \`\`\`
 
 Make sure there are no quotes, no trailing spaces, and no line breaks inside the key value. Then initialize the client with those variables:
@@ -734,8 +735,15 @@ import { createClient } from '@supabase/supabase-js';
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!
 );
+\`\`\`
+
+Older projects and tutorials name this variable \`NEXT_PUBLIC_SUPABASE_ANON_KEY\`. The name doesn't matter to Supabase, but it must match exactly between \`.env.local\`, your hosting provider and your code.
+
+\`\`\`ts
+// That's it: the variable names above are the ones Supabase's own Next.js guide uses.
+
 \`\`\`
 
 ![.env.local file open in the editor with NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY flagged as missing](/images/blog/fix-supabase-invalid-api-key/2.webp)
@@ -744,19 +752,19 @@ const supabase = createClient(
 
 Next.js only reads \`.env.local\` on startup. If you edited the file while the server was running, stop it and run \`npm run dev\` again - a hot reload is not enough.
 
-### 4. Never mix up anon and service_role
+### 4. Keep the secret key on the server
 
-The \`anon\` key is safe to expose in the browser and respects Row Level Security. The \`service_role\` key bypasses RLS entirely and must only be used in server-side code (API routes, Edge Functions, cron jobs) - never in client components, and never prefixed with \`NEXT_PUBLIC_\`.
+The publishable key (or legacy \`anon\` key) is safe to expose in the browser and respects Row Level Security. The secret key (or legacy \`service_role\` key) bypasses RLS entirely and must only be used in server-side code (API routes, Edge Functions, cron jobs) - never in client components, and never prefixed with \`NEXT_PUBLIC_\`.
 
 ### 5. Check for hidden whitespace
 
 If you copied the key from a terminal or a shared doc, log its length to check for stray characters:
 
 \`\`\`ts
-console.log(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.length);
+console.log(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.length);
 \`\`\`
 
-A Supabase anon key is a JWT and should be a single continuous string with no line breaks.
+A publishable key starts with \`sb_publishable_\`; a legacy \`anon\` key is a long JWT. Either way it must be a single continuous string with no spaces or line breaks.
 
 ## How to Prevent It
 
@@ -770,11 +778,11 @@ A Supabase anon key is a JWT and should be a single continuous string with no li
 **Why does my key work locally but not in production?**
 Your production environment (Vercel, Netlify, etc.) has its own environment variable settings that are separate from your local \`.env.local\` file - double-check they're set there too.
 
-**Is it safe to expose the anon key in my frontend code?**
-Yes, the anon key is designed to be public and is protected by Row Level Security policies on your tables; the service_role key is the one that must stay secret.
+**Is it safe to expose the publishable key in my frontend code?**
+Yes. The publishable key (and the legacy anon key) is designed to be public and is protected by Row Level Security policies on your tables. The secret key (and the legacy service_role key) is the one that must stay on your server.
 
 **Can rotating my Supabase keys fix this error?**
-Rotating keys in Project Settings > API generates new values, which helps if a key was leaked or corrupted, but you must update every place that key is used or the error will return.
+Creating new keys in Settings > API Keys gives you new values, which helps if a key was leaked or corrupted, but you must update every place that key is used or the error will return.
 
 **Does an expired session cause 'Invalid API key' too?**
 No - an expired session produces a "JWT expired" error, not "Invalid API key"; the two errors point to different problems.
@@ -802,12 +810,12 @@ If your Supabase setup keeps throwing configuration errors, we can help you get 
         answer: "Your production environment (Vercel, Netlify, etc.) has its own environment variable settings that are separate from your local .env.local file - double-check they're set there too.",
       },
       {
-        question: "Is it safe to expose the anon key in my frontend code?",
-        answer: "Yes, the anon key is designed to be public and is protected by Row Level Security policies on your tables; the service_role key is the one that must stay secret.",
+        question: "Is it safe to expose the publishable key in my frontend code?",
+        answer: "Yes. The publishable key (and the legacy anon key) is designed to be public and is protected by Row Level Security policies on your tables. The secret key (and the legacy service_role key) is the one that must stay on your server.",
       },
       {
         question: "Can rotating my Supabase keys fix this error?",
-        answer: "Rotating keys in Project Settings > API generates new values, which helps if a key was leaked or corrupted, but you must update every place that key is used or the error will return.",
+        answer: "Creating new keys in Settings > API Keys gives you new values, which helps if a key was leaked or corrupted, but you must update every place that key is used or the error will return.",
       },
       {
         question: "Does an expired session cause 'Invalid API key' too?",
@@ -3373,7 +3381,7 @@ The honest takeaway: the price looks low, but vague prompts that force constant 
 
 ## Where Bolt.new Falls Short
 
-The demo ends; the product begins. These are the gaps that show up once real users and real data arrive:
+This is where real client work informs the review. The demo ends; the product begins.
 
 - **Production hardening.** Security, input validation, proper auth, and edge cases are where generated code gets thin. A charming prototype is not the same as an app that safely holds customer data.
 - **Complex business logic.** Payments, permissions, and multi-step workflows quickly exceed what prompt-driven generation handles cleanly.
@@ -3397,7 +3405,7 @@ For non-developers who want a working full-stack app fast, Bolt and Lovable lead
 
 ## Is Bolt.new Worth It? Our Verdict
 
-Yes — for the right job. For prototypes, MVPs, and internal tools, Bolt.new is one of the most useful tools available in 2026.
+Yes — for the right job. For prototypes, MVPs, and internal tools, Bolt.new is one of the most useful tools available in 2026, and we happily use it to move fast.
 
 But the last 20% of a project — security, scale, integrations, maintainability — is 80% of the value, and that's exactly where AI builders hand off to real engineering. Use Bolt to move fast, then bring in a developer to ship something solid.
 
