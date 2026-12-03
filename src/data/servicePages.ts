@@ -196,7 +196,7 @@ export const servicePages: Record<string, ServicePage> = {
       { title: "Launch and improve", body: "Live hosting, monitoring and reporting, then improvements based on real use." },
     ],
     projectSlugs: ["hmd", "cypress-bridge", "tryofferiq", "nexus-by-aps", "periscope-email", "goswiftfund"],
-    blogSlugs: ["mvp-development-cost", "saas-mvp-first-customers-india", "lovable-app-to-production-cost", "lovable-app-launch-checklist", "bolt-new-review", "how-to-export-code-from-lovable"],
+    blogSlugs: ["mvp-development-cost", "saas-mvp-first-customers-india", "lovable-app-to-production-cost", "lovable-app-launch-checklist", "bolt-new-review", "how-to-connect-github-with-lovable"],
     faq: [
       {
         question: "What is MVP development?",

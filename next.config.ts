@@ -38,6 +38,8 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // Merged into the GitHub guide (export section) on 2026-12-03.
+      { source: "/blog/how-to-export-code-from-lovable", destination: "/blog/how-to-connect-github-with-lovable", permanent: true },
       // Old location-based page addresses now point to the matching service pages.
       { source: "/los-angeles", destination: "/web-and-ai-development", permanent: true },
       { source: "/la-website", destination: "/trade-business-websites", permanent: true },

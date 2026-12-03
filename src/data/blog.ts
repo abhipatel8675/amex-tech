@@ -419,7 +419,7 @@ Share your current form URL, the services you route, and what happens after some
     "slug": "lovable-app-to-production-cost",
     "title": "Lovable App to Production: What It Costs",
     "excerpt": "What it costs to take a Lovable app to production: audit, harden, port or rebuild price ranges, what usually breaks and how to decide repair or rebuild.",
-    "content": "\nTaking a Lovable app to production usually costs $3,000 to $10,000 for a professional audit, $15,000 to $45,000 to harden the app in place, $25,000 to $70,000 to port it to Next.js and Supabase, and $40,000 to $120,000 for a full rebuild, according to Fora Soft's 2026 cost guide. A second guide, from DEV.co, puts the hardening phase at $8,000 to $45,000 and the whole journey from a B2B SaaS prototype to production at about $20,000 to $55,000. Many apps need only a small part of that, and the right first step is usually a short audit, not a rebuild.\n\nThose numbers come from agencies that sell this work, and agency rates vary a lot by country and team size, so read them as a ceiling for a complex app, not a fixed price. This guide explains what \"production\" actually means, what usually has to be fixed, and how to work out whether your app needs a small repair or a bigger job.\n\n## What \"production ready\" means\n\nA Lovable app that works on your screen is a prototype. It becomes a production app when real customers, real data and real money depend on it. At that point it needs:\n\n- **Secure login and permissions**, so users only see their own data\n- **A correctly configured database**, with row-level security rules that are not missing or too loose\n- **Secrets kept out of the browser**, such as API keys and service tokens\n- **Reliable payments**, with webhooks that handle failures and duplicates\n- **A real domain, hosting and email** that you control\n- **Error handling and monitoring**, so you hear about problems before your customers do\n- **Backups**, and a way to restore them\n- **Code in your own repository**, so you are not locked into one tool\n\nNone of this is glamorous, and most AI builders do not do it for you. That gap is where the cost comes from.\n\n## The four paths and what they cost\n\n[Fora Soft's 2026 cost table](https://www.forasoft.com/blog/article/lovable-app-bugs-fix-cost) splits the work into four options, with typical timelines:\n\n| Path | What it means | Typical cost | Typical time |\n|---|---|---|---|\n| Audit | A developer reviews the code, database and security, and gives you a written plan | $3,000 to $10,000 | 5 to 7 days |\n| Harden in place | Fix the problems inside the existing app and move it to proper hosting | $15,000 to $45,000 | 3 to 6 weeks |\n| Port | Move the app to a standard stack such as Next.js and Supabase | $25,000 to $70,000 | 6 to 10 weeks |\n| Rebuild | Start again, using the prototype as the specification | $40,000 to $120,000 | 10 to 16 weeks |\n\nThe same guide puts ongoing maintenance at $3,000 to $8,000 a month for a live app, which is a retainer-level figure. For a small app, our own rule of thumb is lower, around 15 to 20 percent of the build cost per year, as we explain in our [web app cost guide](/blog/web-app-development-cost).\n\n[DEV.co's guide](https://dev.co/ai-prototype-to-production-cost) gives a different set of ranges: hardening typically lands between $8,000 and $45,000 depending on scope, security fixes cost $6,000 to $20,000 on their own, and an app usually needs two to four weeks of focused work before it holds up to real users. The two guides agree on the shape, and the wide ranges are the honest answer: the cost depends on your app.\n\n## Why the price varies so much\n\n### The size and condition of the code\n\nA 10-screen app with one workflow is a short job. A 60-screen app with several user types, built over months of prompting, is a long one. AI-generated code can also be inconsistent, with the same thing done three different ways, which makes every change slower.\n\n### Security problems\n\nSecurity is usually the biggest variable. A common problem in AI-generated Supabase apps is missing or loose row-level security, which means one user can read another user's data. Fixing this properly takes care and testing. If you are seeing that kind of error, our guide to the [row-level security error in Supabase](/blog/fix-new-row-violates-row-level-security-policy-supabase) explains what it means.\n\n### How much is half-built\n\nPrompting often leaves features that look finished but are not. A form that appears to save but never reaches the database, a payment button with no webhook behind it, an email that is never sent. Finding these takes testing, and fixing them is real development work.\n\n### Hosting and environment\n\nMoving an app off the builder's own hosting onto Vercel or similar involves environment variables, a custom domain and build settings. Builds that pass in the builder and fail on Vercel are common. Our guide to [Vercel builds failing over Supabase environment variables](/blog/fix-vercel-build-fails-supabase-env-variables) covers one frequent cause, and the [white screen after publishing](/blog/fix-lovable-white-screen-build-failed-after-publish) is another.\n\n### Who does the work and where\n\nHourly rates differ widely. Clutch data reported in 2026 puts agencies in India at about $25 to $49 an hour and agencies in the US, Canada and Australia at roughly $100 to $150 an hour. DEV.co estimates, for example, 50 to 110 hours for authentication and 60 to 130 hours for tests on a full SaaS build. The same hours cost very different amounts depending on the team. We compare the two options in [offshore versus local agencies](/blog/offshore-vs-local-web-agency).\n\n## The cost of trying to fix it yourself\n\nMany founders first try to fix problems by prompting the builder again. For small visual changes this works. For deeper problems it often does not: each prompt can change other parts of the app, and the credits and hours add up. At some point you are paying in time and credits for something a developer could have fixed directly.\n\nA useful test: if you have asked the AI to fix the same bug three times and it keeps coming back or breaking something else, stop prompting and get the code looked at.\n\n## Repair or rebuild?\n\nMost apps do not need a rebuild. Use this as a rough guide.\n\n**Repair is usually right when:**\n- The app's main flow works end to end\n- The data model makes sense\n- The problems are concentrated in security, deployment or a few broken features\n- You are happy with how the app looks and behaves\n\n**A rebuild is usually right when:**\n- The data model is wrong and every feature depends on it\n- The code is so tangled that each fix breaks something else\n- You need a different architecture, for example multi-tenant accounts or a mobile app\n- The cost of repair approaches the cost of building it properly\n\nOnly a look at the code can tell you which one you are in, which is why an audit comes first.\n\n## An example budget\n\nSay you have a small Lovable app with login, one main workflow and Stripe payments, and the audit shows security and deployment problems but a sound structure. Using the published ranges above, our own arithmetic gives:\n\n- Audit: $3,000 to $10,000 (Fora Soft)\n- Security fixes: $6,000 to $20,000 (DEV.co)\n- Total to get to a safe launch: about $9,000 to $30,000\n\nThat is well below the $15,000 to $45,000 listed for a full hardening project, because this app does not need everything fixed. It is also not a quote: a smaller app, or a team with lower hourly rates, can come in under these figures, and a larger or messier app will cost more. The point is to see how an audit-first approach lets you pay only for what your app actually needs.\n\n## A sensible order of work\n\n1. **Get your code into your own GitHub account.** If you are on Lovable, our guide to [exporting code from Lovable](/blog/how-to-export-code-from-lovable) shows how. This protects you whatever you decide next.\n2. **Run a quick automated check.** Our free [app checker](/tools/app-checker) scans a live app for exposed API keys, an exposed Supabase service key, SEO problems and slow loading, and gives a score in about 30 seconds. It is a first filter, not a full security audit.\n3. **Get a written audit.** A short review of security, database rules, hosting and code quality, with a prioritized list and a price for each item.\n4. **Fix the critical items first.** Security and data problems come before polish.\n5. **Move to proper hosting and a domain you own.**\n6. **Add monitoring and backups**, then launch to real users.\n\n## What it costs to run once it is live\n\nSeparate from fixing the app, a live app has monthly costs. A typical small app on Vercel and Supabase starts at a modest monthly amount for hosting and the database, plus email, a domain and any paid APIs, which we estimate at roughly $50 to $300 a month at launch depending on traffic and tools. Payment processors such as Stripe also take a percentage of each transaction. If you keep paying for the AI builder on top, include that too.\n\n## Red flags in a quote for fixing an AI-built app\n\n- A single number with no breakdown\n- No audit or code review before the price\n- A promise to \"just make it work\" with no mention of security\n- No plan for who owns the code, hosting and domain\n- No testing included\n- A rebuild proposed without explaining why repair will not work\n\n## Where we can help\n\nIf your Lovable, Bolt or Replit app is breaking, or you are not sure it is safe to put customers on it, we start with a free assessment before any work begins. Our bug fix service covers most fixes within 24 hours, with a short write-up of the root cause and what changed. Start at [Fix your app error in 24 hours](/fix), or run the [app checker](/tools/app-checker) first. For bigger jobs such as hardening or porting an app to Next.js and Supabase, [contact us](/contact) with a link and a short description, and we will tell you honestly whether it needs a repair or a rebuild.\n",
+    "content": "\nTaking a Lovable app to production usually costs $3,000 to $10,000 for a professional audit, $15,000 to $45,000 to harden the app in place, $25,000 to $70,000 to port it to Next.js and Supabase, and $40,000 to $120,000 for a full rebuild, according to Fora Soft's 2026 cost guide. A second guide, from DEV.co, puts the hardening phase at $8,000 to $45,000 and the whole journey from a B2B SaaS prototype to production at about $20,000 to $55,000. Many apps need only a small part of that, and the right first step is usually a short audit, not a rebuild.\n\nThose numbers come from agencies that sell this work, and agency rates vary a lot by country and team size, so read them as a ceiling for a complex app, not a fixed price. This guide explains what \"production\" actually means, what usually has to be fixed, and how to work out whether your app needs a small repair or a bigger job.\n\n## What \"production ready\" means\n\nA Lovable app that works on your screen is a prototype. It becomes a production app when real customers, real data and real money depend on it. At that point it needs:\n\n- **Secure login and permissions**, so users only see their own data\n- **A correctly configured database**, with row-level security rules that are not missing or too loose\n- **Secrets kept out of the browser**, such as API keys and service tokens\n- **Reliable payments**, with webhooks that handle failures and duplicates\n- **A real domain, hosting and email** that you control\n- **Error handling and monitoring**, so you hear about problems before your customers do\n- **Backups**, and a way to restore them\n- **Code in your own repository**, so you are not locked into one tool\n\nNone of this is glamorous, and most AI builders do not do it for you. That gap is where the cost comes from.\n\n## The four paths and what they cost\n\n[Fora Soft's 2026 cost table](https://www.forasoft.com/blog/article/lovable-app-bugs-fix-cost) splits the work into four options, with typical timelines:\n\n| Path | What it means | Typical cost | Typical time |\n|---|---|---|---|\n| Audit | A developer reviews the code, database and security, and gives you a written plan | $3,000 to $10,000 | 5 to 7 days |\n| Harden in place | Fix the problems inside the existing app and move it to proper hosting | $15,000 to $45,000 | 3 to 6 weeks |\n| Port | Move the app to a standard stack such as Next.js and Supabase | $25,000 to $70,000 | 6 to 10 weeks |\n| Rebuild | Start again, using the prototype as the specification | $40,000 to $120,000 | 10 to 16 weeks |\n\nThe same guide puts ongoing maintenance at $3,000 to $8,000 a month for a live app, which is a retainer-level figure. For a small app, our own rule of thumb is lower, around 15 to 20 percent of the build cost per year, as we explain in our [web app cost guide](/blog/web-app-development-cost).\n\n[DEV.co's guide](https://dev.co/ai-prototype-to-production-cost) gives a different set of ranges: hardening typically lands between $8,000 and $45,000 depending on scope, security fixes cost $6,000 to $20,000 on their own, and an app usually needs two to four weeks of focused work before it holds up to real users. The two guides agree on the shape, and the wide ranges are the honest answer: the cost depends on your app.\n\n## Why the price varies so much\n\n### The size and condition of the code\n\nA 10-screen app with one workflow is a short job. A 60-screen app with several user types, built over months of prompting, is a long one. AI-generated code can also be inconsistent, with the same thing done three different ways, which makes every change slower.\n\n### Security problems\n\nSecurity is usually the biggest variable. A common problem in AI-generated Supabase apps is missing or loose row-level security, which means one user can read another user's data. Fixing this properly takes care and testing. If you are seeing that kind of error, our guide to the [row-level security error in Supabase](/blog/fix-new-row-violates-row-level-security-policy-supabase) explains what it means.\n\n### How much is half-built\n\nPrompting often leaves features that look finished but are not. A form that appears to save but never reaches the database, a payment button with no webhook behind it, an email that is never sent. Finding these takes testing, and fixing them is real development work.\n\n### Hosting and environment\n\nMoving an app off the builder's own hosting onto Vercel or similar involves environment variables, a custom domain and build settings. Builds that pass in the builder and fail on Vercel are common. Our guide to [Vercel builds failing over Supabase environment variables](/blog/fix-vercel-build-fails-supabase-env-variables) covers one frequent cause, and the [white screen after publishing](/blog/fix-lovable-white-screen-build-failed-after-publish) is another.\n\n### Who does the work and where\n\nHourly rates differ widely. Clutch data reported in 2026 puts agencies in India at about $25 to $49 an hour and agencies in the US, Canada and Australia at roughly $100 to $150 an hour. DEV.co estimates, for example, 50 to 110 hours for authentication and 60 to 130 hours for tests on a full SaaS build. The same hours cost very different amounts depending on the team. We compare the two options in [offshore versus local agencies](/blog/offshore-vs-local-web-agency).\n\n## The cost of trying to fix it yourself\n\nMany founders first try to fix problems by prompting the builder again. For small visual changes this works. For deeper problems it often does not: each prompt can change other parts of the app, and the credits and hours add up. At some point you are paying in time and credits for something a developer could have fixed directly.\n\nA useful test: if you have asked the AI to fix the same bug three times and it keeps coming back or breaking something else, stop prompting and get the code looked at.\n\n## Repair or rebuild?\n\nMost apps do not need a rebuild. Use this as a rough guide.\n\n**Repair is usually right when:**\n- The app's main flow works end to end\n- The data model makes sense\n- The problems are concentrated in security, deployment or a few broken features\n- You are happy with how the app looks and behaves\n\n**A rebuild is usually right when:**\n- The data model is wrong and every feature depends on it\n- The code is so tangled that each fix breaks something else\n- You need a different architecture, for example multi-tenant accounts or a mobile app\n- The cost of repair approaches the cost of building it properly\n\nOnly a look at the code can tell you which one you are in, which is why an audit comes first.\n\n## An example budget\n\nSay you have a small Lovable app with login, one main workflow and Stripe payments, and the audit shows security and deployment problems but a sound structure. Using the published ranges above, our own arithmetic gives:\n\n- Audit: $3,000 to $10,000 (Fora Soft)\n- Security fixes: $6,000 to $20,000 (DEV.co)\n- Total to get to a safe launch: about $9,000 to $30,000\n\nThat is well below the $15,000 to $45,000 listed for a full hardening project, because this app does not need everything fixed. It is also not a quote: a smaller app, or a team with lower hourly rates, can come in under these figures, and a larger or messier app will cost more. The point is to see how an audit-first approach lets you pay only for what your app actually needs.\n\n## A sensible order of work\n\n1. **Get your code into your own GitHub account.** If you are on Lovable, our guide to [exporting code from Lovable](/blog/how-to-connect-github-with-lovable) shows how. This protects you whatever you decide next.\n2. **Run a quick automated check.** Our free [app checker](/tools/app-checker) scans a live app for exposed API keys, an exposed Supabase service key, SEO problems and slow loading, and gives a score in about 30 seconds. It is a first filter, not a full security audit.\n3. **Get a written audit.** A short review of security, database rules, hosting and code quality, with a prioritized list and a price for each item.\n4. **Fix the critical items first.** Security and data problems come before polish.\n5. **Move to proper hosting and a domain you own.**\n6. **Add monitoring and backups**, then launch to real users.\n\n## What it costs to run once it is live\n\nSeparate from fixing the app, a live app has monthly costs. A typical small app on Vercel and Supabase starts at a modest monthly amount for hosting and the database, plus email, a domain and any paid APIs, which we estimate at roughly $50 to $300 a month at launch depending on traffic and tools. Payment processors such as Stripe also take a percentage of each transaction. If you keep paying for the AI builder on top, include that too.\n\n## Red flags in a quote for fixing an AI-built app\n\n- A single number with no breakdown\n- No audit or code review before the price\n- A promise to \"just make it work\" with no mention of security\n- No plan for who owns the code, hosting and domain\n- No testing included\n- A rebuild proposed without explaining why repair will not work\n\n## Where we can help\n\nIf your Lovable, Bolt or Replit app is breaking, or you are not sure it is safe to put customers on it, we start with a free assessment before any work begins. Our bug fix service covers most fixes within 24 hours, with a short write-up of the root cause and what changed. Start at [Fix your app error in 24 hours](/fix), or run the [app checker](/tools/app-checker) first. For bigger jobs such as hardening or porting an app to Next.js and Supabase, [contact us](/contact) with a link and a short description, and we will tell you honestly whether it needs a repair or a rebuild.\n",
     "category": "Business",
     "tags": [
       "Lovable",
@@ -532,7 +532,7 @@ Share your current form URL, the services you route, and what happens after some
     "slug": "web-app-development-cost",
     "title": "How Much Does It Cost to Build a Web App in 2026?",
     "excerpt": "Typical 2026 price ranges for a custom web app, what drives the cost, the costs most quotes leave out, and how to keep your budget under control.",
-    "content": "\nA custom web app in 2026 typically costs $5,000 to $40,000 for a focused MVP built by a freelancer or small studio, $25,000 to $80,000 for an MVP from a mid-size agency, and $80,000 to $250,000 or more for a full product with many user roles and integrations. Expect to pay another 15 to 20 percent of the build cost each year to keep the app maintained, and a monthly bill for hosting and services. The biggest single factor is not the technology but how many separate workflows you ask for in version one.\n\nThose ranges are wide because \"web app\" covers everything from a booking form with a login to a multi-tenant SaaS platform. The rest of this guide explains what moves the number, so you can read a quote and know whether it is fair.\n\n## Typical cost ranges by type of web app\n\nThese are market ranges pulled from published 2026 agency and freelancer data (Clutch, Arc.dev and agency price guides), not a price list. Treat them as a starting point for a conversation.\n\n| What you are building | Typical range | Typical timeline |\n|---|---|---|\n| Internal tool or simple portal (login, a few forms, one dashboard) | $5,000 to $20,000 | 3 to 8 weeks |\n| MVP with one core workflow, payments and email | $10,000 to $40,000 | 6 to 12 weeks |\n| Launch-ready product with several user roles and integrations | $40,000 to $120,000 | 3 to 6 months |\n| Multi-tenant SaaS, marketplace or fintech platform | $100,000 to $250,000+ | 6 to 12 months |\n\nClutch's review data has put the average web app project in the tens of thousands of dollars with timelines of most of a year, but many real projects land under $10,000 because they are small and well scoped.\n\n## What actually drives the cost\n\nA quote is roughly hours times rate. Hours come from the features. Here is where the hours go.\n\n### 1. Number of workflows and user roles\n\nA \"workflow\" is one complete job a user does: book an appointment, submit an application, approve a request, check out. Each one needs screens, database tables, validation, emails and error states. One workflow for one type of user is cheap. Three workflows across customers, staff and admins is several times the work, because every role needs its own permissions and views.\n\n### 2. Integrations\n\nEvery outside system adds work: Stripe for payments, Plaid for bank data, QuickBooks for accounting, a shipping API, a CRM like GoHighLevel. Agency guides commonly price each third-party integration at $2,000 to $5,000, more if the other system's API is poorly documented. Integrations also fail in ways your own code does not, so they need retries, logging and testing.\n\n### 3. Authentication and permissions\n\nBasic email and password login with a provider like Supabase Auth or Clerk is a small line item. Social login, magic links, team accounts, invitations and role-based permissions add up. Enterprise single sign-on (SAML) can cost more than the rest of a small MVP.\n\n### 4. Design\n\nUsing a well-built component library with your brand colors is fast. A fully custom design system, designed in Figma screen by screen before any code is written, can add $5,000 to $25,000. For an MVP, the first option is usually the right call.\n\n### 5. Who builds it and where\n\nPublished 2026 hourly rates look roughly like this:\n\n- Freelance developers: about $50 to $150 per hour\n- Eastern European agencies: about $48 to $86 per hour\n- Western European agencies: about $78 to $173 per hour\n- US agencies: about $101 to $225 per hour\n\nA higher rate does not always mean a higher total. An experienced developer who has built the same kind of app before can finish in half the hours.\n\n### 6. Data, security and compliance\n\nHandling payments, health data or financial data means more care: row-level security in the database, audit logs, encryption, and sometimes formal compliance work. Importing data from an old system also takes time that many quotes leave out.\n\n## The costs most quotes leave out\n\nThe build is only part of what you will spend. Ask about each of these before you sign.\n\n**Hosting and services.** A typical modern stack for a small app, such as Next.js on Vercel with a Supabase database, starts cheap. As of October 2026, Vercel Pro is $20 per month per seat (the free Hobby plan is for non-commercial use only) and Supabase Pro starts at $25 per month (free Supabase projects pause after a week of inactivity, which is not acceptable for a live business app). Add email sending, a domain, error monitoring and any paid APIs, and a small app often runs in the range of $50 to $300 per month at launch, depending on traffic and which services it uses.\n\n**Payment fees.** Stripe charges a percentage of every transaction. That is not a development cost, but it belongs in your budget.\n\n**Maintenance.** Frameworks release updates, libraries get security patches, APIs you depend on change. Budget 15 to 20 percent of the build cost per year, or a monthly retainer, for fixes and small changes.\n\n**Testing and QA.** Some quotes include testing time; some assume you will do it. Find out which.\n\n**Contingency.** Add 15 to 25 percent. Every project discovers something during the build.\n\n## How to keep the cost down without cutting corners\n\n1. **Write down one core workflow.** Describe the single thing a user must be able to do for the app to be worth using. Build that first. Everything else goes on a \"version two\" list.\n2. **Use proven building blocks.** Hosted auth, a managed database and Stripe Checkout save weeks compared with custom versions. A good developer will suggest these.\n3. **Start with a prototype if you are unsure.** AI builders like Lovable and Bolt can produce a clickable prototype in days. They are good for testing an idea with real users. Our [Bolt.new review](/blog/bolt-new-review) covers where they work and where they fall short.\n4. **Make sure you own the code.** Ask for the code in your own GitHub account from day one, and the hosting and database in accounts you control. If you start in an AI builder, you can [export the code from Lovable](/blog/how-to-export-code-from-lovable) and hand it to a developer later.\n5. **Pay in milestones.** Tie payments to working features you can click through, not to calendar dates.\n\n## Fixed price or hourly?\n\n**Fixed price** works when the scope is clear and written down: screens, user roles, integrations and what \"done\" means. You know the cost up front, but any change becomes a change request.\n\n**Hourly or weekly billing** works when you expect the scope to move, which is common for early-stage products. You keep flexibility, but you need regular demos and a weekly budget cap to stay in control.\n\nA common middle ground is a fixed-price discovery phase (a few days to two weeks) that produces a detailed scope, followed by a fixed price for the build.\n\n## What about apps already built with Lovable, Bolt or Replit?\n\nMany founders now arrive with an app that mostly works, built with an AI tool. Fixing and finishing one is often far cheaper than starting over, but not always. The cost depends on:\n\n- Whether the database and security rules are set up correctly (missing or loose row-level security is a frequent problem in AI-generated Supabase apps)\n- How tangled the generated code is\n- Which features are half-built versus missing\n- Whether it needs to move to its own hosting\n\nA short code review before any quote will tell you whether to repair or rebuild. If the app runs on Supabase, our guide to [connecting Next.js with Supabase](/blog/connect-nextjs-react-with-supabase) shows what a clean setup looks like.\n\n## Red flags in a web app quote\n\n- A single number with no breakdown by feature or phase\n- No mention of who owns the code, hosting accounts and domain\n- No testing, deployment or post-launch support in the scope\n- A price far below every other quote, with no explanation\n- No written definition of what is included in version one\n\nA good quote reads like a plan: what will be built, in what order, what is out of scope, and what happens after launch.\n\n## Get a real number for your app\n\nAt Amex Technology we build and fix web apps for small businesses and founders, mostly on Next.js, Supabase and Vercel. That includes ground-up builds like a fintech funding marketplace with bank-data integration, takeovers of existing platforms that needed checkout and integration fixes, and deployment work on apps a client already had. You can see the work on our [portfolio](/portfolio) and what we offer on our [services](/services) page. If you already have an app, run it through our free [app checker](/tools/app-checker) first, then [contact us](/contact) with your feature list for a scoped estimate.\n",
+    "content": "\nA custom web app in 2026 typically costs $5,000 to $40,000 for a focused MVP built by a freelancer or small studio, $25,000 to $80,000 for an MVP from a mid-size agency, and $80,000 to $250,000 or more for a full product with many user roles and integrations. Expect to pay another 15 to 20 percent of the build cost each year to keep the app maintained, and a monthly bill for hosting and services. The biggest single factor is not the technology but how many separate workflows you ask for in version one.\n\nThose ranges are wide because \"web app\" covers everything from a booking form with a login to a multi-tenant SaaS platform. The rest of this guide explains what moves the number, so you can read a quote and know whether it is fair.\n\n## Typical cost ranges by type of web app\n\nThese are market ranges pulled from published 2026 agency and freelancer data (Clutch, Arc.dev and agency price guides), not a price list. Treat them as a starting point for a conversation.\n\n| What you are building | Typical range | Typical timeline |\n|---|---|---|\n| Internal tool or simple portal (login, a few forms, one dashboard) | $5,000 to $20,000 | 3 to 8 weeks |\n| MVP with one core workflow, payments and email | $10,000 to $40,000 | 6 to 12 weeks |\n| Launch-ready product with several user roles and integrations | $40,000 to $120,000 | 3 to 6 months |\n| Multi-tenant SaaS, marketplace or fintech platform | $100,000 to $250,000+ | 6 to 12 months |\n\nClutch's review data has put the average web app project in the tens of thousands of dollars with timelines of most of a year, but many real projects land under $10,000 because they are small and well scoped.\n\n## What actually drives the cost\n\nA quote is roughly hours times rate. Hours come from the features. Here is where the hours go.\n\n### 1. Number of workflows and user roles\n\nA \"workflow\" is one complete job a user does: book an appointment, submit an application, approve a request, check out. Each one needs screens, database tables, validation, emails and error states. One workflow for one type of user is cheap. Three workflows across customers, staff and admins is several times the work, because every role needs its own permissions and views.\n\n### 2. Integrations\n\nEvery outside system adds work: Stripe for payments, Plaid for bank data, QuickBooks for accounting, a shipping API, a CRM like GoHighLevel. Agency guides commonly price each third-party integration at $2,000 to $5,000, more if the other system's API is poorly documented. Integrations also fail in ways your own code does not, so they need retries, logging and testing.\n\n### 3. Authentication and permissions\n\nBasic email and password login with a provider like Supabase Auth or Clerk is a small line item. Social login, magic links, team accounts, invitations and role-based permissions add up. Enterprise single sign-on (SAML) can cost more than the rest of a small MVP.\n\n### 4. Design\n\nUsing a well-built component library with your brand colors is fast. A fully custom design system, designed in Figma screen by screen before any code is written, can add $5,000 to $25,000. For an MVP, the first option is usually the right call.\n\n### 5. Who builds it and where\n\nPublished 2026 hourly rates look roughly like this:\n\n- Freelance developers: about $50 to $150 per hour\n- Eastern European agencies: about $48 to $86 per hour\n- Western European agencies: about $78 to $173 per hour\n- US agencies: about $101 to $225 per hour\n\nA higher rate does not always mean a higher total. An experienced developer who has built the same kind of app before can finish in half the hours.\n\n### 6. Data, security and compliance\n\nHandling payments, health data or financial data means more care: row-level security in the database, audit logs, encryption, and sometimes formal compliance work. Importing data from an old system also takes time that many quotes leave out.\n\n## The costs most quotes leave out\n\nThe build is only part of what you will spend. Ask about each of these before you sign.\n\n**Hosting and services.** A typical modern stack for a small app, such as Next.js on Vercel with a Supabase database, starts cheap. As of October 2026, Vercel Pro is $20 per month per seat (the free Hobby plan is for non-commercial use only) and Supabase Pro starts at $25 per month (free Supabase projects pause after a week of inactivity, which is not acceptable for a live business app). Add email sending, a domain, error monitoring and any paid APIs, and a small app often runs in the range of $50 to $300 per month at launch, depending on traffic and which services it uses.\n\n**Payment fees.** Stripe charges a percentage of every transaction. That is not a development cost, but it belongs in your budget.\n\n**Maintenance.** Frameworks release updates, libraries get security patches, APIs you depend on change. Budget 15 to 20 percent of the build cost per year, or a monthly retainer, for fixes and small changes.\n\n**Testing and QA.** Some quotes include testing time; some assume you will do it. Find out which.\n\n**Contingency.** Add 15 to 25 percent. Every project discovers something during the build.\n\n## How to keep the cost down without cutting corners\n\n1. **Write down one core workflow.** Describe the single thing a user must be able to do for the app to be worth using. Build that first. Everything else goes on a \"version two\" list.\n2. **Use proven building blocks.** Hosted auth, a managed database and Stripe Checkout save weeks compared with custom versions. A good developer will suggest these.\n3. **Start with a prototype if you are unsure.** AI builders like Lovable and Bolt can produce a clickable prototype in days. They are good for testing an idea with real users. Our [Bolt.new review](/blog/bolt-new-review) covers where they work and where they fall short.\n4. **Make sure you own the code.** Ask for the code in your own GitHub account from day one, and the hosting and database in accounts you control. If you start in an AI builder, you can [export the code from Lovable](/blog/how-to-connect-github-with-lovable) and hand it to a developer later.\n5. **Pay in milestones.** Tie payments to working features you can click through, not to calendar dates.\n\n## Fixed price or hourly?\n\n**Fixed price** works when the scope is clear and written down: screens, user roles, integrations and what \"done\" means. You know the cost up front, but any change becomes a change request.\n\n**Hourly or weekly billing** works when you expect the scope to move, which is common for early-stage products. You keep flexibility, but you need regular demos and a weekly budget cap to stay in control.\n\nA common middle ground is a fixed-price discovery phase (a few days to two weeks) that produces a detailed scope, followed by a fixed price for the build.\n\n## What about apps already built with Lovable, Bolt or Replit?\n\nMany founders now arrive with an app that mostly works, built with an AI tool. Fixing and finishing one is often far cheaper than starting over, but not always. The cost depends on:\n\n- Whether the database and security rules are set up correctly (missing or loose row-level security is a frequent problem in AI-generated Supabase apps)\n- How tangled the generated code is\n- Which features are half-built versus missing\n- Whether it needs to move to its own hosting\n\nA short code review before any quote will tell you whether to repair or rebuild. If the app runs on Supabase, our guide to [connecting Next.js with Supabase](/blog/connect-nextjs-react-with-supabase) shows what a clean setup looks like.\n\n## Red flags in a web app quote\n\n- A single number with no breakdown by feature or phase\n- No mention of who owns the code, hosting accounts and domain\n- No testing, deployment or post-launch support in the scope\n- A price far below every other quote, with no explanation\n- No written definition of what is included in version one\n\nA good quote reads like a plan: what will be built, in what order, what is out of scope, and what happens after launch.\n\n## Get a real number for your app\n\nAt Amex Technology we build and fix web apps for small businesses and founders, mostly on Next.js, Supabase and Vercel. That includes ground-up builds like a fintech funding marketplace with bank-data integration, takeovers of existing platforms that needed checkout and integration fixes, and deployment work on apps a client already had. You can see the work on our [portfolio](/portfolio) and what we offer on our [services](/services) page. If you already have an app, run it through our free [app checker](/tools/app-checker) first, then [contact us](/contact) with your feature list for a scoped estimate.\n",
     "category": "Business",
     "tags": [
       "Web App Development",
@@ -3269,7 +3269,7 @@ If you already fixed the issue but still see white, hard-refresh with Cmd/Ctrl +
 
 ## Still Stuck? Debug Locally
 
-If Lovable's editor hides the real error, [export your code from Lovable](/blog/how-to-export-code-from-lovable), run it locally with \`npm run dev\`, and your terminal and console will show the exact stack trace. Nine times out of ten, the fix is obvious once you can see the real error.
+If Lovable's editor hides the real error, [export your code from Lovable](/blog/how-to-connect-github-with-lovable), run it locally with \`npm run dev\`, and your terminal and console will show the exact stack trace. Nine times out of ten, the fix is obvious once you can see the real error.
 
 ## Frequently Asked Questions
 
@@ -3376,7 +3376,7 @@ The honest takeaway: the price looks low, but vague prompts that force constant 
 
 - **Speed to a working prototype.** Nothing gets you to a clickable demo faster.
 - **MVPs and internal tools.** Dashboards, admin panels, landing pages, and simple CRUD apps are squarely in its wheelhouse.
-- **Real, exportable code.** Because it writes standard code, you're never trapped — much like how you can [export a project out of Lovable](/blog/how-to-export-code-from-lovable) and keep building elsewhere.
+- **Real, exportable code.** Because it writes standard code, you're never trapped — much like how you can [export a project out of Lovable](/blog/how-to-connect-github-with-lovable) and keep building elsewhere.
 - **Design-to-code starts.** Figma import meaningfully shortens the first mile of a build.
 
 ## Where Bolt.new Falls Short
@@ -4242,236 +4242,6 @@ Explore our [software development services](/services), see our [Portfolio](/por
     ],
   },
   {
-    slug: "how-to-export-code-from-lovable",
-    title: "How to Export Code From Lovable to GitHub or Local (2026 Guide)",
-    excerpt:
-      "Learn how to export your Lovable project to GitHub or run it locally — so you can self-host, extend, or hand off to a developer.",
-    content: `
-## What Is Lovable and Why Would You Export?
-
-Lovable is an AI-powered no-code builder that lets you describe a web application in plain English and get a working React app in minutes. For founders, designers, and product managers who want to move fast without a full engineering team, it's a genuinely powerful way to go from idea to functional prototype.
-
-But at some point, most Lovable users hit a wall. You need a custom integration that Lovable's interface doesn't support. You want to hand the codebase off to a developer for production hardening. You want to self-host the app on your own infrastructure instead of Lovable's platform. Or you need to add authentication flows, payment processing, or backend logic that goes beyond what the visual editor can produce.
-
-That's when exporting the code becomes essential. The good news: Lovable generates real code — not some proprietary format — and getting it out is straightforward once you know the steps.
-
-## The Stack Lovable Generates
-
-Before you export, it helps to know what you're getting. Lovable generates a standard modern React application with the following stack:
-
-- **React** — the UI component library (the same React used by millions of developers worldwide)
-- **Vite** — a fast, modern build tool that replaces the older Create React App setup
-- **Tailwind CSS** — a utility-first CSS framework for styling
-- **shadcn/ui** — a component library built on Radix UI, giving you accessible, polished UI primitives
-- **Supabase** — an open-source Firebase alternative for database, authentication, and storage (if your app uses a backend)
-
-This is a legitimate, production-capable tech stack. A developer who knows React can pick up a Lovable export and continue building without needing to learn any proprietary tools.
-
-## Method 1: Connect to GitHub via Lovable Settings
-
-The cleanest way to export is by connecting your Lovable project directly to GitHub. This gives you a proper version-controlled repository rather than a one-time ZIP snapshot.
-
-### Step 1: Open Your Project Settings
-
-In your Lovable editor, click on the project name or the settings icon in the top bar. This opens the project settings panel on the right side of the screen.
-
-### Step 2: Find the GitHub Integration
-
-In the settings panel, look for the **GitHub** section. If you haven't connected GitHub before, you'll see a **Connect to GitHub** button. Click it and authorize Lovable to access your GitHub account via OAuth. Grant the permissions Lovable requests — it needs permission to create and push to repositories.
-
-### Step 3: Create and Push the Repository
-
-![Publishing a Lovable project repository to GitHub remote — Publish Workflow dialog](/images/blog/how-to-export-code-from-lovable/2.webp)
-
-Once connected, give your repository a name and select whether it should be public or private. Click **Push to GitHub**. Lovable will initialize a Git repository from your project and push all the generated code to a new GitHub repo under your account.
-
-Visit your GitHub profile to confirm the repository exists. You should see all the files — the \`src/\` directory, \`package.json\`, \`vite.config.ts\`, \`tailwind.config.ts\`, and more.
-
-Going forward, changes you make in the Lovable editor can be synced back to GitHub with a single click from the same settings panel.
-
-## Cloning the Repo and Running Locally
-
-![Clone repository, install dependencies, and run dev server — complete local setup workflow](/images/blog/how-to-export-code-from-lovable/3.webp)
-
-With your code on GitHub, getting it running locally takes four commands.
-
-### Clone the Repository
-
-\`\`\`bash
-git clone https://github.com/your-username/your-repo-name.git
-cd your-repo-name
-\`\`\`
-
-Replace \`your-username\` and \`your-repo-name\` with your actual GitHub username and the repository name you set in Lovable.
-
-### Install Dependencies
-
-\`\`\`bash
-npm install
-\`\`\`
-
-This reads \`package.json\` and installs all the required packages into a local \`node_modules/\` directory. The first install may take a minute or two.
-
-### Start the Development Server
-
-\`\`\`bash
-npm run dev
-\`\`\`
-
-Vite will start a local development server, usually at \`http://localhost:5173\`. Open that URL in your browser — you should see your Lovable app running locally, identical to how it appeared in the Lovable editor.
-
-## Understanding the Project Structure
-
-A Lovable export has a clean, conventional structure:
-
-\`\`\`
-src/
-  components/       — React UI components
-  pages/            — Top-level route components
-  hooks/            — Custom React hooks
-  lib/              — Utility functions and config
-  integrations/     — Supabase client setup
-public/             — Static assets
-package.json        — Dependencies and scripts
-vite.config.ts      — Vite build configuration
-tailwind.config.ts  — Tailwind CSS configuration
-\`\`\`
-
-The components folder is where you'll spend most of your time as a developer. Each component Lovable generated corresponds to a visible section of your UI.
-
-## Environment Variables: What Lovable Stores vs What You Recreate
-
-This is the most common stumbling block when running a Lovable export locally. Lovable's platform securely stores your environment variables (like your Supabase project URL and anon key) and injects them at build time. When you export the code, those values are not included — you need to recreate them yourself.
-
-Create a \`.env.local\` file in the root of your project:
-
-\`\`\`bash
-touch .env.local
-\`\`\`
-
-Add your Supabase credentials (find these in your Supabase project dashboard under **Settings → API**):
-
-\`\`\`
-VITE_SUPABASE_URL=https://your-project-id.supabase.co
-VITE_SUPABASE_ANON_KEY=your-anon-key-here
-\`\`\`
-
-Note the \`VITE_\` prefix — this is how Vite exposes environment variables to the client-side code. Any variable without this prefix will be invisible to your React components.
-
-Add \`.env.local\` to your \`.gitignore\` if it isn't already there. Never commit credentials to version control.
-
-## Deploying the Export to Vercel
-
-Once the app runs locally, deploying to Vercel takes under five minutes.
-
-1. Push your code to GitHub (if you've made any local changes)
-2. Go to [vercel.com](https://vercel.com) and click **Add New Project**
-3. Import your GitHub repository
-4. In the **Environment Variables** section, add \`VITE_SUPABASE_URL\` and \`VITE_SUPABASE_ANON_KEY\` with the same values as your local \`.env.local\`
-5. Click **Deploy**
-
-Vercel automatically detects the Vite framework and configures the build settings correctly. Your app will be live at a \`.vercel.app\` URL within two minutes. Connect a custom domain from the Vercel project settings when you're ready.
-
-## What You Can Customize Post-Export
-
-Once you have the code locally, you're no longer limited by what Lovable's editor supports. Common post-export customizations include:
-
-**Custom API routes** — Add a backend with serverless functions using Vercel Edge Functions or a separate Express/Hono API server.
-
-**Advanced authentication** — Replace the basic Supabase auth setup with custom flows: magic links, social OAuth, SSO, or role-based access control enforced at the row level in Supabase.
-
-**Third-party integrations** — Add Stripe for payments, Resend for transactional email, Posthog for analytics, or any other npm package that wasn't available in Lovable's interface.
-
-**Performance optimization** — Add code splitting, lazy loading, image optimization, and caching headers that aren't configured in the default export.
-
-**CI/CD pipeline** — Set up GitHub Actions to run type checking, linting, and tests on every PR before merging.
-
-## Common Issues and Fixes
-
-### Missing Environment Variables Cause a Blank Screen
-
-If you open \`http://localhost:5173\` and see a blank page or console errors like \`undefined is not an object\`, the most likely cause is missing Supabase credentials.
-
-**Fix:** Double-check that \`.env.local\` exists in the project root, that the variable names start with \`VITE_\`, and that you restarted the dev server after creating the file (\`npm run dev\` needs to be restarted to pick up new \`.env.local\` values).
-
-### Supabase Connection Errors
-
-If you see errors like \`Failed to fetch\` or \`NetworkError\` in the console when the app tries to load data, your Supabase project may have Row Level Security (RLS) policies that block anonymous access.
-
-**Fix:** Check your Supabase dashboard under **Authentication → Policies**. If your app is supposed to show data to unauthenticated users, add an RLS policy that allows \`SELECT\` for the \`anon\` role on the relevant tables.
-
-### \`npm install\` Fails With Peer Dependency Errors
-
-Lovable may have used a Node.js version with a specific npm behavior. If \`npm install\` throws warnings about peer dependencies, try:
-
-\`\`\`bash
-npm install --legacy-peer-deps
-\`\`\`
-
-Or install and use the Node version specified in the project's \`.nvmrc\` or \`package.json\` engines field if one is present.
-
-## Frequently Asked Questions
-
-**Does exporting from Lovable cost anything?**
-Exporting to GitHub is available on Lovable's paid plans. Check Lovable's current pricing page for the exact tier that includes GitHub export — it's typically included in the Pro plan.
-
-**Will my Lovable app keep working after I export?**
-Yes. Exporting the code to GitHub doesn't remove or disable your Lovable project. Both the Lovable-hosted version and your exported copy exist independently. You can continue editing in Lovable and syncing to GitHub as needed.
-
-**Can a developer continue building in Lovable after I export?**
-Yes. Because Lovable pushes to a real GitHub repo, a developer can clone the repo, work locally in VS Code or any editor, and push changes back to GitHub. The Lovable editor can also pull those changes back in (with some limitations on heavily customized code).
-
-**Do I need to keep paying for Lovable after I self-host?**
-No. Once you've exported the code and deployed it to your own infrastructure, your app runs independently of Lovable. You only need an active Lovable subscription if you want to continue using the AI editor to make changes.
-
-**What's the difference between the Lovable export and a Bolt.new or v0.dev export?**
-All three generate React code you can export. Lovable's exports tend to be more complete full-stack applications with Supabase integration. Bolt and v0.dev are stronger for UI prototypes. The underlying React/Vite/Tailwind stack is similar across all three.
-
-## Take Your Lovable Prototype to Production With Amex Technology
-
-Exporting from Lovable is the bridge between a fast prototype and a production application. But the gap between "it works locally" and "it scales reliably with real users" is significant — it involves production database optimization, proper auth hardening, CI/CD pipelines, monitoring, and deployment infrastructure.
-
-At **Amex Technology**, we specialize in taking Lovable and other no-code prototypes and turning them into production-grade applications. Whether you need a developer to extend your exported codebase, a team to rebuild it on a more scalable architecture, or help setting up the deployment and monitoring infrastructure, we can help.
-
-Explore our [software development services](/services), see our [Portfolio](/portfolio), or [get in touch](/contact) to talk through your project.
-    `,
-    category: "Tutorial",
-    tags: ["Lovable", "No-Code", "GitHub", "Developer Tools", "Deployment"],
-    readTime: "5 min read",
-    publishedAt: "2025-03-28",
-    gradientFrom: "#9C7208",
-    gradientTo: "#8b5cf6",
-    featured: false,
-    image: "/images/blog/how-to-export-code-from-lovable/1.webp",
-    author: { name: "Amex Technology Team", url: "https://amextechnology.com/about" },
-    updatedAt: "2026-07-15",
-    keywords: ["Lovable", "No-Code", "GitHub", "Developer Tools", "export code from Lovable", "self-host"],
-    metaTitle: "How to Export Code From Lovable to GitHub (2026 Guide)",
-    metaDescription: "Export your Lovable project to GitHub or run it locally so you can self-host, extend, or hand it to a developer. Step-by-step guide.",
-    faq: [
-      {
-        question: "Does exporting from Lovable cost anything?",
-        answer: "Exporting to GitHub is available on Lovable's paid plans. Check Lovable's current pricing page for the exact tier that includes GitHub export — it's typically included in the Pro plan.",
-      },
-      {
-        question: "Will my Lovable app keep working after I export?",
-        answer: "Yes. Exporting the code to GitHub doesn't remove or disable your Lovable project. Both the Lovable-hosted version and your exported copy exist independently. You can continue editing in Lovable and syncing to GitHub as needed.",
-      },
-      {
-        question: "Can a developer continue building in Lovable after I export?",
-        answer: "Yes. Because Lovable pushes to a real GitHub repo, a developer can clone the repo, work locally in VS Code or any editor, and push changes back to GitHub. The Lovable editor can also pull those changes back in (with some limitations on heavily customized code).",
-      },
-      {
-        question: "Do I need to keep paying for Lovable after I self-host?",
-        answer: "No. Once you've exported the code and deployed it to your own infrastructure, your app runs independently of Lovable. You only need an active Lovable subscription if you want to continue using the AI editor to make changes.",
-      },
-      {
-        question: "What's the difference between the Lovable export and a Bolt.new or v0.dev export?",
-        answer: "All three generate React code you can export. Lovable's exports tend to be more complete full-stack applications with Supabase integration. Bolt and v0.dev are stronger for UI prototypes. The underlying React/Vite/Tailwind stack is similar across all three.",
-      },
-    ],
-  },
-  {
     slug: "how-to-setup-resend-email",
     title: "How to Set Up Resend Transactional Email in Next.js (2026 Guide)",
     excerpt:
@@ -5332,7 +5102,7 @@ Lovable lets you build a full app from a chat prompt, but by default that code l
 
 Once connected, every change you make in Lovable is committed to your repository, and any change you push to GitHub flows back into Lovable. You can work locally in your own editor, collaborate with other developers, review changes as pull requests, and keep a full history.
 
-If you plan to grow the project beyond a prototype, this is the first step. This guide covers connecting Lovable to GitHub, how the two-way sync works, and how to fix the issues people hit most.
+If you plan to grow the project beyond a prototype, this is the first step. This guide covers how to connect GitHub to Lovable (also called linking Lovable to GitHub — it's the same connection), how the two-way sync works, how to push your code, and how to fix the issues people hit most.
 
 ## Before You Start
 
@@ -5342,13 +5112,20 @@ Make sure you have:
 - A **GitHub account** (the free plan is fine)
 - Permission to create repositories on the account or organization you want to use
 
-You don't need to know Git commands to connect the two — Lovable handles the initial setup for you.
+GitHub sync is available on all Lovable plans. You don't need to know Git commands to connect the two — Lovable handles the initial setup for you.
 
-## Step 1: Open the GitHub Integration in Lovable
+## Where Is the GitHub Sync Button in Lovable?
 
-Open your project in Lovable. In the top-right of the editor, find the **GitHub** button (or open the project menu and choose the GitHub / version control option).
+Lovable has moved the GitHub button out of the top bar. Today you'll find it in two places:
 
-Click it to start the connection flow. The first time, Lovable will ask you to authorize its GitHub app.
+- **Project settings → Git → GitHub** — the main place to connect GitHub to Lovable, link the project to a repository and manage the sync.
+- **The "+" button in the chat → Project → GitHub** — a shortcut to the same screen.
+
+The first time, your workspace also needs a GitHub connection, which lives under **Workspace settings → Git → GitHub**. Step 1 below sets that up.
+
+## Step 1: Add a GitHub Connection to Your Workspace
+
+In Lovable, open **Workspace settings → Git → GitHub** and click **Add connection**, then **Add account**. A GitHub window opens where you install and authorize the Lovable GitHub app.
 
 ## Step 2: Authorize Lovable on GitHub
 
@@ -5356,18 +5133,19 @@ Click it to start the connection flow. The first time, Lovable will ask you to a
 
 You'll be redirected to GitHub to install and authorize the Lovable app. GitHub asks which account or organization to install it on, and whether to grant access to **all repositories** or **only select repositories**.
 
-Choosing "only select repositories" is the safer option — grant access to a single repo now and add more later. Approve the permissions and you'll be sent back to Lovable.
+Approve the permissions with **Install & Authorize** and you'll be sent back to Lovable, where the GitHub account now appears under your workspace connections.
 
-## Step 3: Create or Select a Repository
+## Step 3: Connect Your Lovable Project to GitHub
 
 ![Lovable Create New Repository screen — repository name, Public/Private toggle, and Create Repository button](/images/blog/how-to-connect-github-with-lovable/3.webp)
 
-Back in Lovable, you can now either:
+Open your project and go to **Project settings → Git → GitHub**. Under **Accounts**, click **Connect** next to the GitHub account you just added.
 
-- **Create a new repository** — Lovable creates a fresh repo under your account and pushes the current project into it, or
-- **Connect an existing repository** — link the project to a repo you already have
+Lovable creates a new repository for the project (private by default), pushes the current code into it and starts two-way sync automatically. Within a few seconds your code appears on GitHub.
 
-Pick a name, choose public or private, and confirm. Lovable performs the first commit and push, and within a few seconds your code appears on GitHub.
+### Can I connect an existing GitHub repo to Lovable?
+
+Not directly. Lovable's GitHub sync always creates a new repository the first time you connect a project. To bring an existing repo into Lovable, download it as a ZIP on GitHub (**Code → Download ZIP**), import it into a new Lovable project with **Upload code**, and then connect that project to GitHub as above.
 
 ## Step 4: How Two-Way Sync Works
 
@@ -5377,6 +5155,8 @@ After connecting, Lovable and GitHub stay in sync automatically:
 
 - Edits you make **in Lovable** are committed and pushed to the connected branch.
 - Commits pushed **to GitHub** (from your machine or a teammate) are pulled back into Lovable.
+
+Lovable syncs **one branch at a time**. By default that's the repository's default branch (usually \`main\`). You can switch to another branch, or create a new one, from the branch picker in the Git settings. You can't switch branches while Lovable is in the middle of editing the project.
 
 This is what makes a hybrid workflow possible — non-technical teammates keep prompting in Lovable while developers work in a proper local environment, and both sides see the same code.
 
@@ -5401,13 +5181,31 @@ git commit -m "Update landing page copy"
 git push origin main
 \`\`\`
 
-Your push flows straight back into Lovable. If you'd rather take the code out entirely instead of syncing, see our guide on [how to export code from Lovable](/blog/how-to-export-code-from-lovable).
+Your push flows straight back into Lovable, as long as you push to the branch Lovable is currently syncing.
+
+## How to Export or Download Code From Lovable
+
+If you want a copy of your code without setting up GitHub, Lovable lets you download it directly on paid plans:
+
+- **Project settings → Git → Download codebase**, or
+- In the code editor, click **Download codebase** at the bottom of the file tree.
+
+You get the full project as an archive you can unzip, run with \`npm install\` and \`npm run dev\`, or hand to a developer. GitHub sync is still the better option if you'll keep building, because every change stays in version control.
+
+## Renaming, Moving or Disconnecting the Repository
+
+- **Rename the repository** (or your GitHub user or organization): sync keeps working. Lovable detects the rename and updates the connection.
+- **Transfer the repo to another account or organization:** sync only continues if your Lovable workspace also has a GitHub connection for the new owner. Otherwise Lovable disconnects the project.
+- **Delete the repo:** the connection breaks and the project stops syncing.
+- **Disconnect:** open the menu on the repository connection in **Project settings → Git** and choose **Disconnect**. Sync stops, but the repository stays on GitHub with its full history, and the project stays in Lovable.
 
 ## Common Issues and Fixes
 
-**"Lovable can't see my repository."** Re-check the GitHub app permissions — if you chose "only select repositories," the target repo must be in that list. Add it under GitHub → Settings → Applications → Lovable.
+**"I can't find the GitHub button."** It's no longer in the top bar. Go to **Project settings → Git → GitHub**, or use the "+" button in the chat and choose **Project → GitHub**.
 
-**Changes aren't syncing.** Confirm both sides are on the same branch (usually \`main\`). Lovable syncs to the connected branch only.
+**"Lovable can't connect to my GitHub account."** Check that the account is added under **Workspace settings → Git → GitHub**, and that the Lovable app is still installed on GitHub (**Settings → Applications → Installed GitHub Apps**).
+
+**Changes aren't syncing.** Confirm you pushed to the branch Lovable is syncing (usually \`main\`). Lovable syncs one branch at a time; commits on other branches won't appear until you switch to that branch in Lovable.
 
 **Merge conflicts.** If you and Lovable edit the same lines, Git can conflict. Resolve it locally, commit, and push — Lovable picks up the resolved version.
 
@@ -5419,11 +5217,17 @@ No. Lovable sets up the repository and the first commit for you. You only need G
 **Is the GitHub sync two-way?**
 Yes. Changes in Lovable are pushed to GitHub, and changes pushed to GitHub are pulled back into Lovable automatically, as long as they're on the connected branch.
 
+**Where is the GitHub sync button in Lovable?**
+In **Project settings → Git → GitHub**, or through the "+" button in the chat under **Project → GitHub**. The first time, add a GitHub connection under **Workspace settings → Git → GitHub**.
+
 **Can I connect a private repository?**
-Yes. When creating the repo you can choose private, or connect an existing private repo — just grant the Lovable GitHub app access to it.
+The repositories Lovable creates are private by default. Connecting a repository that already exists isn't supported; import its code with **Upload code** instead and let Lovable create a new repo.
+
+**Can I export code from Lovable without GitHub?**
+Yes, on paid plans. Use **Download codebase** in **Project settings → Git** or at the bottom of the file tree in the code editor.
 
 **What happens to my code if I disconnect GitHub?**
-Your code stays in both places. Disconnecting stops the sync, but the GitHub repository and the Lovable project both keep their current code.
+Your code stays in both places. Disconnecting stops the sync, but the GitHub repository keeps its full history and the Lovable project keeps its current code.
 
 **Can multiple developers work on the same Lovable project through GitHub?**
 Yes. That's the main benefit — developers work through GitHub with branches and pull requests while the project stays editable in Lovable.
@@ -5445,10 +5249,10 @@ Explore our [software development services](/services), see our [Portfolio](/por
     featured: false,
     image: "/images/blog/how-to-connect-github-with-lovable/1.webp",
     author: { name: "Amex Technology Team", url: "https://amextechnology.com/about" },
-    updatedAt: "2026-07-12",
-    keywords: ["Lovable", "GitHub", "Version Control", "connect GitHub to Lovable", "Lovable GitHub sync"],
-    metaTitle: "How to Connect GitHub to Lovable (2026 Step-by-Step)",
-    metaDescription: "Connect your Lovable project to GitHub for two-way sync and real version control. Step-by-step setup, how the sync works, and common fixes.",
+    updatedAt: "2026-12-03",
+    keywords: ["Lovable", "GitHub", "Version Control", "connect GitHub to Lovable", "Lovable GitHub sync", "Lovable GitHub integration", "export code from Lovable"],
+    metaTitle: "Lovable GitHub Integration: Connect, Sync & Push Code",
+    metaDescription: "How to connect Lovable to GitHub: where the sync button is, two-way sync and branches, pushing code, exporting without GitHub, and common fixes.",
     faq: [
       {
         question: "Do I need to know Git to connect Lovable to GitHub?",
@@ -5459,12 +5263,20 @@ Explore our [software development services](/services), see our [Portfolio](/por
         answer: "Yes. Changes in Lovable are pushed to GitHub, and changes pushed to GitHub are pulled back into Lovable automatically, as long as they're on the connected branch.",
       },
       {
+        question: "Where is the GitHub sync button in Lovable?",
+        answer: "In Project settings → Git → GitHub, or through the + button in the chat under Project → GitHub. The first time, add a GitHub connection under Workspace settings → Git → GitHub.",
+      },
+      {
         question: "Can I connect a private repository?",
-        answer: "Yes. When creating the repo you can choose private, or connect an existing private repo — just grant the Lovable GitHub app access to it.",
+        answer: "The repositories Lovable creates are private by default. Connecting a repository that already exists isn't supported; import its code with Upload code instead and let Lovable create a new repo.",
+      },
+      {
+        question: "Can I export code from Lovable without GitHub?",
+        answer: "Yes, on paid plans. Use Download codebase in Project settings → Git or at the bottom of the file tree in the code editor.",
       },
       {
         question: "What happens to my code if I disconnect GitHub?",
-        answer: "Your code stays in both places. Disconnecting stops the sync, but the GitHub repository and the Lovable project both keep their current code.",
+        answer: "Your code stays in both places. Disconnecting stops the sync, but the GitHub repository keeps its full history and the Lovable project keeps its current code.",
       },
       {
         question: "Can multiple developers work on the same Lovable project through GitHub?",
