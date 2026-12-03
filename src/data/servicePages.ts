@@ -174,7 +174,7 @@ export const servicePages: Record<string, ServicePage> = {
       },
       {
         title: "Private customer accounts",
-        body: "Each customer's information is kept separate and protected at the database level, not just on the screen, with team members and roles inside each account.",
+        body: "Each customer's information is kept separate and protected at the database level, not just on the screen.",
       },
       {
         title: "AI features with limits",
@@ -227,11 +227,6 @@ export const servicePages: Record<string, ServicePage> = {
         question: "How do you keep AI costs under control?",
         answer:
           "We set usage limits for each plan, reuse repeated requests, choose the most affordable AI option that does the job well, and track AI spending per customer so your pricing covers it.",
-      },
-      {
-        question: "Who owns the code?",
-        answer:
-          "You do. The code, hosting and accounts are set up in your name, so you can keep working with us, bring development in-house or move to another team at any time.",
       },
     ],
   },
