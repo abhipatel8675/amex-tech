@@ -3342,22 +3342,22 @@ A basic React dashboard with routing and placeholder data renders in about 30–
 
 Bolt has shipped fast over the past year. The biggest additions:
 
-- **Bolt Cloud** — built-in database, hosting, authentication, analytics, and file storage, so you can go from prompt to deployed full-stack app without leaving the platform.
-- **Figma import** — turn a Figma design into working code.
-- **Expo integration** — generate native mobile apps, not just web.
-- **Broad framework support** — React, Vue, Svelte, Angular, Next.js, Astro, and Remix, the widest range of any major AI builder.
+- **Bolt Cloud** — built-in backend and hosting: Bolt Database, user sign-in (email and Google), file storage and server functions, with free hosting on a bolt.host address. Custom domains need a paid plan.
+- **Figma import** — turn a Figma design into working code (Bolt uses Anima for the conversion).
+- **Expo integration** — build iOS and Android apps from a prompt and publish them through TestFlight and Google Play.
+- **Broad framework support** — React, Vue, Svelte, Angular, Next.js, Astro and more, not just one stack.
 
-Bolt's codebase is also open-source, so teams can self-host to avoid token costs or run custom deployments.
+The hosted Bolt.new product is not open source. StackBlitz did publish an early version of Bolt on GitHub under the MIT license, and the community fork **bolt.diy** lets you run a similar workspace yourself with your own AI model keys, but it is a separate project with its own limits.
 
 ## Bolt.new Pricing and the Token Model
 
 Bolt runs on tokens. Every generation and edit spends them, so heavy iteration burns your allowance faster than you'd expect. This is the part most new users misjudge.
 
-The 2026 tiers:
+The tiers as of December 2026 (check [Bolt's pricing page](https://bolt.new/pricing) for current numbers):
 
-- **Free** — $0, roughly 1M tokens/month. Fine for trying it and small experiments.
-- **Pro** — around $25/month, 10M+ tokens with rollover. The realistic tier for regular building.
-- **Teams** — around $30/member/month with admin controls.
+- **Free** — $0, 1M tokens a month with a 300K daily cap, and Bolt branding on hosted sites. Fine for trying it and small experiments.
+- **Pro** — $25/month, starting at 10M tokens a month with no daily cap. Unused tokens stay in your balance for up to two months. The realistic tier for regular building.
+- **Teams** — $30 per member per month, with centralized billing and admin controls.
 - **Enterprise** — custom pricing.
 
 The honest takeaway: the price looks low, but vague prompts that force constant regeneration are what quietly run up your bill. Write specific prompts and you'll stretch tokens much further.
@@ -3373,7 +3373,7 @@ The honest takeaway: the price looks low, but vague prompts that force constant 
 
 ## Where Bolt.new Falls Short
 
-This is where real client work informs the review. The demo ends; the product begins.
+The demo ends; the product begins. These are the gaps that show up once real users and real data arrive:
 
 - **Production hardening.** Security, input validation, proper auth, and edge cases are where generated code gets thin. A charming prototype is not the same as an app that safely holds customer data.
 - **Complex business logic.** Payments, permissions, and multi-step workflows quickly exceed what prompt-driven generation handles cleanly.
@@ -3397,26 +3397,26 @@ For non-developers who want a working full-stack app fast, Bolt and Lovable lead
 
 ## Is Bolt.new Worth It? Our Verdict
 
-Yes — for the right job. For prototypes, MVPs, and internal tools, Bolt.new is one of the most useful tools available in 2026, and we happily use it to move fast.
+Yes — for the right job. For prototypes, MVPs, and internal tools, Bolt.new is one of the most useful tools available in 2026.
 
 But the last 20% of a project — security, scale, integrations, maintainability — is 80% of the value, and that's exactly where AI builders hand off to real engineering. Use Bolt to move fast, then bring in a developer to ship something solid.
 
 ## Frequently Asked Questions
 
 **Is Bolt.new free?**
-Yes, there's a free tier with about 1M tokens per month — enough to build and test small projects. Regular use fits the Pro tier at around $25/month.
+Yes. The free plan includes 1M tokens a month (with a 300K daily cap), enough to build and test small projects. Regular use fits the Pro plan at $25/month.
 
 **Is Bolt.new good for production apps?**
 It's excellent for prototypes and MVPs. For a real production app with sensitive data, payments, or complex logic, have an experienced developer harden and extend the generated code before launch.
 
 **Can Bolt.new build full-stack apps with a database?**
-Yes. With Bolt Cloud you get a built-in database, authentication, hosting, and storage, so you can build and deploy full-stack apps in one place.
+Yes. With Bolt Cloud you get a built-in database (Bolt Database), sign-in, file storage, server functions and hosting, so you can build and deploy full-stack apps in one place.
 
 **Bolt.new vs Lovable — which is better?**
 Both are strong. Bolt supports more frameworks and gives you more direct control over real code; Lovable is more opinionated and beginner-friendly. Choose based on how much control versus hand-holding you want.
 
 **Do I own the code Bolt.new generates?**
-Yes. Bolt produces standard code you can edit and export, and its platform is open-source, so you're not locked in.
+Yes. Bolt produces standard code you can edit, download or push to GitHub, so you're not locked in. The hosted platform itself is not open source.
 
 ## From Prototype to Production With Amex Technology
 
@@ -3433,14 +3433,14 @@ Explore our [software development services](/services), see our [Portfolio](/por
     featured: false,
     image: "/images/blog/bolt-new-review/hero.webp",
     author: { name: "Amex Technology Team", url: "https://amextechnology.com/about" },
-    updatedAt: "2026-07-21",
+    updatedAt: "2026-12-03",
     keywords: ["Bolt.new", "Bolt.new review", "Bolt.new pricing", "is Bolt.new good", "Bolt.new vs Lovable", "vibe coding", "AI app builder"],
     metaTitle: "Bolt.new Review 2026: Is It Ready for Real Apps?",
     metaDescription: "An honest Bolt.new review for 2026 — how StackBlitz's AI app builder works, pricing and tokens, what it nails, and where you still need a developer.",
     faq: [
       {
         question: "Is Bolt.new free?",
-        answer: "Yes, there's a free tier with about 1M tokens per month — enough to build and test small projects. Regular use fits the Pro tier at around $25/month.",
+        answer: "Yes. The free plan includes 1M tokens a month (with a 300K daily cap), enough to build and test small projects. Regular use fits the Pro plan at $25/month.",
       },
       {
         question: "Is Bolt.new good for production apps?",
@@ -3448,7 +3448,7 @@ Explore our [software development services](/services), see our [Portfolio](/por
       },
       {
         question: "Can Bolt.new build full-stack apps with a database?",
-        answer: "Yes. With Bolt Cloud you get a built-in database, authentication, hosting, and storage, so you can build and deploy full-stack apps in one place.",
+        answer: "Yes. With Bolt Cloud you get a built-in database (Bolt Database), sign-in, file storage, server functions and hosting, so you can build and deploy full-stack apps in one place.",
       },
       {
         question: "Bolt.new vs Lovable — which is better?",
@@ -3456,7 +3456,7 @@ Explore our [software development services](/services), see our [Portfolio](/por
       },
       {
         question: "Do I own the code Bolt.new generates?",
-        answer: "Yes. Bolt produces standard code you can edit and export, and its platform is open-source, so you're not locked in.",
+        answer: "Yes. Bolt produces standard code you can edit, download or push to GitHub, so you're not locked in. The hosted platform itself is not open source.",
       },
     ],
   },
