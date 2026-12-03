@@ -4479,8 +4479,8 @@ Go to [resend.com](https://resend.com) and sign up with your GitHub account or e
 
 Once inside, navigate to **API Keys** in the left sidebar and click **Create API Key**. Give it a descriptive name (e.g., \`production-app\` or \`local-dev\`) and select the appropriate permission level:
 
-- **Full Access** — can send emails and manage domain settings. Use for your production server.
-- **Sending Access** — can only send emails. Safer for application use; recommended.
+- **Full access** — can create, update and delete any Resend resource (domains, keys, contacts). Keep this for admin scripts, not your app.
+- **Sending access** — can only send emails, and can be limited to one domain. Use this for your application.
 
 Click **Add** and copy the key immediately. Resend only shows the full key once. Store it in your environment variables — never in source code.
 
@@ -4496,37 +4496,42 @@ On Vercel or any deployment platform, add this as a secret environment variable.
 
 You can send from Resend's shared domain (\`onboarding@resend.dev\`) immediately, but for production you must send from your own domain. This is both a deliverability requirement (Gmail and Outlook increasingly filter mail from shared sender pools) and a branding requirement.
 
-In the Resend dashboard, go to **Domains** → **Add Domain**. Enter your root domain (e.g., \`yourdomain.com\`). Resend will give you three DNS records to add at your domain registrar.
+In the Resend dashboard, go to **Domains** → **Add Domain** and enter your domain (e.g., \`yourdomain.com\`). Resend then shows the exact DNS records to add on the domain's **Records** tab. Copy the values from there — they are generated for your account and must match character for character.
 
-### SPF Record (Sender Policy Framework)
-
-SPF is a TXT record that tells receiving mail servers which IP addresses are authorized to send email on behalf of your domain.
-
-\`\`\`
-Type:  TXT
-Name:  @
-Value: v=spf1 include:amazonses.com ~all
-\`\`\`
-
-Resend uses Amazon SES infrastructure under the hood, so the SPF record authorizes Amazon's sending IPs. The \`~all\` at the end is a "soft fail" — messages from unauthorized sources are flagged but not rejected outright, which is the standard practice.
+The records usually look like this:
 
 ### DKIM Record (DomainKeys Identified Mail)
 
-DKIM adds a cryptographic signature to every outbound message. The receiving server looks up the public key in your DNS and verifies the signature, confirming the email wasn't tampered with in transit.
-
-Resend generates the key pair. You add the public key as a CNAME record:
+DKIM adds a cryptographic signature to every outbound message. The receiving server looks up the public key in your DNS and checks the signature, confirming the email really came from you and wasn't changed in transit.
 
 \`\`\`
-Type:  CNAME
+Type:  TXT
 Name:  resend._domainkey
-Value: resend._domainkey.yourdomain.com.dkim.resend.com
+Value: p=MIGfMA0GCSqGSIb3DQEB...   (long public key from your Records tab)
 \`\`\`
 
-Without DKIM, your emails are more likely to be flagged as spoofed. This is the most important authentication record.
+### SPF Records on the \`send\` Subdomain
 
-### DMARC Record (Domain-based Message Authentication)
+Resend sends from a \`send\` subdomain (for example \`send.yourdomain.com\`) so bounces and SPF checks don't touch your main domain's mail setup. You add two records on that subdomain:
 
-DMARC ties SPF and DKIM together and tells receiving servers what to do when a message fails both checks.
+\`\`\`
+Type:     MX
+Name:     send
+Value:    feedback-smtp.<region>.amazonses.com
+Priority: 10
+
+Type:  TXT
+Name:  send
+Value: v=spf1 include:amazonses.com ~all
+\`\`\`
+
+Resend runs on Amazon SES infrastructure, which is why the values point at \`amazonses.com\`. Because these records live on \`send\`, they don't replace or conflict with an existing SPF record on your root domain (for example one for Google Workspace).
+
+If your DNS is on Cloudflare and Resend shows a CNAME record, set it to **DNS only** (grey cloud). Proxied records fail verification.
+
+### DMARC Record (Recommended)
+
+DMARC tells receiving servers what to do when a message fails SPF and DKIM. Resend lists it as a recommended step after verification, and Gmail and Yahoo expect it from bulk senders.
 
 \`\`\`
 Type:  TXT
@@ -4534,9 +4539,9 @@ Name:  _dmarc
 Value: v=DMARC1; p=none; rua=mailto:dmarc@yourdomain.com
 \`\`\`
 
-Start with \`p=none\` (monitor mode) — this means failing messages are still delivered but Resend can report on them. Once you've confirmed your legitimate email passes authentication, tighten to \`p=quarantine\` (send to spam) or \`p=reject\` (block entirely).
+Start with \`p=none\` (monitor mode): failing messages are still delivered, and reports go to the \`rua\` address. Once you've confirmed your legitimate email passes, tighten it to \`p=quarantine\` or \`p=reject\`.
 
-After adding all three records, return to the Resend dashboard and click **Verify**. DNS propagation usually takes 15–60 minutes. Once all three records show a green checkmark, your domain is verified and ready to send.
+After adding the records, return to the Resend dashboard and click **Verify**. DNS changes usually show up within 15–60 minutes. Once the DKIM and SPF records show as verified, your domain is ready to send.
 
 ## Installing the Resend SDK
 
@@ -4625,14 +4630,7 @@ export default function WelcomeEmail({ name, loginUrl }: WelcomeEmailProps) {
 }
 \`\`\`
 
-To render this to an HTML string for Resend, use the \`render\` function from \`@react-email/components\`:
-
-\`\`\`typescript
-import { render } from '@react-email/components';
-import WelcomeEmail from '@/emails/WelcomeEmail';
-
-const html = await render(<WelcomeEmail name="Jane" loginUrl="https://app.example.com/login" />);
-\`\`\`
+You don't need to render this to HTML yourself. Resend's \`emails.send\` accepts a \`react\` option and renders the component for you on the server. Pass the component as a function call (\`WelcomeEmail({ ... })\`), not as JSX, so the calling file can stay a plain \`.ts\` file.
 
 ## Integrating Resend in a Next.js App Router API Route
 
@@ -4643,7 +4641,6 @@ Here is a complete, production-ready API route at \`src/app/api/send/route.ts\`:
 \`\`\`typescript
 import { NextRequest, NextResponse } from 'next/server';
 import { Resend } from 'resend';
-import { render } from '@react-email/components';
 import WelcomeEmail from '@/emails/WelcomeEmail';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
@@ -4655,15 +4652,11 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
   }
 
-  const html = await render(
-    <WelcomeEmail name={name} loginUrl={\`https://yourdomain.com/login\`} />
-  );
-
   const { data, error } = await resend.emails.send({
     from: 'Your App <noreply@yourdomain.com>',
     to: [email],
     subject: \`Welcome to Your App, \${name}!\`,
-    html,
+    react: WelcomeEmail({ name, loginUrl: 'https://yourdomain.com/login' }),
   });
 
   if (error) {
@@ -4675,7 +4668,7 @@ export async function POST(req: NextRequest) {
 }
 \`\`\`
 
-This route validates inputs, renders the React Email template to HTML, sends the email, and returns the Resend message ID on success or a structured error on failure. The Resend instance is created outside the handler so it is reused across requests in the same function instance.
+This route validates inputs, sends the email with the React Email template (Resend renders it to HTML for you), and returns the Resend message ID on success or a structured error on failure. The Resend instance is created outside the handler so it is reused across requests in the same function instance.
 
 ## Handling Form Submissions with Loading and Error States
 
@@ -4756,22 +4749,22 @@ Resend's free tier caps sends at 100 emails per day and 3,000 per month. If you 
 
 **Fix:** Upgrade to a paid plan, or implement a queue system that batches and spaces out sends. For production applications with any real user volume, upgrade early — the paid tier starts at very reasonable pricing.
 
-### \`render\` returns an empty string
+### "Cannot use JSX" or a build error in \`route.ts\`
 
-This happens when the React Email render function is called in an environment that doesn't support JSX transformation, or when there's a mismatch between the React version and React Email's peer dependency expectations.
+This happens when you write the template as JSX (\`<WelcomeEmail ... />\`) inside a \`.ts\` file. TypeScript only allows JSX in \`.tsx\` files.
 
-**Fix:** Ensure your \`tsconfig.json\` has \`"jsx": "react-jsx"\` and that your Next.js version is 13.4 or later. Running \`npm install react@latest react-dom@latest\` to align versions resolves most cases.
+**Fix:** call the component as a function instead — \`react: WelcomeEmail({ name, loginUrl })\` — or rename the file to \`route.tsx\`. Keep the template itself in a \`.tsx\` file, as above.
 
 ## Frequently Asked Questions
 
 **Can I use Resend to send marketing emails, not just transactional ones?**
-Resend is primarily designed for transactional email — messages triggered by user actions. For bulk marketing campaigns (newsletters, promotional blasts), dedicated platforms like Loops, Buttondown, or ConvertKit are better suited. Resend's terms of service and infrastructure are optimized for transactional volume.
+Yes. Besides transactional email, Resend has **Broadcasts** for newsletters and announcements, sent from the dashboard or the Broadcasts API to contacts you've added. Marketing plans are priced by number of contacts (the free plan includes 1,000), separately from the transactional sending quota.
 
 **Do I need my own domain to use Resend?**
 No — you can send from \`onboarding@resend.dev\` immediately after creating an account. However, for production use you must add and verify your own domain. Emails from Resend's shared domain will be flagged as suspicious by many email clients for any message that looks like it comes from your product.
 
 **How does Resend compare to SendGrid on price?**
-Resend's free tier (3,000/month) is more generous than SendGrid's (100/day). Resend's paid plans are also simpler and cheaper for most developer use cases. SendGrid has a larger feature set for enterprise scenarios (dedicated IPs, advanced analytics, marketing automation), but for a typical web application Resend's API is cleaner and more affordable.
+Resend's free plan includes 3,000 emails a month (up to 100 a day) and 3 custom domains, and paid plans are simple monthly tiers. SendGrid has more enterprise features (dedicated IPs, advanced marketing tools), but its plans and free tier have changed over the years, so compare both pricing pages before deciding. For a typical web app, Resend's API and React Email support are the quicker path.
 
 **Can I send attachments with Resend?**
 Yes. The \`resend.emails.send\` method accepts an \`attachments\` array where each item has a \`filename\` and \`content\` (base64-encoded string or Buffer). PDFs, images, and other binary files all work — just keep attachment sizes reasonable to avoid triggering spam filters.
@@ -4785,7 +4778,7 @@ Resend makes the initial setup straightforward, but building a truly robust emai
 
 At **Amex Technology**, we integrate production-grade transactional email into every application we build — from the DNS verification and React Email template system to the webhook infrastructure that handles bounces and complaints automatically.
 
-If you're building a product that needs reliable email, explore our [web app development services](/services#web-app-development), see our [Portfolio](/portfolio), or reach out via the [Contact](/contact) page.
+If you're building a product that needs reliable email, explore our [web development services](/services/web-development), see our [Portfolio](/portfolio), or reach out via the [Contact](/contact) page.
     `,
     category: "Engineering",
     tags: ["Resend", "Email", "Next.js", "API", "Transactional Email"],
@@ -4797,14 +4790,14 @@ If you're building a product that needs reliable email, explore our [web app dev
     image: "/images/blog/how-to-setup-resend-email/4.webp",
     imagePosition: "object-top",
     author: { name: "Amex Technology Team", url: "https://amextechnology.com/about" },
-    updatedAt: "2026-07-15",
+    updatedAt: "2026-12-03",
     keywords: ["Resend", "Email", "Next.js", "Transactional Email", "SPF DKIM DMARC", "React Email"],
     metaTitle: "How to Set Up Resend Email in Next.js (2026 Guide)",
-    metaDescription: "Configure Resend end to end: domain verification, SPF/DKIM DNS records, and sending your first email with Next.js and React Email.",
+    metaDescription: "Set up Resend in Next.js: the DKIM, SPF and DMARC records to add, a Sending access API key, and sending React Email templates from a route.",
     faq: [
       {
         question: "Can I use Resend to send marketing emails, not just transactional ones?",
-        answer: "Resend is primarily designed for transactional email — messages triggered by user actions. For bulk marketing campaigns (newsletters, promotional blasts), dedicated platforms like Loops, Buttondown, or ConvertKit are better suited. Resend's terms of service and infrastructure are optimized for transactional volume.",
+        answer: "Yes. Besides transactional email, Resend has Broadcasts for newsletters and announcements, sent from the dashboard or the Broadcasts API to contacts you've added. Marketing plans are priced by number of contacts (the free plan includes 1,000), separately from the transactional sending quota.",
       },
       {
         question: "Do I need my own domain to use Resend?",
@@ -4812,7 +4805,7 @@ If you're building a product that needs reliable email, explore our [web app dev
       },
       {
         question: "How does Resend compare to SendGrid on price?",
-        answer: "Resend's free tier (3,000/month) is more generous than SendGrid's (100/day). Resend's paid plans are also simpler and cheaper for most developer use cases. SendGrid has a larger feature set for enterprise scenarios (dedicated IPs, advanced analytics, marketing automation), but for a typical web application Resend's API is cleaner and more affordable.",
+        answer: "Resend's free plan includes 3,000 emails a month (up to 100 a day) and 3 custom domains, and paid plans are simple monthly tiers. SendGrid has more enterprise features (dedicated IPs, advanced marketing tools), but its plans and free tier have changed over the years, so compare both pricing pages before deciding. For a typical web app, Resend's API and React Email support are the quicker path.",
       },
       {
         question: "Can I send attachments with Resend?",
