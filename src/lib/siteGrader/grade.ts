@@ -66,9 +66,12 @@ export async function gradeSite(input: string): Promise<GradeResult> {
     attr(html, /<meta[^>]+name=["']description["'][^>]*content=["']([^"']*)["']/i) ||
     attr(html, /<meta[^>]+content=["']([^"']*)["'][^>]*name=["']description["']/i);
   const schemaCity = attr(html, /\\?"addressLocality\\?"\s*:\s*\\?"([^"\\]+)/i);
+  const inSchema = schemaCity && new RegExp(`\\b${schemaCity.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(`${title} ${body}`) ? schemaCity : null;
+  // The site's own business address wins; otherwise the first place named in the title or text.
   const city =
+    inSchema ??
     (title.match(CITY_RE) ?? body.match(CITY_RE) ?? `${title} ${body}`.match(REGION_CODE_RE) ?? `${title} ${body}`.match(WORLD_CITY_RE))?.[0] ??
-    (schemaCity && new RegExp(`\\b${schemaCity.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(`${title} ${body}`) ? schemaCity : null);
+    null;
   const builder = BUILDERS.find(([re]) => re.test(html))?.[1] ?? null;
   const years = [...html.matchAll(/(?:©|&copy;|copyright)\s*(?:\d{4}\s*[-–]\s*)?(20\d{2})/gi)].map((m) => Number(m[1]));
   const footerYear = years.length ? Math.max(...years) : null;
