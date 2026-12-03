@@ -216,6 +216,24 @@ export default function HireDevelopersPage() {
                 );
               })}
             </div>
+            <h3 className="text-2xl tracking-tight mt-14 mb-6">Hire by skill</h3>
+            <div className={s.serviceGrid}>
+              {[
+                { href: "/hire-nextjs-developer", title: "Hire a Next.js developer", desc: "SaaS products, client portals and dashboards built with Next.js, or an existing Next.js app taken over and fixed." },
+                { href: "/hire-react-developer", title: "Hire a React developer", desc: "Web apps, dashboards and front ends built in React and TypeScript, or an existing React codebase improved." },
+                { href: "/supabase-developer", title: "Hire a Supabase developer", desc: "Database, login, security rules and storage set up properly, or a broken Supabase backend fixed." },
+                { href: "/gohighlevel-expert", title: "Hire a GoHighLevel expert", desc: "Funnels, workflows, pipelines, A2P texting and API integrations set up or fixed in GoHighLevel." },
+              ].map((skill) => (
+                <article key={skill.href} className={s.service}>
+                  <h3>{skill.title}</h3>
+                  <p>{skill.desc}</p>
+                  <Link className={s.textLink} href={skill.href}>
+                    See details <ArrowUpRight size={15} />
+                    <span className="sr-only">: {skill.title}</span>
+                  </Link>
+                </article>
+              ))}
+            </div>
           </div>
         </section>
         <section className={s.section} style={{ background: "#eeeee4" }}>

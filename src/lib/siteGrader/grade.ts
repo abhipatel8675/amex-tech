@@ -33,12 +33,12 @@ export type GradeResult = {
 const CITY_RE = /\b(los angeles|gardena|torrance|long beach|carson|hawthorne|inglewood|compton|redondo beach|manhattan beach|hermosa beach|lawndale|lomita|harbor city|san pedro|wilmington|downey|norwalk|whittier|cerritos|lakewood|bellflower|paramount|south gate|lynwood|huntington park|bell gardens|culver city|santa monica|west hollywood|beverly hills|pasadena|glendale|burbank|alhambra|monterey park|el monte|west covina|arcadia|pomona|anaheim|irvine|santa ana|orange county|riverside|san diego|san jose|san francisco|sacramento|fresno|oakland|[a-z]+,\s*(ca|california)\b)/i;
 const BUILDERS: [RegExp, string][] = [
   [/wixstatic|static\.parastorage/i, "Wix"],
-  [/static1\.squarespace\.com|squarespace-cdn\.com|<meta[^>]+generator[^>]+squarespace/i, "Squarespace"],
-  [/img1\.wsimg\.com|<meta[^>]+generator[^>]+(godaddy|starfield)/i, "GoDaddy"],
+  [/static1\.squarespace\.com|squarespace-cdn\.com|<meta[^>]{0,200}generator[^>]{0,200}squarespace/i, "Squarespace"],
+  [/img1\.wsimg\.com|<meta[^>]{0,200}generator[^>]{0,200}(godaddy|starfield)/i, "GoDaddy"],
   [/editmysite\.com|weeblycloud\.com/i, "Weebly"],
-  [/wp-content|wp-includes|<meta[^>]+generator[^>]+wordpress/i, "WordPress"],
-  [/assets\.website-files\.com|data-wf-page|<meta[^>]+generator[^>]+webflow/i, "Webflow"],
-  [/irp\.cdn-website\.com|dudaone|<meta[^>]+generator[^>]+duda/i, "Duda"],
+  [/wp-content|wp-includes|<meta[^>]{0,200}generator[^>]{0,200}wordpress/i, "WordPress"],
+  [/assets\.website-files\.com|data-wf-page|<meta[^>]{0,200}generator[^>]{0,200}webflow/i, "Webflow"],
+  [/irp\.cdn-website\.com|dudaone|<meta[^>]{0,200}generator[^>]{0,200}duda/i, "Duda"],
 ];
 
 const text = (html: string) =>
