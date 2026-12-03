@@ -146,12 +146,13 @@ export const servicePages: Record<string, ServicePage> = {
   },
 
   "saas-development": {
-    metaTitle: "Software Product & MVP Development",
+    metaTitle: "SaaS & MVP Development Company for Startups",
     metaDescription:
-      "Launch a software or AI product with customer sign-up, online payments and private customer accounts, or get an app built in Lovable, Bolt or Replit ready for real customers.",
-    h1: "Software Products & MVP Development",
+      "SaaS and MVP development services: we turn your idea into a launch-ready product with sign-up, subscription payments, private customer accounts and AI features, or fix an app built in Lovable, Bolt or Replit.",
+    h1: "SaaS & MVP Development: From Idea to Paying Customers",
     intro: [
-      "Amex Technology takes software and AI product ideas from concept to a launch-ready first version (MVP): sign-up and login, subscription payments, separate private accounts for each customer, AI features with cost controls, and usage reporting.",
+      "Amex Technology is a SaaS and MVP development company. We take software and AI product ideas from concept to a launch-ready first version (MVP): sign-up and login, subscription payments, separate private accounts for each customer, AI features with cost controls, and usage reporting.",
+      "An MVP (minimum viable product) is the smallest version of your product that real customers will use and pay for. We help you decide what belongs in it, build it with weekly demos, and keep improving it after launch as you learn what customers want.",
       "Already built a first version in Lovable, Bolt or Replit? We review it, fix the security and data problems AI builders often leave behind, and get it ready for real customers and real traffic.",
     ],
     whoFor: [
@@ -159,6 +160,8 @@ export const servicePages: Record<string, ServicePage> = {
       "Non-technical founders with an AI-built prototype that's reaching its limits",
       "Businesses turning an internal tool into a product they can sell",
       "Products adding AI features without runaway costs",
+      "Teams that need customer portals, dashboards or admin tools on top of an existing product",
+      "SaaS products that are slow, insecure or hard to change and need a technical clean-up",
     ],
     deliverables: [
       {
@@ -166,12 +169,20 @@ export const servicePages: Record<string, ServicePage> = {
         body: "The one core feature your customers will pay for, with sign-up, onboarding, email and online payments.",
       },
       {
+        title: "Subscription billing",
+        body: "Plans, free trials, upgrades, invoices and failed-payment handling through Stripe or Razorpay, so you can charge from day one.",
+      },
+      {
         title: "Private customer accounts",
-        body: "Each customer's information is kept separate and protected at the database level, not just on the screen.",
+        body: "Each customer's information is kept separate and protected at the database level, not just on the screen, with team members and roles inside each account.",
       },
       {
         title: "AI features with limits",
         body: "AI writing, summaries or assistants inside your product, with usage limits for each plan and cost tracking.",
+      },
+      {
+        title: "Admin and reporting",
+        body: "An admin area to manage customers, plans and content, plus dashboards that show sign-ups, active users and revenue.",
       },
       {
         title: "Getting AI-built apps ready for customers",
@@ -184,13 +195,23 @@ export const servicePages: Record<string, ServicePage> = {
       { title: "Build with weekly demos", body: "Short cycles with a preview link, so you can test with early users as we go." },
       { title: "Launch and improve", body: "Live hosting, monitoring and reporting, then improvements based on real use." },
     ],
-    projectSlugs: ["hmd", "periscope-email", "goswiftfund"],
-    blogSlugs: ["web-app-development-cost", "bolt-new-review", "how-to-export-code-from-lovable"],
+    projectSlugs: ["hmd", "cypress-bridge", "tryofferiq", "nexus-by-aps", "periscope-email", "goswiftfund"],
+    blogSlugs: ["mvp-development-cost", "saas-mvp-first-customers-india", "lovable-app-to-production-cost", "lovable-app-launch-checklist", "bolt-new-review", "how-to-export-code-from-lovable"],
     faq: [
+      {
+        question: "What is MVP development?",
+        answer:
+          "MVP development is building the smallest version of a product that solves one real problem well enough for early customers to use and pay for it. It lets you test demand and learn from real users before spending on a full product.",
+      },
       {
         question: "How much does a software MVP cost?",
         answer:
-          "The cost depends on how many types of users, connected tools and AI features you need. After a discovery call we send a fixed, itemized quote for the first version.",
+          "The cost depends on how many types of users, connected tools and AI features you need. After a discovery call we send a fixed, itemized quote for the first version. Our MVP cost guide explains typical ranges and what drives them.",
+      },
+      {
+        question: "How long does it take to build an MVP?",
+        answer:
+          "A focused MVP with one core workflow usually takes a few weeks to a few months. Payments, several user types, AI features and integrations add time. We agree the scope and timeline before we start and show progress every week.",
       },
       {
         question: "Can you finish an app I started in Lovable, Bolt or Replit?",
@@ -207,16 +228,22 @@ export const servicePages: Record<string, ServicePage> = {
         answer:
           "We set usage limits for each plan, reuse repeated requests, choose the most affordable AI option that does the job well, and track AI spending per customer so your pricing covers it.",
       },
+      {
+        question: "Who owns the code?",
+        answer:
+          "You do. The code, hosting and accounts are set up in your name, so you can keep working with us, bring development in-house or move to another team at any time.",
+      },
     ],
   },
 
   "seo-services": {
-    metaTitle: "SEO Services: Google & AI Search",
+    metaTitle: "SEO & AI SEO Services: Google, ChatGPT & AI Search",
     metaDescription:
-      "SEO services for businesses worldwide: website fixes, local search, Google Business Profile and AI search visibility so customers find you on Google, ChatGPT and Perplexity.",
-    h1: "SEO Services: Get Found on Google and in AI Search",
+      "SEO and AI SEO services for businesses worldwide: website fixes, local search, Google Business Profile and AI search visibility so customers find you on Google, ChatGPT and Perplexity.",
+    h1: "SEO & AI SEO Services: Get Found on Google and in AI Search",
     intro: [
       "Customers now search on Google and by asking AI assistants like ChatGPT, Perplexity and Gemini. Amex Technology fixes the problems that hold your website back, builds pages around what your customers actually search for, optimizes your Google Business Profile for local search, and helps AI tools understand and recommend your business.",
+      "Our AI SEO services cover the newer side of search: making sure ChatGPT, Perplexity, Gemini and Google AI Overviews can read your site, understand what you offer and cite you. For a deeper focus on being quoted in AI answers, see our AEO services.",
       "Because we also build websites, we fix problems directly on your site instead of handing you a report full of recommendations.",
     ],
     whoFor: [
@@ -250,12 +277,17 @@ export const servicePages: Record<string, ServicePage> = {
       { title: "Report monthly", body: "Rankings, visits, enquiries and AI mentions, with priorities for the following month." },
     ],
     projectSlugs: ["firmsledger", "island-traffic-defense"],
-    blogSlugs: [],
+    blogSlugs: ["ahmedabad-business-google-maps-visibility", "website-migration-seo-checklist", "core-web-vitals-audit-business-website"],
     faq: [
       {
         question: "How do I get AI assistants like ChatGPT to recommend my business?",
         answer:
           "AI assistants draw on well-known websites and search results. We make sure your business details are clear and consistent across your website and online profiles, and that your pages answer customer questions in plain language that AI tools can quote.",
+      },
+      {
+        question: "What are AI SEO services?",
+        answer:
+          "AI SEO services make your website visible in AI-powered search as well as classic Google results. That means letting AI crawlers read your pages, writing content that answers questions directly, keeping your business details consistent across the web, and tracking whether ChatGPT, Perplexity, Gemini and Google AI Overviews mention you.",
       },
       {
         question: "How long does SEO take to show results?",
@@ -276,66 +308,91 @@ export const servicePages: Record<string, ServicePage> = {
   },
 
   "aeo-services": {
-    metaTitle: "Answers in AI Search & Google AI Overviews",
+    metaTitle: "AEO Services: Answer Engine Optimization Agency",
     metaDescription:
-      "We write clear, direct answers to your customers' questions and set up your pages so Google AI Overviews, ChatGPT and voice assistants quote your business.",
-    h1: "Get Your Business Quoted in AI Search",
+      "AEO services that get your business quoted in Google AI Overviews, ChatGPT, Perplexity and voice search. Question research, answer-first pages and monthly AI mention tracking.",
+    h1: "AEO Services: Get Your Business Quoted in AI Answers",
     intro: [
-      "When someone asks Google AI Overviews, ChatGPT, Perplexity or a voice assistant a question, the tool quotes a few websites in its answer. Amex Technology finds the questions your customers actually ask, writes clear answers to them, and sets up your pages so those tools can read and quote you.",
-      "We use the same approach on amextechnology.com itself: direct answers at the top of our articles, FAQ sections on key pages, and a short summary file written for AI tools.",
+      "Answer engine optimization (AEO) is the work of making your website the source that AI tools quote. When someone asks Google AI Overviews, ChatGPT, Perplexity, Gemini or a voice assistant a question, the tool writes one answer and cites a handful of websites. AEO makes sure your pages give the clearest, most trustworthy answer to the questions your customers ask, so your business is one of those citations.",
+      "Amex Technology's AEO services cover the whole job: finding the questions your buyers really ask, rewriting your key pages so each one opens with a direct answer, fixing the technical details that stop AI tools reading your site, and checking every month which assistants mention you. We use the same approach on amextechnology.com itself.",
     ],
     whoFor: [
       "Businesses whose customers ask the same questions before buying",
-      "Experts and service firms who want to be the source AI tools quote",
+      "Service firms and experts who want to be the source AI tools quote",
       "Sites that rank on Google but never appear in AI Overviews",
       "Companies launching a new service that needs clear explanations",
+      "Brands that ChatGPT describes wrongly or doesn't mention at all",
+      "SEO teams that want AI search covered without rebuilding the site",
     ],
     deliverables: [
       {
         title: "Customer question research",
-        body: "The real questions people ask about your service, from search suggestions, search data and your own sales conversations.",
+        body: "The real questions people ask about your service, gathered from Google's People Also Ask boxes, Search Console and Bing data, AI assistant answers, and your own sales and support conversations. Grouped by service and buying stage.",
       },
       {
-        title: "Pages that answer directly",
-        body: "Each page opens with a clear two- or three-sentence answer, followed by the detail, so it can be quoted as written.",
+        title: "Answer-first pages",
+        body: "Each key page opens with a direct two- or three-sentence answer, followed by the detail, steps and examples. Short, self-contained sections are easier for AI tools to quote word for word.",
       },
       {
-        title: "Page setup for search tools",
-        body: "FAQ sections and behind-the-scenes page details that explain your business to search engines, plus a short summary file written for AI tools.",
+        title: "Technical checks for AI crawlers",
+        body: "We confirm your robots.txt lets Googlebot, Bingbot, OAI-SearchBot (ChatGPT search) and PerplexityBot read your pages, that important content isn't hidden behind scripts, and that every page can be indexed.",
       },
       {
-        title: "Mention tracking",
-        body: "A monthly check of which AI assistants mention your business when asked your key questions.",
+        title: "Structured data and business details",
+        body: "Organization, Service, FAQ and Article schema, consistent business name, address and contact details everywhere, and a short llms.txt summary so machines can describe your business correctly.",
+      },
+      {
+        title: "Mentions beyond your website",
+        body: "AI answers lean on what other sites say about you. We tidy up your Google Business Profile, directory listings and review profiles, and point out where a mention on a trusted site would help most.",
+      },
+      {
+        title: "Monthly AI mention tracking",
+        body: "We ask ChatGPT, Perplexity, Gemini and Google AI Overviews your key questions each month, record who gets cited, and use Bing Webmaster Tools' AI performance report to see where your pages already appear.",
       },
     ],
     process: [
-      { title: "Collect the questions", body: "We build a list of buyer questions, grouped by service and stage." },
-      { title: "Write the answers", body: "Clear, accurate answers reviewed by you, with no padding." },
-      { title: "Set up the pages", body: "Page details and links so search tools can find and trust your answers." },
-      { title: "Track mentions", body: "We check AI assistants each month and improve the pages that aren't being picked up." },
+      { title: "Audit and questions", body: "We check how AI tools describe you today and build a list of the buyer questions that matter." },
+      { title: "Write the answers", body: "Clear, accurate answers reviewed and approved by you, with no padding or invented claims." },
+      { title: "Fix the technical side", body: "Crawler access, schema, business details and internal links so search tools can find and trust your answers." },
+      { title: "Track and improve", body: "Monthly checks across AI assistants, then we improve the pages that aren't being picked up." },
     ],
     projectSlugs: ["firmsledger"],
-    blogSlugs: [],
+    blogSlugs: ["ahmedabad-business-google-maps-visibility", "website-migration-seo-checklist"],
     faq: [
       {
-        question: "What's the difference between SEO and answers in AI search?",
+        question: "What is AEO (answer engine optimization)?",
         answer:
-          "SEO gets your pages ranked in search results. Answer-focused content shapes individual answers so search features and AI assistants can quote them directly. The two overlap, and we usually do them together.",
+          "AEO is the practice of shaping your website's content so AI tools and search features can lift a direct answer from it. Instead of only aiming for a blue link in search results, the goal is to be the source quoted in Google AI Overviews, featured snippets, ChatGPT, Perplexity and voice assistants.",
       },
       {
-        question: "What is the summary file for AI tools?",
+        question: "What's the difference between AEO and SEO?",
         answer:
-          "It's a plain-text page on your website that describes who you are and links to your key pages, written for AI tools to read. It's a small, low-cost addition alongside clear content.",
+          "SEO gets your pages ranked in search results so people click through. AEO shapes individual answers so search features and AI assistants can quote them directly, often without a click. They overlap heavily: AI Overviews and ChatGPT search mostly cite pages that are already indexed and trusted, so good SEO is the foundation and AEO builds on it. We usually do them together.",
+      },
+      {
+        question: "What's the difference between AEO and GEO?",
+        answer:
+          "GEO (generative engine optimization) is a newer name for the same goal, focused on AI tools that generate answers, such as ChatGPT, Perplexity and Gemini. In practice the work is the same: clear answers, trustworthy sources and a website AI crawlers can read. Our AEO service covers both.",
+      },
+      {
+        question: "How long does AEO take to show results?",
+        answer:
+          "Technical fixes and rewritten pages usually get picked up within a few weeks, once search engines recrawl them. Being cited regularly by AI assistants takes longer, typically a few months, because it also depends on mentions and reviews elsewhere on the web.",
+      },
+      {
+        question: "Do I need an llms.txt file?",
+        answer:
+          "It's optional. llms.txt is a plain-text page that describes your business and links to your key pages for AI tools to read. No major AI company has confirmed it relies on the file, so we treat it as a small, low-cost extra, never a replacement for clear content.",
       },
       {
         question: "Do FAQ sections still help?",
         answer:
-          "Google shows FAQ results for far fewer sites than before, but a clear list of questions and answers still helps search tools understand your page, and direct answers are what AI Overviews and assistants tend to quote.",
+          "Google shows FAQ rich results for far fewer sites than before, but a clear list of questions and answers still helps search tools understand your page, and direct answers are what AI Overviews and assistants tend to quote.",
       },
       {
         question: "Can you guarantee ChatGPT will recommend us?",
         answer:
-          "No one can guarantee that. What we can do is remove the reasons AI tools skip you, such as unclear business details, thin answers and a lack of mentions elsewhere, and then track progress every month.",
+          "No one can guarantee that. What we can do is remove the reasons AI tools skip you, such as unclear business details, thin answers, blocked crawlers and a lack of mentions elsewhere, and then track progress every month.",
       },
     ],
   },

@@ -3412,7 +3412,7 @@ But the last 20% of a project — security, scale, integrations, maintainability
 ## Frequently Asked Questions
 
 **Is Bolt.new free?**
-Yes. The free plan includes 1M tokens a month (with a 300K daily cap), enough to build and test small projects. Regular use fits the Pro plan at $25/month.
+Yes. Bolt's free tier includes 1M tokens a month (with a 300K daily cap), enough to build and test small projects. Regular use fits the Pro plan at $25/month.
 
 **Is Bolt.new good for production apps?**
 It's excellent for prototypes and MVPs. For a real production app with sensitive data, payments, or complex logic, have an experienced developer harden and extend the generated code before launch.
@@ -3448,7 +3448,7 @@ Explore our [software development services](/services), see our [Portfolio](/por
     faq: [
       {
         question: "Is Bolt.new free?",
-        answer: "Yes. The free plan includes 1M tokens a month (with a 300K daily cap), enough to build and test small projects. Regular use fits the Pro plan at $25/month.",
+        answer: "Yes. Bolt's free tier includes 1M tokens a month (with a 300K daily cap), enough to build and test small projects. Regular use fits the Pro plan at $25/month.",
       },
       {
         question: "Is Bolt.new good for production apps?",
@@ -3472,7 +3472,7 @@ Explore our [software development services](/services), see our [Portfolio](/por
     slug: "how-to-download-zip-file-from-replit",
     title: "How to Download a ZIP File From Replit (3 Methods, 2026 Guide)",
     excerpt:
-      "Three ways to download your Replit project as a ZIP: the file tree menu, a one-line Shell command, and GitHub. Plus what's inside the ZIP and how to run it locally.",
+      "Three ways to download your Replit project as a ZIP file: the file tree menu, a one-line Shell command, and GitHub. Plus what's inside the ZIP and how to run it locally.",
     content: `
 ## Why You'd Want to Export From Replit
 

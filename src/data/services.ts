@@ -87,7 +87,7 @@ export const services: Service[] = [
   },
   {
     slug: "aeo-services",
-    title: "Answers in AI Search",
+    title: "AEO & AI Search",
     shortDesc: "Be the answer people see in Google AI Overviews, ChatGPT and voice search.",
     description:
       "We help your website give clear answers that search tools and AI assistants can quote. We find the questions your customers really ask, write direct answers to them, set up your pages so search tools can read them, and check where AI assistants mention your business.",
