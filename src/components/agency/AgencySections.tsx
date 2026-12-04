@@ -61,6 +61,11 @@ export const roles = [
 export function hireLink(skill: string) {
   return `/contact?service=${encodeURIComponent("Hire Developers")}&message=${encodeURIComponent(`I'd like to discuss development support for ${skill}.\n\nProject overview:\nPreferred engagement:\nTimeline:\nPreferred time zone for calls:`)}`;
 }
+// Homepage badges. "Most requested" = our largest project group (35 websites).
+const badges: Record<string, string> = {
+  "web-development": "Most requested",
+  "ai-services": "Featured",
+};
 export function ServiceGrid({ full = false }: { full?: boolean }) {
   const slugs = [
     "web-development",
@@ -78,7 +83,12 @@ export function ServiceGrid({ full = false }: { full?: boolean }) {
       {list.map((service, i) => {
         const Icon = serviceIcon(service.iconName);
         return (
-          <article className={s.service} key={service.slug} id={service.slug}>
+          <article
+            className={`${s.service} ${!full && service.slug === "ai-services" ? s.serviceDark : ""}`}
+            key={service.slug}
+            id={service.slug}
+          >
+            {!full && badges[service.slug] && <span className={s.badge}>{badges[service.slug]}</span>}
             {service.aliases?.map((alias) => (
               <span id={alias} key={alias} />
             ))}
@@ -105,7 +115,7 @@ export function ServiceGrid({ full = false }: { full?: boolean }) {
                 ))}
               </div>
             )}
-            <Link className={s.textLink} href={`/services/${service.slug}`}>
+            <Link className={full ? s.textLink : s.serviceButton} href={`/services/${service.slug}`}>
               Explore service <ArrowRight size={14} />
               <span className="sr-only">: {service.title}</span>
             </Link>

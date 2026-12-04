@@ -40,6 +40,12 @@ const nextConfig: NextConfig = {
     return [
       // Merged into the GitHub guide (export section) on 2026-12-03.
       { source: "/blog/how-to-export-code-from-lovable", destination: "/blog/how-to-connect-github-with-lovable", permanent: true },
+      // Case studies removed on 2026-11-25 (were 404 in Search Console).
+      ...["emigo", "hoursheets", "agency-site"].map((slug) => ({
+        source: `/portfolio/${slug}`,
+        destination: "/portfolio",
+        statusCode: 301 as const,
+      })),
       // Old location-based page addresses now point to the matching service pages.
       { source: "/los-angeles", destination: "/web-and-ai-development", permanent: true },
       { source: "/la-website", destination: "/trade-business-websites", permanent: true },

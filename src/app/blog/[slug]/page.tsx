@@ -10,6 +10,7 @@ import { blogPosts } from "@/data/blog";
 import { services } from "@/data/services";
 import BlogPostContent from "@/components/blog/BlogPostContent";
 import FixItCTA from "@/components/blog/FixItCTA";
+import { servicePages } from "@/data/servicePages";
 import AppCheckerCTA from "@/components/blog/AppCheckerCTA";
 import { getFixTopic } from "@/data/fixOffer";
 import { ArrowLeft, Clock, Tag } from "lucide-react";
@@ -289,7 +290,26 @@ type ServiceLink = { label: string; href: string };
 function getRelatedServices(tags: string[], category: string): ServiceLink[] {
   const link = (slug: string): ServiceLink => {
     const svc = services.find((s) => s.slug === slug);
-    return { label: svc?.title ?? "Our Services", href: `/services#${slug}` };
+    return {
+      label: svc?.title ?? "Our Services",
+      href: servicePages[slug] ? `/services/${slug}` : `/services#${slug}`,
+    };
+  };
+  // Hire-by-skill landing pages, matched on the post's tags.
+  const supabaseDev = { label: "Hire a Supabase developer", href: "/supabase-developer" };
+  const nextjsDev = { label: "Hire a Next.js developer", href: "/hire-nextjs-developer" };
+  const reactDev = { label: "Hire a React developer", href: "/hire-react-developer" };
+  const skillMap: Record<string, ServiceLink> = {
+    Supabase: supabaseDev,
+    Postgres: supabaseDev,
+    PostgreSQL: supabaseDev,
+    RLS: supabaseDev,
+    "Row-Level Security": supabaseDev,
+    "Next.js": nextjsDev,
+    Lovable: reactDev,
+    "Bolt.new": reactDev,
+    Firebase: reactDev,
+    Firestore: reactDev,
   };
   const serviceMap: Record<string, ServiceLink> = {
     "Next.js": link("web-development"),
@@ -310,11 +330,20 @@ function getRelatedServices(tags: string[], category: string): ServiceLink[] {
     Deployment: link("devops-deployment"),
     "Mobile App": link("mobile-app-development"),
     SEO: link("seo-services"),
+    CRM: link("crm-automation"),
+    Automation: link("crm-automation"),
   };
 
   const seen = new Set<string>();
   const results: ServiceLink[] = [];
 
+  for (const tag of tags) {
+    const skill = skillMap[tag];
+    if (skill && !seen.has(skill.href)) {
+      seen.add(skill.href);
+      results.push(skill);
+    }
+  }
   for (const tag of tags) {
     const svc = serviceMap[tag];
     if (svc && !seen.has(svc.href)) {
@@ -323,11 +352,11 @@ function getRelatedServices(tags: string[], category: string): ServiceLink[] {
     }
   }
 
-  if (results.length === 0) {
+  if (!results.some((r) => r.href.startsWith("/services"))) {
     results.push(link(category === "DevOps" ? "devops-deployment" : "web-development"));
   }
 
-  return results.slice(0, 3);
+  return results.slice(0, 4);
 }
 
 function markdownToHtml(markdown: string): string {
