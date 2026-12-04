@@ -1995,7 +1995,7 @@ If your app's queries keep hitting index errors as your data grows, we can help 
     updatedAt: "2026-07-16",
     keywords: ["firestore query requires an index", "the query requires an index"],
     metaTitle: "Fix: Firestore Query Requires an Index",
-    metaDescription: "Firestore The query requires an index error explained, with the fastest fix and a firestore.indexes.json example.",
+    metaDescription: "Firestore says \"The query requires an index\"? Click the link in the error or add it to firestore.indexes.json. Why composite queries need one, and the fix.",
     faq: [
       { question: "Why doesn't Firestore build composite indexes automatically like single-field ones?", answer: "Composite indexes multiply storage and write costs, so Firestore requires you to opt in explicitly rather than building every possible combination automatically." },
       { question: "How long does it take for a new index to become active?", answer: "It depends on the size of the collection — small collections index in seconds, while large ones can take minutes. The console shows a live Building status." },
@@ -2474,7 +2474,7 @@ Image configuration errors are quick to fix once you know where to look. Explore
     updatedAt: "2026-07-19",
     keywords: ["nextjs image hostname not configured", "next image hostname is not configured"],
     metaTitle: "Fix: Next.js Image Hostname Not Configured",
-    metaDescription: "Fix the Next.js image hostname not configured error with images.remotePatterns, a config example, and a redeploy checklist.",
+    metaDescription: "Fix \"hostname is not configured under images in your next.config.js\": add the host to images.remotePatterns, with a copy-paste config and checklist.",
     faq: [
       { question: "What does 'hostname is not configured' mean in Next.js?", answer: "It means the external domain you're loading an image from with next/image isn't listed in images.remotePatterns (or images.domains) in your next.config.js." },
       { question: "What's the difference between domains and remotePatterns?", answer: "domains only lets you allowlist a hostname. remotePatterns lets you also control protocol, port, and path, giving you more precise and secure control over which images can be optimized." },
@@ -2891,7 +2891,7 @@ RLS errors are usually a sign the data layer needs a careful review. At **Amex T
     updatedAt: "2026-10-18",
     keywords: ["new row violates row-level security policy", "new row violates row level security policy for table", "supabase storage new row violates row-level security policy", "supabase 42501", "Supabase RLS error", "Supabase row level security", "Supabase insert blocked", "Supabase WITH CHECK", "fix Supabase RLS"],
     metaTitle: "Fix: New Row Violates RLS Policy (Supabase)",
-    metaDescription: "Fix the Supabase \"new row violates row-level security policy\" error (42501) on insert, upsert and storage uploads, with the exact SQL policies.",
+    metaDescription: "Getting \"new row violates row-level security policy\" (42501) in Supabase? See why RLS blocks your insert, upsert or storage upload, and copy the SQL fix.",
     faq: [
       {
         question: "Why does the insert work in the SQL editor but fail from my app?",
@@ -4053,7 +4053,7 @@ Explore our [software development services](/services), see our [Portfolio](/por
     updatedAt: "2026-07-15",
     keywords: ["Vercel", "GoDaddy", "DNS", "Deployment", "connect GoDaddy domain to Vercel", "custom domain"],
     metaTitle: "How to Connect GoDaddy Domain to Vercel (2026 Guide)",
-    metaDescription: "Point your GoDaddy domain to a Vercel app: exact DNS records, SSL setup, and how to fix propagation issues. A clear 5-minute walkthrough.",
+    metaDescription: "How to connect a GoDaddy domain to Vercel, no transfer needed: the exact A record and CNAME, SSL setup, and fixes for slow DNS propagation.",
     faq: [
       {
         question: "How long does DNS propagation really take with GoDaddy?",
@@ -5163,7 +5163,7 @@ Explore our [web app development](/services/web-development) and [SaaS developme
     updatedAt: "2026-10-18",
     keywords: ["supabase next js", "nextjs supabase", "supabase nextjs auth", "@supabase/ssr", "supabase publishable key", "Next.js 16 proxy supabase"],
     metaTitle: "Supabase + Next.js: Complete Setup Guide (2026)",
-    metaDescription: "Connect Supabase to Next.js 16: @supabase/ssr clients, publishable keys, proxy.ts session refresh, getClaims auth, RLS and real-time, step by step.",
+    metaDescription: "Connect Supabase to Next.js step by step: where to find your project URL and anon (publishable) key, @supabase/ssr clients, auth, RLS and real-time.",
     faq: [
       {
         question: "What's the difference between the Supabase publishable key and the anon key?",
