@@ -8,27 +8,45 @@ import Breadcrumb from "@/components/ui/Breadcrumb";
 import { blogPosts } from "@/data/blog";
 import { sortBlogPosts } from "@/lib/blogOrder";
 import FixItCTA from "@/components/blog/FixItCTA";
-import { ArrowRight, Clock } from "lucide-react";
+import { ArrowRight, ArrowLeft, Clock } from "lucide-react";
 
-export const metadata: Metadata = {
-  title: "Guides for Business Owners & App Builders",
-  description:
-    "Practical guides on website and app costs, hiring developers and fixing common app problems, written by the Amex Technology team from real client projects.",
-  alternates: {
-    canonical: "https://amextechnology.com/blog",
-  },
-  openGraph: {
-    title: "Guides for Business Owners & App Builders | Amex Technology",
-    description:
-      "Practical guides on website and app costs, hiring developers and fixing common app problems, written by the Amex Technology team from real client projects.",
-    url: "https://amextechnology.com/blog",
-  },
-  twitter: {
-    title: "Guides for Business Owners & App Builders | Amex Technology",
-    description:
-      "Practical guides on website and app costs, hiring developers and fixing common app problems, written by the Amex Technology team from real client projects.",
-  },
-};
+const POSTS_PER_PAGE = 9;
+
+type Props = { searchParams: Promise<{ [key: string]: string | string[] | undefined }> };
+
+function parsePage(raw: string | string[] | undefined, totalPages: number) {
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  const parsed = value ? parseInt(value, 10) : 1;
+  if (!Number.isFinite(parsed) || parsed < 1) return 1;
+  return Math.min(parsed, Math.max(totalPages, 1));
+}
+
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const totalPages = Math.max(1, Math.ceil((blogPosts.length - 1) / POSTS_PER_PAGE));
+  const page = parsePage((await searchParams).page, totalPages);
+  const baseTitle = "Guides for Business Owners & App Builders";
+  const baseDescription =
+    "Practical guides on website and app costs, hiring developers and fixing common app problems, written by the Amex Technology team from real client projects.";
+  const title = page > 1 ? `${baseTitle} – Page ${page}` : baseTitle;
+  const canonical = page > 1 ? `https://amextechnology.com/blog?page=${page}` : "https://amextechnology.com/blog";
+
+  return {
+    title,
+    description: baseDescription,
+    alternates: {
+      canonical,
+    },
+    openGraph: {
+      title: `${title} | Amex Technology`,
+      description: baseDescription,
+      url: canonical,
+    },
+    twitter: {
+      title: `${title} | Amex Technology`,
+      description: baseDescription,
+    },
+  };
+}
 
 const breadcrumbSchema = {
   "@context": "https://schema.org",
@@ -57,11 +75,17 @@ const blogSchema = {
   },
 };
 
-export default function BlogPage() {
+export default async function BlogPage({ searchParams }: Props) {
   // Newest first: the most recently published post is the featured one, the rest follow by date.
   const sorted = sortBlogPosts(blogPosts);
   const featured = sorted[0];
-  const rest = sorted.slice(1);
+  const allRest = sorted.slice(1);
+
+  const totalPages = Math.max(1, Math.ceil(allRest.length / POSTS_PER_PAGE));
+  const page = parsePage((await searchParams).page, totalPages);
+  const start = (page - 1) * POSTS_PER_PAGE;
+  const rest = allRest.slice(start, start + POSTS_PER_PAGE);
+  const showFeatured = page === 1;
 
   return (
     <div className="bg-[#f7f6f2] text-[#111111] min-h-screen">
@@ -89,7 +113,7 @@ export default function BlogPage() {
         </section>
 
         {/* Featured post */}
-        {featured && (
+        {showFeatured && featured && (
           <section className="pb-12 max-w-[92rem] mx-auto px-6">
             <Link
               href={`/blog/${featured.slug}`}
@@ -151,7 +175,7 @@ export default function BlogPage() {
 
         {/* Post grid */}
         <section className="pb-28 max-w-[92rem] mx-auto px-6">
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5" aria-label={`Blog posts, page ${page} of ${totalPages}`}>
             {rest.map((post, i) => (
               <Link
                 key={post.slug}
@@ -208,6 +232,53 @@ export default function BlogPage() {
               </Link>
             ))}
           </div>
+
+          {totalPages > 1 && (
+            <nav aria-label="Blog pagination" className="mt-12 flex items-center justify-center gap-2">
+              {page > 1 ? (
+                <Link
+                  href={page - 1 === 1 ? "/blog" : `/blog?page=${page - 1}`}
+                  className="flex items-center gap-1.5 text-sm font-medium text-[#111111] border border-[#dadcd1] rounded-lg px-4 py-2 hover:border-[#c9cbbf] hover:bg-[#efeee6] transition-colors"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" /> Previous
+                </Link>
+              ) : (
+                <span className="flex items-center gap-1.5 text-sm font-medium text-[#111111]/40 border border-[#dadcd1]/50 rounded-lg px-4 py-2 cursor-not-allowed">
+                  <ArrowLeft className="w-3.5 h-3.5" /> Previous
+                </span>
+              )}
+
+              <div className="flex items-center gap-1.5">
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+                  <Link
+                    key={p}
+                    href={p === 1 ? "/blog" : `/blog?page=${p}`}
+                    aria-current={p === page ? "page" : undefined}
+                    className={`min-w-[2.25rem] h-9 flex items-center justify-center rounded-lg text-sm font-medium border transition-colors ${
+                      p === page
+                        ? "bg-[#111111] text-white border-[#111111]"
+                        : "text-[#111111] border-[#dadcd1] hover:border-[#c9cbbf] hover:bg-[#efeee6]"
+                    }`}
+                  >
+                    {p}
+                  </Link>
+                ))}
+              </div>
+
+              {page < totalPages ? (
+                <Link
+                  href={`/blog?page=${page + 1}`}
+                  className="flex items-center gap-1.5 text-sm font-medium text-[#111111] border border-[#dadcd1] rounded-lg px-4 py-2 hover:border-[#c9cbbf] hover:bg-[#efeee6] transition-colors"
+                >
+                  Next <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              ) : (
+                <span className="flex items-center gap-1.5 text-sm font-medium text-[#111111]/40 border border-[#dadcd1]/50 rounded-lg px-4 py-2 cursor-not-allowed">
+                  Next <ArrowRight className="w-3.5 h-3.5" />
+                </span>
+              )}
+            </nav>
+          )}
         </section>
 
         <CTASection />
