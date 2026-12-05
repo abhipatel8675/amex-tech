@@ -12,6 +12,9 @@ export const COMPANY_ADDRESS_LINE = `Amex Technology, ${COMPANY_ADDRESS.street},
 export const OFFICE_PHONE = { display: "+91 87993 31867", tel: "+918799331867", schema: "+91-8799331867" };
 export const US_PHONE = { display: "+1 (623) 301-2035", tel: "+16233012035", schema: "+1-623-301-2035" };
 
+const whatsAppMessage = "Hi Amex Technology, I found you through your website and would like to discuss a project.";
+export const WHATSAPP_BUSINESS_URL = `https://wa.me/919924559503?text=${encodeURIComponent(whatsAppMessage)}`;
+
 export const OFFICE_HOURS_IST = "7:00 AM–7:00 PM IST";
 export const OFFICE_HOURS_NOTE = "we arrange calls at times that suit your time zone";
 

@@ -1,12 +1,21 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { AgencyCTA, Process } from "./AgencySections";
+import ShowcaseDeck from "./ShowcaseDeck";
+import deck from "./showcase.module.css";
 import s from "./agency.module.css";
+const approachCards = [
+  { title: "Our mission", description: "Build useful software around the people who will use it.", details: ["User research", "Practical design", "Reliable engineering"] },
+  { title: "How we work", description: "Work directly with the people building your project, with clear milestones and regular demos.", href: "#about-approach", linkLabel: "See our approach" },
+  { title: "After launch", description: "Plan for handover, maintenance, and the next version from the start.", href: "/services/devops-deployment", linkLabel: "Explore hosting and support" },
+];
+
 export default function AgencyAbout() {
   return (
     <div className={s.site}>
       <section className={s.pageHero}>
-        <div className={s.wrap}>
+        <div className={`${s.wrap} ${deck.split}`}>
+          <div>
           <p className={s.eyebrow}>A little about us</p>
           <h1>
             Thoughtful people.
@@ -23,9 +32,11 @@ export default function AgencyAbout() {
               Let&apos;s get to know each other <ArrowUpRight size={17} />
             </Link>
           </div>
+          </div>
+          <ShowcaseDeck label="How Amex works" cards={approachCards} />
         </div>
       </section>
-      <section className={s.section}>
+      <section id="about-approach" className={`${s.section} ${deck.index}`}>
         <div className={`${s.wrap} ${s.aboutSplit}`}>
           <div>
             <p className={s.eyebrow}>Our approach</p>

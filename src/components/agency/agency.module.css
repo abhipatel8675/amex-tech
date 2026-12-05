@@ -718,19 +718,32 @@
 }
 .pageHero {
   padding: 145px 0 65px;
-  border-bottom: 1px solid #d8dbce;
+  border-bottom: 1px solid #634a2d;
+  color: #f7f6f2;
+  background:
+    repeating-radial-gradient(ellipse at 90% 115%, transparent 0 46px, #d6ac6414 47px, transparent 48px 65px),
+    radial-gradient(ellipse at 82% 100%, #453019, #181513 58%, #111111 83%);
 }
 .pageHero h1 {
-  font-size: clamp(42px, 5.5vw, 74px);
-  letter-spacing: -0.06em;
-  font-weight: 500;
-  line-height: 1.08;
-  max-width: 870px;
+  font-size: clamp(2.6rem, 6.3vw, 5.6rem);
+  letter-spacing: -.07em;
+  font-weight: 690;
+  line-height: 1.02;
+  max-width: 950px;
   margin-bottom: 26px;
+  overflow-wrap: anywhere;
 }
-.pageHero .intro {
-  max-width: 620px;
-}
+.pageHero h1 em { color: #e9c481; }
+.pageHero .intro { max-width: 620px; color: #e5dccc; }
+.pageHero .eyebrow { color: #efcb89; }
+.pageHero .crumbs, .pageHero .crumbs [aria-current],
+.pageHero .priceNote, .pageHero .priceNote strong,
+.pageHero .heroNote { color: #e5dccc; }
+.pageHero .crumbs a:hover { color: #efcb89; }
+.pageHero .button { color: #17140c; background: #e6c382; }
+.pageHero .button:hover { background: #f5d6a1; }
+.pageHero .outline { color: #f7f6f2; border-color: #a58a62; }
+.pageHero .outline:hover { background: #ffffff1c; }
 .models {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -954,8 +967,9 @@
     padding-top: 115px;
     padding-bottom: 45px;
   }
-  .pageHero h1 {
-    font-size: 44px;
+  .pageHero h1,
+  .pageHero .hireHero h1 {
+    font-size: clamp(2.3rem, 8.6vw, 3.4rem);
   }
   .values {
     grid-template-columns: 1fr;
@@ -1083,30 +1097,6 @@
     grid-template-columns: 1fr;
   }
 }
-.chat {
-  background: #161616;
-  color: #f7f5ed;
-  border-radius: 10px;
-  padding: 24px;
-  font-size: 15.5px;
-  line-height: 1.6;
-}
-.chat .q {
-  color: #e7c98a;
-  margin-bottom: 10px;
-}
-.chat .a {
-  color: #e4e6dc;
-}
-.chat small {
-  display: block;
-  font-size: 13.5px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #c4c8b9;
-  margin-bottom: 16px;
-}
-
 /* Feature panel (homepage + services: AI Operations Agent) */
 .featurePanel {
   display: grid;
@@ -1115,27 +1105,17 @@
   align-items: center;
   margin-top: 40px;
 }
-.featurePanel h3 {
-  font-size: 22px;
-  font-weight: 500;
-  letter-spacing: -0.03em;
-  line-height: 1.3;
-  margin: 18px 0 12px;
+.featurePanel > div > h3 {
+  font-size: clamp(1.6rem, 2.8vw, 2.45rem);
+  font-weight: 650;
+  letter-spacing: -.055em;
+  line-height: 1.08;
+  margin-bottom: .8rem;
 }
-.featurePanel p {
-  font-size: 15px;
-  line-height: 1.8;
-  color: #111111;
-}
-.featurePanel .chat p {
-  font-size: 15.5px;
-  line-height: 1.6;
-}
-.featurePanel .chat .q {
-  color: #e7c98a;
-}
-.featurePanel .chat .a {
-  color: #e4e6dc;
+.featurePanel > div > p {
+  font-size: 1rem;
+  line-height: 1.7;
+  color: #29251d;
 }
 @media (max-width: 800px) {
   .featurePanel {
@@ -1516,4 +1496,42 @@
   .showcaseCard:hover .showcaseArrow {
     transform: none;
   }
+}
+
+/* Editorial pages retain an ivory reading surface. */
+.editorialHeader {
+  margin-block: 1.2rem clamp(1.9rem, 5vw, 3.2rem);
+  padding-block: clamp(1.6rem, 5vw, 3.75rem);
+  border-block: 1px solid #cfbb98;
+  background: linear-gradient(120deg, #faf6ed, #eadcc4 155%);
+}
+.editorialHeader h1 {
+  font-size: clamp(2.25rem, 5.5vw, 4.75rem);
+  line-height: 1.04;
+  letter-spacing: -.065em;
+  font-weight: 690;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.editorialHeader p { max-width: 52rem; }
+.editorialHeader > p:first-child { color: #765420; }
+.caseStudyHeader {
+  border: 1px solid #6f5438;
+  border-radius: .85rem;
+  padding: clamp(1.15rem, 4vw, 3.2rem);
+  color: #f7f6f2;
+  background: radial-gradient(ellipse at 90% 105%, #47311a, #171614 76%);
+}
+.caseStudyHeader h1 { color: #f7f6f2; overflow-wrap: anywhere; }
+.caseStudyHeader :is(p, dt) { color: #e9c481; }
+.caseStudyHeader dd { color: #f2e7d6; }
+.caseStudyHeader dl > div { flex-wrap: wrap; }
+@media (prefers-reduced-motion: no-preference) {
+  .pageHero h1, .editorialHeader h1, .caseStudyHeader h1 {
+    animation: page-title-in 620ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+}
+@keyframes page-title-in {
+  from { opacity: .35; transform: translateY(.8rem); }
+  to { opacity: 1; transform: translateY(0); }
 }

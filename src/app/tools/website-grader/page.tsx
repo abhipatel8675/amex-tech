@@ -1,3 +1,4 @@
+import agencyStyles from "@/components/agency/agency.module.css";
 import type { Metadata } from "next";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
@@ -70,7 +71,7 @@ export default async function WebsiteGraderPage({ searchParams }: { searchParams
       <main id="main-content">
         <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Website Grader" }]} />
 
-        <section className="pt-8 pb-10 max-w-5xl mx-auto px-6">
+        <section className={`${agencyStyles.editorialHeader} max-w-5xl mx-auto px-6`}>
           <p className="text-sm font-semibold text-[#7A5807] uppercase tracking-wider mb-4">Free tool</p>
           <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-6 leading-tight">Is your website losing you calls?</h1>
           <p className="text-[#111111] text-xl leading-8 mb-8">

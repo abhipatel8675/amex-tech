@@ -1,3 +1,4 @@
+import agencyStyles from "@/components/agency/agency.module.css";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -147,12 +148,7 @@ export default async function BlogPostPage({ params }: Props) {
         />
 
         {/* Hero */}
-        <section
-          className="pt-8 pb-12 relative overflow-hidden"
-          style={{
-            background: `linear-gradient(180deg, ${post.gradientFrom}08 0%, transparent 100%)`,
-          }}
-        >
+        <section className={agencyStyles.editorialHeader}>
           <div className="max-w-7xl mx-auto px-6">
             <Link
               href="/blog"

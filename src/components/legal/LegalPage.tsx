@@ -1,3 +1,4 @@
+import agencyStyles from "@/components/agency/agency.module.css";
 import Link from "next/link";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
@@ -9,11 +10,11 @@ export const LEGAL_EMAIL = "abhi@amextech.org";
 
 export function LegalPage({ title, updated, children }: { title: string; updated: string; children: React.ReactNode }) {
   return (
-    <div className="bg-white text-[#111111] min-h-screen">
+    <div className="bg-[#f7f6f2] text-[#111111] min-h-screen">
       <Navbar />
       <main id="main-content">
         <Breadcrumb items={[{ label: "Home", href: "/" }, { label: title }]} />
-        <section className="pt-8 pb-10 max-w-[92rem] mx-auto px-6">
+        <section className={`${agencyStyles.editorialHeader} max-w-[92rem] mx-auto px-6`}>
           <p className="text-sm font-semibold text-[#7A5807] uppercase tracking-widest mb-5">Legal</p>
           <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-5 leading-tight">{title}</h1>
           <p className="text-[#111111] text-base leading-7">

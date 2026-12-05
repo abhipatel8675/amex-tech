@@ -1,21 +1,22 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { projects, projectsForCategoryGroup, categoryGroups } from "@/data/projects";
+import { ArrowRight, ArrowUpRight, CalendarDays, Code2, Globe2, Smartphone, Sparkles, Workflow } from "lucide-react";
+import { projects, projectsForCategoryGroup, categoryGroups, stackGroups } from "@/data/projects";
 import { blogPosts } from "@/data/blog";
 import {
-  AgencyCTA,
   AgencyFAQ,
   HirePreview,
   Process,
-  ServiceGrid,
 } from "./AgencySections";
 import StackExplorer from "./StackExplorer";
-import HeroSlider from "./HeroSlider";
+import ShowcaseDeck from "./ShowcaseDeck";
+import deck from "./showcase.module.css";
+import { ProjectEnquiry } from "./AgencyContact";
+import ServiceShowcase from "./ServiceShowcase";
 import HomeReviews from "./HomeReviews";
 import { clientReviews } from "@/data/reviews";
-import { CALENDLY_URL } from "@/data/company";
 import s from "./agency.module.css";
+import launch from "./launch-preview.module.css";
 
 // Logos taken from each client's own live site; each links to its case study.
 const clientLogos: { slug: string; name: string; src: string; h?: number; white?: boolean }[] = [
@@ -30,47 +31,46 @@ const clientLogos: { slug: string; name: string; src: string; h?: number; white?
 ];
 
 export default function AgencyHome() {
-  const featured = ["portland-web-designing-studio", "goswiftfund", "island-traffic-defense", "molar-ai"]
-    .map((slug) => projects.find((p) => p.slug === slug))
-    .filter((p): p is (typeof projects)[number] => Boolean(p?.image));
-  const heroSlides = ["firmsledger", ...featured.map((p) => p.slug)]
-    .map((slug) => projects.find((p) => p.slug === slug))
-    .filter((p): p is (typeof projects)[number] => Boolean(p?.image))
-    .map((p) => ({ src: p.image as string, alt: `${p.title}, a project we built` }));
-  const stackShowcase =categoryGroups
+  const featured = ["firmsledger", "goswiftfund", "molar-ai", "portland-web-designing-studio"]
+    .flatMap((slug) => {
+      const project = projects.find((item) => item.slug === slug);
+      return project?.image ? [{ ...project, image: project.image }] : [];
+    });
+  const stackShowcase = categoryGroups
     .map((g) => ({ name: g.name as string, list: projectsForCategoryGroup(projects, g.name) }))
     .filter((g) => g.list.length > 0);
   return (
     <div className={s.site}>
-      <section className={s.hero}>
-        <div className={s.wrap}>
-          <div className={s.heroGrid}>
-            <div>
-              <h1>
-                Websites, apps and AI tools
-                <br />
-                <em>that bring in business.</em>
-              </h1>
-              <p className={s.intro}>
-                Amex Technology designs and builds websites, web apps, mobile
-                apps and AI automations, then helps customers find them on
-                Google and in AI search. We work with businesses around the
-                world.
-              </p>
-              <div className={s.actions}>
-                <Link className={s.button} href="/contact">
-                  Get a free quote <ArrowUpRight size={17} />
-                </Link>
-                <Link className={s.outline} href="/portfolio">
-                  See our work <ArrowRight size={16} />
-                </Link>
-              </div>
-            </div>
-            <div className={s.heroVisual}>
-              <HeroSlider slides={heroSlides} />
+      <section className={launch.hero}>
+        <div className={`${s.wrap} ${launch.heroStage}`}>
+          <div className={launch.heroCopy}>
+            <p className={launch.heroKicker}><Sparkles size={14} aria-hidden="true" /> Custom software development</p>
+            <h1>
+              <span>Build what&apos;s next.</span>
+              <span>Make it <em>work.</em></span>
+            </h1>
+            <p className={launch.heroIntro}>
+              We design and build web platforms, mobile apps, and AI automations for founders launching new products and teams improving the way they work.
+            </p>
+            <div className={launch.heroActions}>
+              <Link className={launch.goldButton} href="/contact#book">
+                <CalendarDays size={18} aria-hidden="true" /> Book a discovery call
+              </Link>
+              <Link className={launch.heroSecondary} href="#featured-work">
+                Explore our work <ArrowUpRight size={17} aria-hidden="true" />
+              </Link>
             </div>
           </div>
+          <nav className={launch.heroServices} aria-label="Explore Amex services">
+            <Link className={launch.capability} href="/services/web-development"><Code2 size={18} aria-hidden="true" /> Web platforms</Link>
+            <Link className={launch.capability} href="/services/mobile-app-development"><Smartphone size={18} aria-hidden="true" /> Mobile apps</Link>
+            <Link className={launch.capability} href="/services/ai-services"><Sparkles size={18} aria-hidden="true" /> Applied AI</Link>
+            <Link className={launch.capability} href="/services/crm-automation"><Workflow size={18} aria-hidden="true" /> Workflow automation</Link>
+            <Link className={launch.capability} href="/services/seo-services"><Globe2 size={18} aria-hidden="true" /> Search &amp; discovery</Link>
+          </nav>
         </div>
+      </section>
+      <div className={launch.trustBand}>
         <div className={s.trust}>
           <p className={s.trustLabel}>Businesses we&apos;ve built for</p>
           <div className={s.marquee}>
@@ -99,72 +99,66 @@ export default function AgencyHome() {
             </div>
           </div>
         </div>
-      </section>
-      <section className={s.section}>
-        <div className={s.wrap}>
-          <div className={s.sectionHead}>
-            <div>
-              <p className={s.eyebrow}>Services</p>
-              <h2 className={s.heading}>
-                What we build
-                <br />
-                <em>for your business.</em>
-              </h2>
-            </div>
-            <div>
-              <p className={s.sectionText}>
-                Websites, SEO, AI automation, apps and CRM work, planned and
-                built by one team, so nothing gets lost between vendors.
-              </p>
-              <Link href="/services" className={`${s.textLink} mt-3`}>
-                Discover all services <ArrowRight size={15} />
-              </Link>
-            </div>
+      </div>
+      <section className={`${s.section} ${launch.agencyIntro}`}>
+        <div className={`${s.wrap} ${s.sectionHead}`}>
+          <div>
+            <p className={s.eyebrow}>About Amex Technology</p>
+            <h2 className={s.heading}>One team from <em>idea to launch.</em></h2>
           </div>
-          <ServiceGrid />
+          <div>
+            <p className={s.sectionText}>
+              We work with founders launching new products and teams modernizing the software they already use. Our team handles design, engineering, launch, and ongoing support.
+            </p>
+            <Link href="/about" className={`${s.textLink} mt-3`}>Meet Amex Technology <ArrowRight size={16} aria-hidden="true" /></Link>
+          </div>
         </div>
       </section>
-      <section className={`${s.section} ${s.dark}`}>
+      <section id="services-overview" className={`${s.section} ${launch.servicesOverview}`}>
         <div className={s.wrap}>
-          <div className={s.sectionHead}>
-            <h2 className={s.heading}>
-              Work we&apos;ve shipped
-              <br />
-              <em>for real clients.</em>
-            </h2>
-            <Link href="/portfolio" className={s.textLink}>
-              View all projects <ArrowUpRight size={17} />
-            </Link>
-          </div>
-          <div className={s.showcase}>
-            {featured.map((p) => (
-              <Link href={`/portfolio/${p.slug}`} className={s.showcaseCard} key={p.slug}>
-                <span className={s.showcaseImage}>
-                  <Image
-                    src={p.image!}
-                    alt={`${p.title} website on laptop and phone`}
-                    fill
-                    sizes="(max-width: 900px) 100vw, 58vw"
-                  />
-                </span>
-                <span className={s.showcaseMeta}>
-                  <span className={s.showcaseText}>
-                    <span className={s.showcaseKind}>{p.tags.slice(0, 2).join(", ")}</span>
-                    <h3>{p.title}</h3>
-                    <span className={s.showcaseDesc}>{p.shortDesc}</span>
-                    <span className={s.showcaseStack}>
-                      {p.technologies.slice(0, 3).map((t) => (
-                        <span key={t}>{t}</span>
-                      ))}
-                    </span>
-                  </span>
-                  <span className={s.showcaseArrow} aria-hidden="true">
-                    <ArrowUpRight size={19} />
-                  </span>
-                </span>
-              </Link>
+          <header className={`${launch.sectionIntro} ${launch.reveal}`}>
+            <p className={launch.sectionLabel}><Sparkles size={15} aria-hidden="true" /> What we do</p>
+            <h2>Our <em>services.</em></h2>
+            <p>From the product your customers see to the systems that keep your team moving.</p>
+          </header>
+          <ServiceShowcase />
+          <div className={launch.sectionEnd}><Link href="/services" className={launch.heroSecondary}>See all services <ArrowUpRight size={17} aria-hidden="true" /></Link></div>
+        </div>
+      </section>
+      <section id="featured-work" className={`${s.section} ${s.dark} ${launch.work}`}>
+        <div className={s.wrap}>
+          <header className={`${launch.sectionIntro} ${launch.reveal}`}>
+            <p className={launch.sectionLabel}><Sparkles size={15} aria-hidden="true" /> Featured projects</p>
+            <h2>From idea to <em>working product.</em></h2>
+            <p>See the software we shipped, what it does, and the technology behind it.</p>
+          </header>
+          <div className={launch.workGrid}>
+            {featured.map((project) => (
+              <article className={`${launch.project} ${launch.reveal}`} key={project.slug}>
+                <Link href={`/portfolio/${project.slug}`} className={launch.projectLink}>
+                  <div className={launch.projectImage}>
+                    <Image
+                      src={project.image}
+                      alt=""
+                      fill
+                      sizes="(max-width: 760px) 88vw, 54vw"
+                    />
+                  </div>
+                  <div className={launch.projectInfo}>
+                    <p className={launch.projectType}>{project.tags.slice(0, 2).join(" · ")}</p>
+                    <h3>{project.title}</h3>
+                    <p className={launch.projectDescription}>{project.shortDesc}</p>
+                    <dl className={launch.projectFacts}>
+                      {project.results[0] && <div><dt>What we delivered</dt><dd>{project.results[0]}</dd></div>}
+                      <div><dt>Technology</dt><dd>{project.technologies.slice(0, 3).join(" · ")}</dd></div>
+                    </dl>
+                    <span className={launch.caseLink}>View case study <ArrowUpRight size={18} aria-hidden="true" /></span>
+                  </div>
+                </Link>
+              </article>
             ))}
           </div>
+          <div className={launch.sectionEnd}><Link href="/portfolio" className={launch.heroSecondary}>View all projects <ArrowUpRight size={17} aria-hidden="true" /></Link></div>
           <div className="mt-20 border-t border-[#ffffff1f] pt-14">
             <div className={s.sectionHead}>
               <h2 className={s.heading}>
@@ -186,6 +180,22 @@ export default function AgencyHome() {
           </div>
         </div>
       </section>
+      <section id="technologies" className={`${s.section} ${deck.index}`}>
+        <div className={`${s.wrap} ${deck.split}`}>
+          <div className={launch.reveal}>
+            <p className={s.eyebrow}>Technologies we use</p>
+            <h2 className={s.heading}>See what we&apos;ve <em>built with your stack.</em></h2>
+            <p className={s.sectionText}>Choose a technology to explore relevant Amex case studies.</p>
+          </div>
+          <ShowcaseDeck label="Technology stacks" cards={stackGroups.map((stack) => ({
+            title: stack.name,
+            description: "Explore Amex projects that use tools in this technology group.",
+            details: stack.match,
+            href: `/portfolio?stack=${encodeURIComponent(stack.name)}#project-index`,
+            linkLabel: "Browse projects using these tools",
+          }))} />
+        </div>
+      </section>
       <HirePreview />
       <section className={s.bandSection}>
         <div className={s.wrap}>
@@ -197,14 +207,14 @@ export default function AgencyHome() {
             </h2>
             <div>
               <p>
-                Book a free 15-minute call. Tell us what you want to build and
+                Book a free discovery call. Tell us what you want to build and
                 we&apos;ll tell you how we&apos;d approach it, how long it takes
                 and what it costs.
               </p>
               <div className={s.actions}>
-                <a className={s.buttonLight} href={CALENDLY_URL} target="_blank" rel="noopener noreferrer">
+                <Link className={s.buttonLight} href="/contact#book">
                   Book a free call <ArrowUpRight size={17} />
-                </a>
+                </Link>
                 <Link className={s.bandOutline} href="/contact">
                   Get a free quote <ArrowRight size={16} />
                 </Link>
@@ -213,7 +223,6 @@ export default function AgencyHome() {
           </div>
         </div>
       </section>
-      <HomeReviews reviews={clientReviews} />
       <section className={s.section}>
         <div className={s.wrap}>
           <div className={s.sectionHead}>
@@ -233,6 +242,7 @@ export default function AgencyHome() {
           <Process />
         </div>
       </section>
+      <HomeReviews reviews={clientReviews} />
       <section className={`${s.section} border-t border-[#dadcd1]`}>
         <div className={s.wrap}>
           <div className={s.sectionHead}>
@@ -276,7 +286,7 @@ export default function AgencyHome() {
         </div>
       </section>
       <AgencyFAQ />
-      <AgencyCTA />
+      <ProjectEnquiry />
     </div>
   );
 }

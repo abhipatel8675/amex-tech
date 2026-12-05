@@ -1,161 +1,100 @@
-import Link from "next/link";
-import { Phone, ArrowUpRight, Mail, Clock, Globe, ShieldCheck, MapPin, CalendarCheck } from "lucide-react";
+import { ArrowUpRight, CalendarCheck, Clock, Mail, MapPin, MessageCircle, Phone, ShieldCheck, Sparkles } from "lucide-react";
 import ContactForm from "@/components/contact/ContactForm";
-import s from "./agency.module.css";
 import {
+  CALENDLY_URL,
   COMPANY_ADDRESS_LINE,
-  OFFICE_PHONE,
-  US_PHONE,
-  OFFICE_HOURS_IST,
-  OFFICE_HOURS_NOTE,
   MAP_EMBED_URL,
   MAP_LINK_URL,
-  CALENDLY_URL,
+  OFFICE_HOURS_IST,
+  OFFICE_HOURS_NOTE,
+  OFFICE_PHONE,
+  US_PHONE,
+  WHATSAPP_BUSINESS_URL,
 } from "@/data/company";
+import s from "./agency.module.css";
+import launch from "./launch-preview.module.css";
+
+export function ProjectEnquiry({ standalone = false }: { standalone?: boolean }) {
+  const Heading = standalone ? "h1" : "h2";
+  return (
+    <section id="start-project" className={`${launch.enquiry} ${standalone ? launch.enquiryPage : ""}`} aria-labelledby="enquiry-heading">
+      <div className={`${s.wrap} ${launch.enquiryFrame}`}>
+        <div className={`${launch.enquiryIntro} ${launch.reveal}`}>
+          <p className={launch.sectionLabel}><Sparkles size={15} aria-hidden="true" /> Start a project</p>
+          <Heading id="enquiry-heading">What would you like to <em>build?</em></Heading>
+          <p>Tell us about your idea. On a free discovery call, we can talk through the goals and timing before putting together a proposal.</p>
+          <div className={launch.enquiryActions}>
+            <a href={WHATSAPP_BUSINESS_URL} className={launch.goldButton} target="_blank" rel="noopener noreferrer">
+              <MessageCircle size={18} aria-hidden="true" /> Chat on WhatsApp <ArrowUpRight size={16} aria-hidden="true" />
+            </a>
+            <a href={standalone ? "#book" : "/contact#book"} className={launch.enquirySecondary}>
+              <CalendarCheck size={18} aria-hidden="true" /> Book a free call
+            </a>
+          </div>
+          {standalone && (
+            <dl className={launch.contactDetails}>
+              <div>
+                <dt><Mail size={17} aria-hidden="true" /> Email</dt>
+                <dd><a href="mailto:abhi@amextech.org">abhi@amextech.org</a></dd>
+              </div>
+              <div>
+                <dt><Phone size={17} aria-hidden="true" /> Phone</dt>
+                <dd><a href={`tel:${OFFICE_PHONE.tel}`}>{OFFICE_PHONE.display}</a> (India)</dd>
+                <dd><a href={`tel:${US_PHONE.tel}`}>{US_PHONE.display}</a> (US)</dd>
+              </div>
+              <div>
+                <dt><Clock size={17} aria-hidden="true" /> Office hours</dt>
+                <dd>Monday–Saturday, {OFFICE_HOURS_IST} ({OFFICE_HOURS_NOTE}).</dd>
+              </div>
+              <div>
+                <dt><ShieldCheck size={17} aria-hidden="true" /> Need an NDA?</dt>
+                <dd>We can discuss one before you share sensitive details.</dd>
+              </div>
+            </dl>
+          )}
+        </div>
+        <div className={`${launch.formPanel} ${launch.reveal}`}>
+          <p className={launch.formTitle}>Send a project brief</p>
+          <ContactForm />
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export default function AgencyContact() {
   return (
     <div className={s.site}>
-      <section className={s.pageHero}>
-        <div className={s.wrap}>
-          <p className={s.eyebrow}>Contact us</p>
-          <h1>
-            Tell us what you
-            <br />
-            <em>have in mind.</em>
-          </h1>
-          <p className={s.intro}>
-            A new product, a better website, or the right developer for your
-            team. Share a little about what you need and we&apos;ll work out the
-            next step together.
-          </p>
-        </div>
+      <ProjectEnquiry standalone />
+      <section id="book" className={`${s.wrap} ${launch.contactBody} ${launch.bookingSection}`}>
+        <h2 className="mb-2 text-3xl tracking-tight">Book a free call</h2>
+        <p className="mb-5 text-sm text-[#48463e]">Pick a time that suits you. The calendar shows times in your time zone.</p>
+        <iframe
+          title="Book a call with Amex Technology"
+          src={`${CALENDLY_URL}?hide_gdpr_banner=1&background_color=ffffff&primary_color=94712e`}
+          width="100%"
+          height="700"
+          loading="lazy"
+          className="w-full rounded-lg border border-[#ded9cb] bg-white"
+        />
+        <a href={CALENDLY_URL} className={s.textLink} target="_blank" rel="noopener noreferrer">
+          Open Calendly directly <ArrowUpRight size={16} aria-hidden="true" />
+        </a>
       </section>
-      <section className={s.section}>
-        <div className={`${s.wrap} ${s.hireGrid}`}>
-          <div className="order-2 lg:order-1">
-            <h2 className="text-2xl tracking-tight mb-5">
-              Free quote, no commitment.
-            </h2>
-            <p className={s.sectionText}>
-              Tell us about your goals, the challenges you&apos;re facing, and
-              any timeline you have in mind. We&apos;ll review your inquiry and
-              get back to you with practical next steps.
-            </p>
-            <div className="mt-9 space-y-7">
-              {[
-                {
-                  icon: CalendarCheck,
-                  title: "Prefer to talk?",
-                  text: "Book a free 30-minute call",
-                  href: "#book",
-                },
-                {
-                  icon: Mail,
-                  title: "Prefer email?",
-                  text: "abhi@amextech.org",
-                  href: "mailto:abhi@amextech.org",
-                },
-                {
-                  icon: MapPin,
-                  title: "Our Ahmedabad office",
-                  text: COMPANY_ADDRESS_LINE,
-                  href: MAP_LINK_URL,
-                },
-                {
-                  icon: Phone,
-                  title: "Call our Ahmedabad office",
-                  text: OFFICE_PHONE.display,
-                  href: `tel:${OFFICE_PHONE.tel}`,
-                },
-                {
-                  icon: Phone,
-                  title: "Call our US line",
-                  text: US_PHONE.display,
-                  href: `tel:${US_PHONE.tel}`,
-                },
-                {
-                  icon: Clock,
-                  title: "Office hours",
-                  text: `Ahmedabad office: Monday–Saturday, ${OFFICE_HOURS_IST} (${OFFICE_HOURS_NOTE}).`,
-                },
-                {
-                  icon: Globe,
-                  title: "Working with clients worldwide.",
-                  text: "We agree on meeting times that work for your team, wherever you are.",
-                },
-                {
-                  icon: ShieldCheck,
-                  title: "Your ideas stay yours",
-                  text: "We can discuss an NDA before you share sensitive project details.",
-                },
-              ].map((item) => (
-                <div className="flex gap-4" key={item.title}>
-                  <item.icon
-                    size={19}
-                    className="mt-1 shrink-0 text-[#94712e]"
-                  />
-                  <div>
-                    <h3 className="text-sm font-medium mb-1">{item.title}</h3>
-                    {item.href ? (
-                      <a
-                        href={item.href}
-                        className="text-sm text-[#111111] break-words hover:underline"
-                      >
-                        {item.text}
-                      </a>
-                    ) : (
-                      <p className="text-sm leading-7 text-[#111111]">
-                        {item.text}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-            <Link className={`${s.textLink} mt-8`} href="/portfolio">
-              Get to know our work <ArrowUpRight size={16} />
-            </Link>
-          </div>
-          <div className="order-1 lg:order-2 bg-white border border-[#dddfd3] rounded-lg p-5 sm:p-8">
-            <h2 className="text-2xl tracking-tight mb-2">
-              Send us a message.
-            </h2>
-            <p className="text-sm text-[#111111] mb-8">
-              Fields marked * are required.
-            </p>
-            <ContactForm />
-          </div>
-        </div>
-      </section>
-      <section id="book" className={s.section} style={{ paddingTop: 0 }}>
-        <div className={s.wrap}>
-          <h2 className="text-2xl tracking-tight mb-2">Book a free 30-minute call.</h2>
-          <p className="text-sm text-[#111111] mb-5">
-            Pick a time that suits you. Times are shown in your own time zone.
-          </p>
-          <iframe
-            title="Book a call with Amex Technology"
-            src={`${CALENDLY_URL}?hide_gdpr_banner=1&background_color=ffffff&primary_color=94712e`}
-            width="100%"
-            height="700"
-            loading="lazy"
-            className="w-full rounded-lg border border-[#dddfd3] bg-white"
-          />
-        </div>
-      </section>
-      <section className={s.section} style={{ paddingTop: 0 }}>
-        <div className={s.wrap}>
-          <h2 className="text-2xl tracking-tight mb-5">Find us in Ahmedabad.</h2>
-          <iframe
-            title="Map showing the Amex Technology office in Ahmedabad, Gujarat"
-            src={MAP_EMBED_URL}
-            width="100%"
-            height="400"
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-            className="w-full rounded-lg border border-[#dddfd3]"
-          />
-        </div>
+      <section className={`${s.wrap} ${launch.contactBody}`}>
+        <h2 className="mb-2 text-3xl tracking-tight">Find us in Ahmedabad</h2>
+        <a href={MAP_LINK_URL} className={`${s.textLink} mb-4`}>
+          <MapPin size={17} aria-hidden="true" /> {COMPANY_ADDRESS_LINE}
+        </a>
+        <iframe
+          title="Map showing the Amex Technology office in Ahmedabad, Gujarat"
+          src={MAP_EMBED_URL}
+          width="100%"
+          height="400"
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+          className="w-full rounded-lg border border-[#ded9cb]"
+        />
       </section>
     </div>
   );

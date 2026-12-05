@@ -1,3 +1,4 @@
+import agencyStyles from "@/components/agency/agency.module.css";
 import type { Metadata } from "next";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
@@ -39,7 +40,7 @@ export default function PrivacyPage() {
         <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Privacy Policy" }]} />
 
         {/* Hero */}
-        <section className="pt-8 pb-10 max-w-[92rem] mx-auto px-6">
+        <section className={`${agencyStyles.editorialHeader} max-w-[92rem] mx-auto px-6`}>
           <p className="text-sm font-semibold text-[#7A5807] uppercase tracking-widest mb-5">
             Legal
           </p>

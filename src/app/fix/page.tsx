@@ -1,3 +1,4 @@
+import agencyStyles from "@/components/agency/agency.module.css";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Navbar from "@/components/layout/Navbar";
@@ -99,7 +100,7 @@ export default function FixPage() {
       <main id="main-content">
         <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "24-Hour Bug Fix" }]} />
 
-        <section className="pt-8 pb-12 max-w-5xl mx-auto px-6">
+        <section className={`${agencyStyles.editorialHeader} max-w-5xl mx-auto px-6`}>
           <p className="text-sm font-semibold text-[#7A5807] uppercase tracking-wider mb-4">{FIX_OFFER.name}</p>
           <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-6 leading-tight">
             Your app is broken. We&apos;ll get it working again, fast.

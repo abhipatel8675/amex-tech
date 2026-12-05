@@ -1,0 +1,23 @@
+.progress { display: none; }
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .progress {
+      position: fixed;
+      z-index: 60;
+      inset: 0 0 auto;
+      display: block;
+      height: 2px;
+      pointer-events: none;
+      transform-origin: left;
+      background: linear-gradient(90deg, #9a722a, #e6c382);
+      animation: progress linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
+@keyframes progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}

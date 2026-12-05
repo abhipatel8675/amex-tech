@@ -2,8 +2,9 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowUpRight, Menu, MessageCircle, X } from "lucide-react";
 import { LogoMark } from "@/components/ui/Logo";
+import { WHATSAPP_BUSINESS_URL } from "@/data/company";
 import s from "./navbar.module.css";
 const links = [
   ["Services", "/services"],
@@ -135,6 +136,18 @@ export default function Navbar() {
           </div>
         )}
       </header>
+      {!open && (
+        <a
+          href={WHATSAPP_BUSINESS_URL}
+          className={s.whatsapp}
+          aria-label="Chat with Amex Technology on WhatsApp"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <MessageCircle size={22} aria-hidden="true" />
+          <span>WhatsApp</span>
+        </a>
+      )}
     </>
   );
 }

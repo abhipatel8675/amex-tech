@@ -1,3 +1,7 @@
+import Link from "next/link";
+import { ArrowDown } from "lucide-react";
+import ShowcaseDeck from "@/components/agency/ShowcaseDeck";
+import deck from "@/components/agency/showcase.module.css";
 import type { Metadata } from "next";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
@@ -66,6 +70,15 @@ const collectionSchema = (projects: Project[]) => ({
 
 export default async function PortfolioPage() {
   const projects = await getProjects();
+  const featured = ["firmsledger", "goswiftfund", "molar-ai"]
+    .flatMap((slug) => projects.filter((project) => project.slug === slug))
+    .map((project) => ({
+      title: project.title,
+      description: project.shortDesc,
+      image: project.image,
+      href: `/portfolio/${project.slug}`,
+      linkLabel: "View case study",
+    }));
   return (
     <div className="bg-[#f7f6f2] text-[#111111] min-h-screen antialiased">
       <script
@@ -81,20 +94,19 @@ export default async function PortfolioPage() {
       <Navbar />
       <main id="main-content" className={s.site}>
         <section className={s.pageHero}>
-          <div className={s.wrap}>
-            <p className={s.eyebrow}>Ideas made real</p>
-            <h1>
-              Different challenges.
-              <br />
-              <em>The same attention to detail.</em>
-            </h1>
-            <p className={s.intro}>
-              Explore the products we&apos;ve designed and built across web, mobile,
-              software, and AI, with the story and results behind each one.
-            </p>
+          <div className={`${s.wrap} ${deck.split}`}>
+            <div>
+              <p className={s.eyebrow}>Portfolio</p>
+              <h1>Products we&apos;ve <em>put to work.</em></h1>
+              <p className={s.intro}>Explore what we built, who it serves, and the results behind each release.</p>
+              <div className={s.actions}>
+                <Link className={s.button} href="#project-index">Browse the portfolio <ArrowDown size={17} aria-hidden="true" /></Link>
+              </div>
+            </div>
+            <ShowcaseDeck label="Featured projects" cards={featured} />
           </div>
         </section>
-        <section className={s.section}>
+        <section id="project-index" className={`${s.section} ${deck.index}`}>
           <div className={s.wrap}>
             <ProjectGrid projects={projects} />
           </div>

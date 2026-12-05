@@ -163,6 +163,8 @@ const organizationSchema = {
   ],
 };
 
+const designPreview = process.env.NEXT_PUBLIC_AMEX_DESIGN_PREVIEW === "1";
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -174,7 +176,7 @@ export default function RootLayout({
         <meta name="theme-color" content="#f7f6f2" />
         {/* Google Search Console verification — replace content value with your verification code */}
         {/* <meta name="google-site-verification" content="REPLACE_WITH_YOUR_VERIFICATION_CODE" /> */}
-        <link rel="preconnect" href="https://www.googletagmanager.com" />
+        {!designPreview && <link rel="preconnect" href="https://www.googletagmanager.com" />}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -185,19 +187,23 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col bg-[#f7f6f2] text-[#111111] antialiased">
         <ScrollProgress />
         {children}
-        <SpeedInsights />
-        <Script
-          src="https://www.googletagmanager.com/gtag/js?id=G-RLBM20P7Z4"
-          strategy="lazyOnload"
-        />
-        <Script id="google-analytics" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', 'G-RLBM20P7Z4');
-          `}
-        </Script>
+        {!designPreview && (
+          <>
+            <SpeedInsights />
+            <Script
+              src="https://www.googletagmanager.com/gtag/js?id=G-RLBM20P7Z4"
+              strategy="lazyOnload"
+            />
+            <Script id="google-analytics" strategy="afterInteractive">
+              {`
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){dataLayer.push(arguments);}
+                gtag('js', new Date());
+                gtag('config', 'G-RLBM20P7Z4');
+              `}
+            </Script>
+          </>
+        )}
       </body>
     </html>
   );

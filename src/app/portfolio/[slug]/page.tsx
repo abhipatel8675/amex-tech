@@ -1,3 +1,4 @@
+import agencyStyles from "@/components/agency/agency.module.css";
 import { categoryLabel } from "@/data/categories";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -137,13 +138,13 @@ export default async function ProjectDetailPage({ params }: Props) {
 
         <article className="max-w-[92rem] mx-auto px-6 pt-8 md:pt-10 pb-24 md:pb-32">
           {/* Header */}
-          <header className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between mb-10">
+          <header className={`${agencyStyles.caseStudyHeader} flex flex-col gap-6 md:flex-row md:items-end md:justify-between mb-10`}>
             <div>
-              <p className="mb-3 text-sm text-[#111111]">
+              <p className="mb-3 text-sm">
                 {categoryLabel(project.category)} · {project.tags.slice(0, 2).join(" · ")}
               </p>
               <h1
-                className="font-semibold text-[#111111] leading-[1.05]"
+                className="font-semibold leading-[1.05]"
                 style={{ fontSize: "clamp(36px, 4.6vw, 68px)", letterSpacing: "-0.035em" }}
               >
                 {project.title}
@@ -152,8 +153,8 @@ export default async function ProjectDetailPage({ params }: Props) {
                 <dl className="mt-5 flex flex-wrap gap-x-8 gap-y-2 text-sm">
                   {factItems.map(([label, value]) => (
                     <div key={label} className="flex gap-2">
-                      <dt className="text-[#111111]">{label}</dt>
-                      <dd className="font-medium text-[#111111]">{value}</dd>
+                      <dt>{label}</dt>
+                      <dd className="font-medium">{value}</dd>
                     </div>
                   ))}
                 </dl>
@@ -170,12 +171,12 @@ export default async function ProjectDetailPage({ params }: Props) {
                 {/* Glow */}
                 <span
                   aria-hidden
-                  className="absolute -inset-1.5 rounded-full opacity-70 blur-lg animate-pulse transition-opacity duration-500 group-hover:opacity-100"
+                  className="absolute -inset-1.5 rounded-full opacity-70 blur-lg motion-safe:animate-pulse transition-opacity duration-500 group-hover:opacity-100"
                   style={{ background: "linear-gradient(120deg, #F5C451, #9a722a 45%, #F59E0B)" }}
                 />
                 <span className="relative inline-flex items-center gap-2.5 rounded-full bg-[#111111] pl-5 pr-2 py-2 text-sm font-medium text-white ring-1 ring-white/10 transition-transform duration-300 group-hover:-translate-y-0.5">
                   <span className="relative flex h-2 w-2">
-                    <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 animate-ping" />
+                    <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 motion-safe:animate-ping" />
                     <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
                   </span>
                   Visit live site

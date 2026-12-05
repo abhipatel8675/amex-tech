@@ -95,14 +95,11 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    overflow-x: hidden;
   }
   html {
     @apply font-sans;
-    scroll-behavior: smooth;
     font-size: 16px;
     line-height: 1.6;
-    overflow-x: hidden;
   }
   h1, h2, h3, h4, h5, h6 {
     @apply font-bold tracking-tight leading-tight;
@@ -112,6 +109,10 @@
     @apply leading-relaxed;
   }
 }
+
+/* Keep wheel, touch and keyboard scrolling in the browser's native scroll container. */
+html { scroll-behavior: auto; }
+body { overflow-x: clip; }
 
 /* Premium scrollbar */
 ::-webkit-scrollbar { width: 4px; }

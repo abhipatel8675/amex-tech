@@ -1,3 +1,4 @@
+import agencyStyles from "@/components/agency/agency.module.css";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Navbar from "@/components/layout/Navbar";
@@ -112,7 +113,7 @@ export default async function AppCheckerPage({ searchParams }: { searchParams: P
       <main id="main-content">
         <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "App Checker" }]} />
 
-        <section className="pt-8 pb-10 max-w-5xl mx-auto px-6">
+        <section className={`${agencyStyles.editorialHeader} max-w-5xl mx-auto px-6`}>
           <p className="text-sm font-semibold text-[#7A5807] uppercase tracking-wider mb-4">Free tool</p>
           <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-6 leading-tight">
             Is your AI-built app leaking keys or invisible on Google?

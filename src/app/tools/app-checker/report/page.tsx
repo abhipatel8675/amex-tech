@@ -48,7 +48,11 @@ function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="bg-[#f7f6f2] text-[#111111] min-h-screen">
       <Navbar />
-      <main id="main-content" className="pt-32 pb-24 max-w-4xl mx-auto px-6">{children}</main>
+      <main id="main-content" className="px-6 pt-32 pb-24">
+        <div className="mx-auto max-w-4xl rounded-2xl border border-[#cdbfa9] bg-[#fbf8f0] p-5 sm:p-10">
+          {children}
+        </div>
+      </main>
       <Footer />
     </div>
   );

@@ -1,3 +1,4 @@
+import agencyStyles from "@/components/agency/agency.module.css";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -6,6 +7,8 @@ import { ArrowRight, Check } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import CTASection from "@/components/home/CTASection";
+import deck from "@/components/agency/showcase.module.css";
+import launch from "@/components/agency/launch-preview.module.css";
 import Breadcrumb from "@/components/ui/Breadcrumb";
 import { services } from "@/data/services";
 import { servicePages } from "@/data/servicePages";
@@ -87,44 +90,61 @@ export default async function ServiceDetailPage({ params }: Props) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       <Navbar />
       <main id="main-content">
-        <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Services", href: "/services" }, { label: service.title }]} />
-
-        <section className="pt-8 pb-12 max-w-5xl mx-auto px-6">
-          <p className="text-sm font-semibold text-[#7A5807] uppercase tracking-wider mb-4">Services</p>
-          <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-6 leading-tight">{page.h1}</h1>
-          {page.intro.map((p) => (
-            <p key={p.slice(0, 24)} className="text-[#111111] text-lg md:text-xl leading-8 mb-5">
-              {p}
-            </p>
-          ))}
-          <div className="flex flex-wrap gap-2 mb-8">
-            {service.technologies.map((t) => (
-              <span key={t} className="text-sm text-[#111111] bg-[#efeee6] border border-[#dadcd1] px-3 py-1 rounded-lg">
-                {t}
-              </span>
-            ))}
-          </div>
-          <Link
-            href={`/contact?service=${encodeURIComponent(service.title)}`}
-            className="inline-flex items-center gap-2 rounded-xl px-6 py-3 font-semibold text-white bg-[#111827] hover:bg-black transition-colors"
-          >
-            Get a free quote <ArrowRight className="w-4 h-4" />
-          </Link>
-        </section>
-
-        <section className="pb-12 max-w-5xl mx-auto px-6">
-          <h2 className="text-2xl font-bold mb-6">What we do</h2>
-          <div className="grid md:grid-cols-2 gap-4">
-            {page.deliverables.map((d) => (
-              <div key={d.title} className="p-6 rounded-2xl border border-[#dadcd1] bg-[#f7f6f2]">
-                <h3 className="text-lg font-semibold mb-2">{d.title}</h3>
-                <p className="text-[#111111] leading-relaxed">{d.body}</p>
+        <section className={`${agencyStyles.pageHero} ${agencyStyles.pageHeroCompact}`}>
+          <div className={agencyStyles.wrap}>
+            <Breadcrumb variant="inline" className={agencyStyles.crumbs} items={[{ label: "Home", href: "/" }, { label: "Services", href: "/services" }, { label: service.title }]} />
+            <div className={deck.split}>
+              <div>
+                <p className={agencyStyles.eyebrow}>{service.title}</p>
+                <h1>{page.h1}</h1>
+                <p className={agencyStyles.intro}>{page.intro[0]}</p>
+                <div className={agencyStyles.actions}>
+                  <Link href={`/contact?service=${encodeURIComponent(service.title)}`} className={agencyStyles.button}>
+                    Get a free quote <ArrowRight size={16} aria-hidden="true" />
+                  </Link>
+                  <Link href="#deliverables" className={agencyStyles.outline}>What&apos;s included</Link>
+                </div>
               </div>
-            ))}
+              <div className={deck.detailVisual}>
+                {service.image && <Image src={service.image} alt="" width={720} height={440} sizes="(max-width: 800px) 90vw, 44vw" />}
+                <div>
+                  <p>Capabilities</p>
+                  <ul>{service.technologies.map((technology) => <li key={technology}>{technology}</li>)}</ul>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 
-        <section className="pb-12 max-w-5xl mx-auto px-6">
+        <div className={deck.detailBar}>
+          <nav className={agencyStyles.wrap} aria-label="On this page">
+            <Link href="#deliverables">What&apos;s included</Link>
+            <Link href="#process">How we work</Link>
+            {related.length > 0 && <Link href="#related-work">Related work</Link>}
+            <Link href="#service-questions">Questions</Link>
+          </nav>
+        </div>
+        {page.intro.length > 1 && (
+          <div className="max-w-5xl mx-auto px-6 py-9 space-y-4">
+            {page.intro.slice(1).map((paragraph) => <p className="max-w-3xl text-lg" key={paragraph}>{paragraph}</p>)}
+          </div>
+        )}
+
+        <section id="deliverables" className={`${deck.detailBand} ${deck.index}`}>
+          <div className={agencyStyles.wrap}>
+            <h2 className="text-3xl font-bold md:text-4xl mb-6">What&apos;s included</h2>
+            <div className={deck.deliverables}>
+              {page.deliverables.map((item) => (
+                <article className={launch.reveal} key={item.title}>
+                  <h3>{item.title}</h3>
+                  <p>{item.body}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="py-12 max-w-5xl mx-auto px-6">
           <h2 className="text-2xl font-bold mb-6">Who it&apos;s for</h2>
           <ul className="grid sm:grid-cols-2 gap-3">
             {page.whoFor.map((w) => (
@@ -136,7 +156,7 @@ export default async function ServiceDetailPage({ params }: Props) {
           </ul>
         </section>
 
-        <section className="pb-12 max-w-5xl mx-auto px-6">
+        <section id="process" className={`pb-12 max-w-5xl mx-auto px-6 ${deck.index}`}>
           <h2 className="text-2xl font-bold mb-6">How we work</h2>
           <ol className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
             {page.process.map((step, i) => (
@@ -157,7 +177,7 @@ export default async function ServiceDetailPage({ params }: Props) {
         </section>
 
         {related.length > 0 && (
-          <section className="pb-12 max-w-5xl mx-auto px-6">
+          <section id="related-work" className={`pb-12 max-w-5xl mx-auto px-6 ${deck.index}`}>
             <h2 className="text-2xl font-bold mb-6">Related work</h2>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
               {related.map((p) => (
@@ -181,16 +201,14 @@ export default async function ServiceDetailPage({ params }: Props) {
           </section>
         )}
 
-        <section className="pb-12 max-w-5xl mx-auto px-6">
+        <section id="service-questions" className={`pb-12 max-w-5xl mx-auto px-6 ${deck.index} ${deck.faq}`}>
           <h2 className="text-2xl font-bold mb-6">Questions</h2>
-          <div className="space-y-4">
-            {page.faq.map((q) => (
-              <div key={q.question} className="p-6 rounded-2xl border border-[#dadcd1] bg-[#f7f6f2]">
-                <h3 className="font-semibold mb-2">{q.question}</h3>
-                <p className="text-[#111111] leading-relaxed">{q.answer}</p>
-              </div>
-            ))}
-          </div>
+          {page.faq.map((q) => (
+            <details key={q.question}>
+              <summary>{q.question}</summary>
+              <p>{q.answer}</p>
+            </details>
+          ))}
         </section>
 
         {posts.length > 0 && (

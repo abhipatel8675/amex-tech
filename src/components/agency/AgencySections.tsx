@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { services } from "@/data/services";
 import { serviceIcon } from "@/components/services/serviceIcons";
+import AiAgentDemo from "./AiAgentDemo";
 import s from "./agency.module.css";
 
 export const roles = [
@@ -320,31 +321,17 @@ export function AgencyFAQ({ hiring = false }: { hiring?: boolean }) {
     </section>
   );
 }
-export const aiAgentExample = {
-  question: "What needs my attention today?",
-  answer:
-    "Three things. Invoice 2087 for Northwind is 9 days overdue. The Harlow project is due on the 18th in your schedule, but the customer was told the 15th. Two new enquiries from yesterday haven't had a reply yet. Want me to draft the follow-ups?",
-};
 export function AiAgentChat() {
-  return (
-    <div className={s.chat}>
-      <small>Illustrative example</small>
-      <p className={s.q}>{aiAgentExample.question}</p>
-      <p className={s.a}>{aiAgentExample.answer}</p>
-    </div>
-  );
+  return <AiAgentDemo />;
 }
 export function AiAgentFeature() {
   return (
     <div className={`${s.panel} ${s.featurePanel}`}>
       <div>
-        <span className={s.badge}>New</span>
-        <h3>AI Assistant for your business</h3>
+        <h3>Try an AI assistant for your business</h3>
         <p>
-          Ask your business anything. An AI assistant connected to the tools you
-          already use (spreadsheets, project boards, accounting, CRM, email)
-          that answers status questions, flags overdue items and mismatched
-          dates, and keeps your systems in sync.
+          Ask about a late invoice, a project deadline, or a new customer enquiry.
+          See which sample records the assistant checks, then tell us what you&apos;d like it to do for your business.
         </p>
         <Link className={s.textLink} href="/ai-operations-agent">
           See how it works <ArrowRight size={15} />

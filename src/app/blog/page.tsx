@@ -1,3 +1,4 @@
+import agencyStyles from "@/components/agency/agency.module.css";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
@@ -96,7 +97,7 @@ export default async function BlogPage({ searchParams }: Props) {
         <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Blog" }]} />
 
         {/* Hero */}
-        <section className="pt-8 pb-16 max-w-[92rem] mx-auto px-6">
+        <section className={`${agencyStyles.editorialHeader} max-w-[92rem] mx-auto px-6`}>
           <p className="text-sm font-semibold text-[#7A5807] uppercase tracking-widest mb-5">
             From the Team
           </p>

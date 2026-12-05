@@ -2,21 +2,35 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import {
   AiAgentFeature,
-  ServiceGrid,
   HirePreview,
   Process,
 } from "@/components/agency/AgencySections";
+import ShowcaseDeck from "@/components/agency/ShowcaseDeck";
+import deck from "@/components/agency/showcase.module.css";
+import { services } from "@/data/services";
+import ServiceShowcase from "@/components/agency/ServiceShowcase";
+import launch from "@/components/agency/launch-preview.module.css";
 import s from "@/components/agency/agency.module.css";
+const serviceCards = ["ai-services", "web-development", "mobile-app-development", "crm-automation"]
+  .flatMap((slug) => services.filter((service) => service.slug === slug))
+  .map((service) => ({
+    title: service.title,
+    description: service.shortDesc,
+    details: service.technologies.slice(0, 3),
+    href: `/services/${service.slug}`,
+  }));
+
 export default function ServicesPageContent() {
   return (
     <div className={s.site}>
       <section className={s.pageHero}>
-        <div className={s.wrap}>
-          <p className={s.eyebrow}>From possibility to product</p>
+        <div className={`${s.wrap} ${deck.split}`}>
+          <div>
+          <p className={s.eyebrow}>Development services</p>
           <h1>
-            Your goals.
+            Build the right software.
             <br />
-            <em>Our team to deliver them.</em>
+            <em>Make it fit your business.</em>
           </h1>
           <p className={s.intro}>
             We bring design, development, AI, and online marketing together
@@ -24,15 +38,21 @@ export default function ServicesPageContent() {
             customers.
           </p>
           <div className={s.actions}>
-            <Link href="/contact" className={s.button}>
-              Find the right solution <ArrowUpRight size={17} />
+            <Link href="#services-overview" className={s.button}>
+              Browse all services <ArrowUpRight size={17} />
             </Link>
           </div>
+          </div>
+          <ShowcaseDeck label="Explore services" cards={serviceCards} />
         </div>
       </section>
-      <section className={s.section}>
+      <section id="services-overview" className={`${s.section} ${launch.servicesOverview}`}>
         <div className={s.wrap}>
-          <ServiceGrid full />
+          <ServiceShowcase full />
+        </div>
+      </section>
+      <section id="ai-demo" className={`${s.section} ${deck.index}`}>
+        <div className={s.wrap}>
           <AiAgentFeature />
         </div>
       </section>

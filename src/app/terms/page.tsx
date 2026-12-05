@@ -1,3 +1,4 @@
+import agencyStyles from "@/components/agency/agency.module.css";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Navbar from "@/components/layout/Navbar";
@@ -40,7 +41,7 @@ export default function TermsPage() {
         <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Terms of Service" }]} />
 
         {/* Hero */}
-        <section className="pt-8 pb-10 max-w-[92rem] mx-auto px-6">
+        <section className={`${agencyStyles.editorialHeader} max-w-[92rem] mx-auto px-6`}>
           <p className="text-sm font-semibold text-[#7A5807] uppercase tracking-widest mb-5">
             Legal
           </p>

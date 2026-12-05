@@ -84,9 +84,9 @@ const socials = [
 ];
 
 const linkClass =
-  "inline-flex min-h-[32px] items-center text-sm text-[#111111] transition-colors hover:text-[#7a5807]";
+  "inline-flex min-h-[32px] items-center text-sm text-[#f3e9d8] transition-colors hover:text-[#ffe2aa]";
 const headingClass =
-  "mb-4 text-xs font-semibold uppercase tracking-[0.12em] text-[#111111]";
+  "mb-4 text-xs font-semibold uppercase tracking-[0.12em] text-[#f3e9d8]";
 
 function LinkColumn({
   title,
@@ -155,15 +155,15 @@ export default function Footer() {
   }
 
   return (
-    <footer className="border-t border-[#dadcd1] bg-[#f7f6f2] text-[#111111]">
-      <div className="mx-auto w-[min(1280px,calc(100%-96px))] pt-16 pb-10 max-[1100px]:w-[calc(100%-64px)] max-[520px]:w-[calc(100%-40px)]">
+    <footer className="border-t border-[#634a2d] bg-[#141210] text-[#f3e9d8]">
+      <div className="mx-auto w-[min(1280px,calc(100%-96px))] pt-16 pb-10 max-[600px]:pb-24 max-[1100px]:w-[calc(100%-64px)] max-[520px]:w-[calc(100%-40px)]">
         {/* Newsletter */}
-        <div className="mb-14 flex flex-col items-start justify-between gap-5 rounded-lg border border-[#dddfd3] bg-white p-8 max-[520px]:p-5 sm:flex-row sm:items-center">
+        <div className="mb-14 flex flex-col items-start justify-between gap-5 rounded-lg border border-[#6f5438] bg-[#211c16] p-8 max-[520px]:p-5 sm:flex-row sm:items-center">
           <div>
-            <p className="mb-1 text-[15px] font-semibold text-[#111111]">
+            <p className="mb-1 text-[15px] font-semibold text-[#f3e9d8]">
               Get development tips in your inbox
             </p>
-            <p className="text-sm text-[#111111]">
+            <p className="text-sm text-[#f3e9d8]">
               Practical insights on web, mobile, and product — no spam, ever.
             </p>
           </div>
@@ -184,12 +184,12 @@ export default function Footer() {
                 required
                 disabled={status === "loading"}
                 aria-label="Email address"
-                className="min-h-[50px] min-w-0 flex-1 rounded-[5px] border border-[#dadcd1] bg-white px-4 text-sm text-[#111111] placeholder-[#666666] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#936a20] disabled:opacity-60 sm:w-60"
+                className="min-h-[50px] min-w-0 flex-1 rounded-[5px] border border-[#806b4e] bg-[#1b1713] px-4 text-sm text-[#f3e9d8] placeholder-[#cfc1ad] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#936a20] disabled:opacity-60 sm:w-60"
               />
               <button
                 type="submit"
                 disabled={status === "loading"}
-                className="min-h-[50px] flex-shrink-0 rounded-[5px] bg-[#1a1a1a] px-5 text-sm font-medium text-white transition-colors hover:bg-[#3d493d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#936a20] disabled:cursor-not-allowed disabled:opacity-70"
+                className="min-h-[50px] flex-shrink-0 rounded-[5px] bg-[#e6c382] px-5 text-sm font-semibold text-[#17140c] transition-colors hover:bg-[#f5d6a1] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#936a20] disabled:cursor-not-allowed disabled:opacity-70"
               >
                 {status === "loading" ? "Subscribing…" : "Subscribe"}
               </button>
@@ -199,7 +199,7 @@ export default function Footer() {
                 role="status"
                 aria-live="polite"
                 className="mt-2 text-left text-sm sm:text-right"
-                style={{ color: status === "error" ? "#b42318" : "#2f6b45" }}
+                style={{ color: status === "error" ? "#ffb8ac" : "#b6e6bf" }}
               >
                 {feedback}
               </p>
@@ -217,17 +217,17 @@ export default function Footer() {
               aria-label="Amex Technology home"
             >
               <LogoMark size={40} />
-              <span className="flex flex-col text-[19px] font-semibold leading-[1.1] tracking-[-0.04em] text-[#111111]">
+              <span className="flex flex-col text-[19px] font-semibold leading-[1.1] tracking-[-0.04em] text-[#f3e9d8]">
                 Amex Technology
-                <small className="mt-1 text-[12px] font-medium uppercase tracking-[0.23em] text-[#7a5807]">
+                <small className="mt-1 text-[12px] font-medium uppercase tracking-[0.23em] text-[#e9c481]">
                   Ideas into impact
                 </small>
               </span>
             </Link>
-            <p className="mb-4 max-w-[240px] text-sm leading-7 text-[#111111]">
+            <p className="mb-4 max-w-[240px] text-sm leading-7 text-[#f3e9d8]">
               Websites, apps and AI tools for businesses worldwide.
             </p>
-            <address className="mb-2 max-w-[260px] text-sm not-italic leading-6 text-[#111111]">
+            <address className="mb-2 max-w-[260px] text-sm not-italic leading-6 text-[#f3e9d8]">
               {COMPANY_ADDRESS_LINE}
             </address>
             <ul className="mt-5 flex flex-wrap items-center gap-2.5" aria-label="Amex Technology profiles">
@@ -239,7 +239,7 @@ export default function Footer() {
                     rel="noopener noreferrer"
                     aria-label={label}
                     title={label}
-                    className="grid h-10 w-10 place-items-center rounded-full border border-[#dadcd1] bg-white text-[#111111] transition-colors hover:border-[#9a722a] hover:text-[#7a5807] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#936a20]"
+                    className="grid h-10 w-10 place-items-center rounded-full border border-[#806b4e] bg-[#1b1713] text-[#f3e9d8] transition-colors hover:border-[#9a722a] hover:text-[#ffe2aa] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#936a20]"
                   >
                     {icon}
                   </a>
@@ -268,12 +268,12 @@ export default function Footer() {
                 {US_PHONE.display} (US)
               </a>
               </div>
-              <p className="mt-2 text-sm leading-6 text-[#111111]">
+              <p className="mt-2 text-sm leading-6 text-[#f3e9d8]">
                 Office: Monday–Saturday, {OFFICE_HOURS_IST}
               </p>
               <Link
                 href="/contact"
-                className="mt-3 inline-flex min-h-[32px] items-center gap-1.5 text-sm font-semibold text-[#7a5807] hover:underline"
+                className="mt-3 inline-flex min-h-[32px] items-center gap-1.5 text-sm font-semibold text-[#e9c481] hover:underline"
               >
                 Start a project
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -283,17 +283,19 @@ export default function Footer() {
         </div>
 
         {/* Bottom bar */}
-        <div className="flex flex-col items-center justify-between gap-3 border-t border-[#dadcd1] pt-7 sm:flex-row">
-          <p className="text-xs text-[#111111]">© {new Date().getFullYear()} Amex Technology.</p>
+        <div className="flex flex-col items-center justify-between gap-3 border-t border-[#6f5438] pt-7 sm:flex-row">
+          <p className="text-xs text-[#f3e9d8]">© {new Date().getFullYear()} Amex Technology.</p>
           <div className="flex flex-wrap items-center justify-center gap-x-6">
             {[
               ["Privacy Policy", "/privacy"],
               ["Terms of Service", "/terms"],
+              ["Refund Policy", "/refund-policy"],
+              ["Delivery Policy", "/delivery-policy"],
             ].map(([label, href]) => (
               <Link
                 key={href}
                 href={href}
-                className="inline-flex min-h-[32px] items-center text-xs text-[#111111] transition-colors hover:text-[#7a5807]"
+                className="inline-flex min-h-[32px] items-center text-xs text-[#f3e9d8] transition-colors hover:text-[#ffe2aa]"
               >
                 {label}
               </Link>

@@ -1,3 +1,5 @@
+import ShowcaseDeck from "@/components/agency/ShowcaseDeck";
+import deck from "@/components/agency/showcase.module.css";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -175,7 +177,7 @@ export default function HireDevelopersPage() {
             </div>
           </div>
         </section>
-        <section id="developer-skills" className={s.section}>
+        <section id="developer-skills" className={`${s.section} ${deck.index}`}>
           <div className={s.wrap}>
             <div className={s.sectionHead}>
               <div>
@@ -192,30 +194,16 @@ export default function HireDevelopersPage() {
                 we scope your engagement.
               </p>
             </div>
-            <div className={s.serviceGrid}>
-              {roles.map((role, i) => {
-                const Icon = role.icon;
-                return (
-                  <article key={role.title} className={s.service}>
-                    <div className={s.serviceTop}>
-                      <Icon aria-hidden="true" />
-                      <span>0{i + 1}</span>
-                    </div>
-                    <h3>{role.title}</h3>
-                    <p>{role.desc}</p>
-                    <div className={s.tags}>
-                      {role.tech.map((tech) => (
-                        <span key={tech}>{tech}</span>
-                      ))}
-                    </div>
-                    <Link className={s.textLink} href={hireLink(role.skill)}>
-                      Discuss this skill <ArrowUpRight size={15} />
-                      <span className="sr-only">: {role.title}</span>
-                    </Link>
-                  </article>
-                );
-              })}
-            </div>
+            <ShowcaseDeck
+              label="Developer expertise"
+              cards={roles.map((role) => ({
+                title: role.title,
+                description: role.desc,
+                details: role.tech,
+                href: hireLink(role.skill),
+                linkLabel: "Discuss this skill",
+              }))}
+            />
             <h3 className="text-2xl tracking-tight mt-14 mb-6">Hire by skill</h3>
             <div className={s.serviceGrid}>
               {[
