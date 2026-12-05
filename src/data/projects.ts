@@ -385,7 +385,6 @@ export const projects: Project[] = [
     gradientFrom: "#1e293b",
     gradientTo: "#334155",
     featured: false,
-    liveUrl: "https://cdieng.vercel.app",
     image: "/images/portfolio/tiancheng-development-group/mockup-1.webp",
     gallery: [
       {

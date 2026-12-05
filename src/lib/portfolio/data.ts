@@ -38,7 +38,8 @@ export function rowToProject(r: ProjectRow): Project {
     gradientFrom: r.gradient_from,
     gradientTo: r.gradient_to,
     featured: false,
-    liveUrl: r.live_url ?? undefined,
+    // The old TianCheng Vercel deployment no longer exists. Preserve any replacement URL.
+    liveUrl: r.live_url === "https://cdieng.vercel.app" ? undefined : r.live_url ?? undefined,
     image: cover?.src,
     gallery: r.images,
   };
