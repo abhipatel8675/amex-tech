@@ -121,7 +121,7 @@ export default function ProjectGrid({ projects }: { projects: Project[] }) {
       {/* Filters */}
       <div className="mb-12 space-y-6">
         {/* Service filter: scrolls sideways on small screens */}
-        <div className="-mx-5 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
+        <div className="-mx-4 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
           <div
             role="group"
             aria-label="Filter by service"
@@ -135,7 +135,7 @@ export default function ProjectGrid({ projects }: { projects: Project[] }) {
                   type="button"
                   onClick={() => chooseCategory(name)}
                   aria-pressed={active}
-                  className={`relative shrink-0 whitespace-nowrap rounded-full px-4 py-2.5 text-sm font-medium transition-colors duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9a722a] ${
+                  className={`relative min-h-11 shrink-0 whitespace-nowrap rounded-full px-4 py-2.5 text-sm font-medium transition-colors duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9a722a] ${
                     active ? "bg-white text-[#111111] shadow-sm" : "text-[#111111] hover:bg-white/50"
                   }`}
                 >

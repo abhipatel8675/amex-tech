@@ -377,14 +377,19 @@
     position: static;
     --tilt: 0deg;
     translate: none;
-    min-height: 42px;
+    min-height: 44px;
   }
 }
 @media (max-width: 700px) {
-  .heroStage { padding-block: 3rem 1.75rem; min-height: auto; }
-  .heroCopy h1 { font-size: clamp(2.5rem, 10vw, 4.4rem); }
+  .heroStage { padding: 2.35rem .8rem 1.4rem; min-height: auto; row-gap: 1.25rem; }
+  .heroCopy h1 { font-size: clamp(2.15rem, 10vw, 4.4rem); letter-spacing: -.072em; }
   .hero { padding-top: 5.4rem; }
-  .heroActions { margin-top: 1.3rem; }
+  .heroIntro { margin-top: .9rem; }
+  .heroActions { margin-top: 1.2rem; }
+  .heroActions a { min-height: 46px; }
+}
+@media (max-width: 390px) {
+  .heroActions { display: grid; grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) {
   .heroCopy h1 span, .heroIntro, .heroActions, .heroStage::before, .capability { animation: none; }

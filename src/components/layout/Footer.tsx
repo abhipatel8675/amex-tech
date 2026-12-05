@@ -156,7 +156,7 @@ export default function Footer() {
 
   return (
     <footer className="border-t border-[#634a2d] bg-[#141210] text-[#f3e9d8]">
-      <div className="mx-auto w-[min(1280px,calc(100%-96px))] pt-16 pb-10 max-[600px]:pb-24 max-[1100px]:w-[calc(100%-64px)] max-[520px]:w-[calc(100%-40px)]">
+      <div className="mx-auto w-[min(1280px,calc(100%-96px))] pt-16 pb-10 max-[600px]:pb-24 max-[1100px]:w-[calc(100%-64px)] max-[520px]:w-[calc(100%-32px)]">
         {/* Newsletter */}
         <div className="mb-14 flex flex-col items-start justify-between gap-5 rounded-lg border border-[#6f5438] bg-[#211c16] p-8 max-[520px]:p-5 sm:flex-row sm:items-center">
           <div>
@@ -170,7 +170,7 @@ export default function Footer() {
           <div className="w-full sm:w-auto">
             <form
               onSubmit={handleSubscribe}
-              className="flex w-full items-center gap-2 sm:w-auto"
+              className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:flex-nowrap"
               aria-label="Newsletter signup"
             >
               <input
@@ -184,7 +184,7 @@ export default function Footer() {
                 required
                 disabled={status === "loading"}
                 aria-label="Email address"
-                className="min-h-[50px] min-w-0 flex-1 rounded-[5px] border border-[#806b4e] bg-[#1b1713] px-4 text-sm text-[#f3e9d8] placeholder-[#cfc1ad] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#936a20] disabled:opacity-60 sm:w-60"
+                className="min-h-[50px] min-w-0 flex-[1_1_10rem] rounded-[5px] border border-[#806b4e] bg-[#1b1713] px-4 text-sm text-[#f3e9d8] placeholder-[#cfc1ad] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#936a20] disabled:opacity-60 sm:w-60"
               />
               <button
                 type="submit"

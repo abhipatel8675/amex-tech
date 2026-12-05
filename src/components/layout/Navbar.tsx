@@ -15,6 +15,7 @@ const links = [
 ];
 export default function Navbar() {
   const [open, setOpen] = useState(false);
+  const [phoneOverlap, setPhoneOverlap] = useState(false);
   const pathname = usePathname();
   const toggle = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
@@ -57,6 +58,16 @@ export default function Navbar() {
       window.removeEventListener("resize", onResize);
     };
   }, [open]);
+  useEffect(() => {
+    const phone = document.querySelector("[data-portfolio-phone]");
+    if (!phone) return;
+    // Keep the floating chat button clear of the demo controls on narrow screens.
+    const observer = new IntersectionObserver(([entry]) => {
+      setPhoneOverlap(entry.isIntersecting);
+    });
+    observer.observe(phone);
+    return () => observer.disconnect();
+  }, [pathname]);
   const active = (href: string) =>
     pathname === href ||
     (pathname.startsWith(href + "/") &&
@@ -140,6 +151,7 @@ export default function Navbar() {
         <a
           href={WHATSAPP_BUSINESS_URL}
           className={s.whatsapp}
+          data-phone-overlap={phoneOverlap && (pathname === "/" || pathname === "/portfolio")}
           aria-label="Chat with Amex Technology on WhatsApp"
           target="_blank"
           rel="noopener noreferrer"

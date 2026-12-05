@@ -890,7 +890,7 @@
 }
 @media (max-width: 520px) {
   .wrap {
-    width: calc(100% - 40px);
+    width: calc(100% - 32px);
   }
   .hero {
     padding-top: 110px;
