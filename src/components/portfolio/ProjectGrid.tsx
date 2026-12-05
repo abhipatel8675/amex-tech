@@ -25,8 +25,8 @@ function ProjectCard({ project }: { project: Project }) {
     : `object-cover ${project.imagePosition ?? (isDeviceMockup(project.image) ? "object-center" : "object-top")}`;
 
   return (
-    <li className={theme.reveal}>
-      <Link href={`/portfolio/${project.slug}`} className={s.card}>
+    <li className={`${theme.reveal} ${s.card}`}>
+      <Link href={`/portfolio/${project.slug}`} className={s.cardLink}>
         <div
           className={s.image}
           style={{ background: `linear-gradient(135deg, ${project.gradientFrom}, ${project.gradientTo})` }}
@@ -54,6 +54,11 @@ function ProjectCard({ project }: { project: Project }) {
           <span className={theme.caseLink}>View case study <ArrowUpRight size={16} aria-hidden="true" /></span>
         </div>
       </Link>
+      {project.liveUrl?.startsWith("https://") && (
+        <a className={s.projectLiveLink} href={project.liveUrl} target="_blank" rel="noopener noreferrer" aria-label={`Visit live site for ${project.title}`}>
+          Visit live site <ArrowUpRight size={15} aria-hidden="true" />
+        </a>
+      )}
     </li>
   );
 }

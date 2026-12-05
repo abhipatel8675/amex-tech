@@ -1,3 +1,4 @@
+import AppShowcase from "@/components/portfolio/AppShowcase";
 import Link from "next/link";
 import { ArrowDown } from "lucide-react";
 import ShowcaseDeck from "@/components/agency/ShowcaseDeck";
@@ -106,6 +107,7 @@ export default async function PortfolioPage() {
             <ShowcaseDeck label="Featured projects" cards={featured} />
           </div>
         </section>
+        <AppShowcase />
         <section id="project-index" className={`${s.section} ${deck.index}`}>
           <div className={s.wrap}>
             <ProjectGrid projects={projects} />

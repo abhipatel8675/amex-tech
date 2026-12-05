@@ -95,6 +95,21 @@ const nextConfig: NextConfig = {
         headers: securityHeaders,
       },
       {
+        source: "/services",
+        headers: [{ key: "Permissions-Policy", value: "camera=(), microphone=(self), geolocation=()" }],
+      },
+      {
+        source: "/ai-operations-agent",
+        headers: [{ key: "Permissions-Policy", value: "camera=(), microphone=(self), geolocation=()" }],
+      },
+      {
+        source: "/demos/fairpour/index.html",
+        headers: [
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+        ],
+      },
+      {
         source: "/images/(.*)",
         headers: [
           {

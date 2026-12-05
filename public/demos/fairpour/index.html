@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101b33">
+<title>FairPour — Water Sort, no tricks</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="victory-gold" x1="0" y1="0" x2="0" y2="100%">
+      <stop stop-color="#fff2a1"/>
+      <stop offset=".45" stop-color="#ffcf5a"/>
+      <stop offset="1" stop-color="#ed8928"/>
+    </linearGradient>
+    <symbol id="victory-star" viewBox="0 0 64 64">
+      <path d="M29 7a3.3 3.3 0 0 1 6 0l6.4 14 15.2 2a3.3 3.3 0 0 1 1.8 5.6l-11.1 11 2.8 15.2a3.2 3.2 0 0 1-4.8 3.4L32 50.8l-13.3 7.4a3.2 3.2 0 0 1-4.8-3.4l2.8-15.2-11.1-11A3.3 3.3 0 0 1 7.4 23l15.2-2Z"
+        style="fill:var(--star-fill,url(#victory-gold));stroke:var(--star-edge,#fff3b6)" stroke-width="2" stroke-linejoin="round"/>
+      <path d="m18 30 10-3 4-11 3.3 9.5 9.5 2.4-11.6 2.7-2.1 10.8-4.3-7.8Z" style="fill:var(--star-glint,#fff8d7)" opacity=".79"/>
+    </symbol>
+    <symbol id="s0" viewBox="0 0 20 20"><circle cx="10" cy="10" r="6"/></symbol>
+    <symbol id="s1" viewBox="0 0 20 20"><path d="M10 3 L17 16 H3 Z"/></symbol>
+    <symbol id="s2" viewBox="0 0 20 20"><rect x="4" y="4" width="12" height="12"/></symbol>
+    <symbol id="s3" viewBox="0 0 20 20"><path d="M10 2 L18 10 L10 18 L2 10 Z"/></symbol>
+    <symbol id="s4" viewBox="0 0 20 20"><path d="M10 2l2.4 5.2 5.6.6-4.2 3.8 1.2 5.6L10 14.4 5 17.2l1.2-5.6L2 7.8l5.6-.6z"/></symbol>
+    <symbol id="s5" viewBox="0 0 20 20"><path d="M8 3h4v5h5v4h-5v5H8v-5H3V8h5z"/></symbol>
+    <symbol id="s6" viewBox="0 0 20 20"><path d="M10 17s-7-4.4-7-9a3.8 3.8 0 0 1 7-2 3.8 3.8 0 0 1 7 2c0 4.6-7 9-7 9z"/></symbol>
+    <symbol id="s7" viewBox="0 0 20 20"><path d="M13 3a7 7 0 1 0 4 12A6 6 0 0 1 13 3z"/></symbol>
+    <symbol id="s9" viewBox="0 0 20 20"><path d="M10 2l7 4v8l-7 4-7-4V6z"/></symbol>
+    <symbol id="s8" viewBox="0 0 20 20"><path d="M3 10h14M10 3v14M5 5l10 10M15 5 5 15" stroke-width="3" stroke="currentColor" fill="none"/></symbol>
+    <symbol id="nav-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="nav-map" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><rect x="14" y="14" width="7" height="7" rx="1.4"/></symbol>
+    <symbol id="nav-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M10 3h4l.6 2.5 2.2 1.2 2.5-.7 2 3.4-1.9 1.8v2.5l1.9 1.8-2 3.4-2.5-.7-2.2 1.2-.6 2.6h-4l-.6-2.6-2.2-1.2-2.5.7-2-3.4 1.9-1.8v-2.5L2.7 9.4l2-3.4 2.5.7 2.2-1.2z"/></symbol>
+    <symbol id="nav-undo" viewBox="0 0 24 24"><path d="M9 5 4 10l5 5M4 10h10a5 5 0 0 1 0 10h-3"/></symbol>
+    <symbol id="nav-redo" viewBox="0 0 24 24"><path d="m15 5 5 5-5 5m5-5H10a5 5 0 0 0 0 10h3"/></symbol>
+    <symbol id="nav-reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8m-2-8V4m0 6h6"/></symbol>
+    <symbol id="nav-hint" viewBox="0 0 24 24"><path d="M9 17c0-2.2-3-3.3-3-7a6 6 0 0 1 12 0c0 3.7-3 4.8-3 7m-6 0h6m-5 4h4"/></symbol>
+  </defs>
+</svg>
+
+<main id="app">
+  <section id="home" class="screen active">
+    <div class="home-brand">
+      <div class="logo"><h1>Fair<span>Pour</span></h1></div>
+      <button id="btnCompanions" class="companion-entry" aria-label="Companions and bottle finishes"><span id="companionBadge" class="companion-sprite" aria-hidden="true"></span><span>Companions</span></button>
+    </div>
+    <div class="campaign-entry">
+      <span class="campaign-figure companion-sprite companion-poses" data-companion="axolotl" aria-hidden="true"></span>
+      <div class="campaign-heading"><h2>Campaign</h2><div id="totalStars" class="total"></div></div>
+      <button id="btnPlay" class="big">Play</button>
+    </div>
+    <div class="home-actions">
+      <button id="btnDaily" class="daily-feature">
+        <span class="companion-sprite companion-poses" data-companion="lighthouse" aria-hidden="true"></span>
+        <span class="daily-copy"><strong>Daily Puzzle</strong><small id="todayStatus"></small></span>
+        <span class="daily-arrow" aria-hidden="true">›</span>
+      </button>
+      <div class="home-mode-grid">
+        <button id="btnChallenges" type="button"><strong>Challenges</strong><small id="challengeStatus"></small></button>
+        <button id="btnTrophies" type="button"><strong>Trophies</strong><small id="trophyStatus"></small></button>
+      </div>
+    </div>
+    <nav id="chapterStrip" class="chips" aria-label="Chapters"></nav>
+    <div class="chhead"><button id="btnPrevCh" class="icon" aria-label="Previous chapter">‹</button><div><h2 id="chapterTitle" class="sub"></h2><div id="chapterStats" class="chstats"></div></div><button id="btnNextCh" class="icon" aria-label="Next chapter">›</button></div>
+    <div id="levelGrid" class="grid"></div>
+  </section>
+
+  <section id="workshop" class="screen" aria-labelledby="workshopTitle">
+    <header class="workshop-heading">
+      <button id="btnWorkshopBack" class="icon" aria-label="Back to home">‹</button>
+      <h1 id="workshopTitle"></h1>
+    </header>
+    <p id="workshopSummary"></p>
+    <div id="workshopList" class="workshop-list"></div>
+  </section>
+
+  <section id="game" class="screen">
+    <header class="bar game-header">
+      <button id="btnHome" class="icon" aria-label="Level map"><svg class="control-icon" aria-hidden="true"><use href="#nav-map"/></svg></button>
+      <div class="title"><b id="lvlName">Level 1</b><span id="moveInfo">0 moves · Goal 2</span></div>
+      <button id="btnMenu" class="icon" aria-haspopup="dialog" aria-controls="menuBox"><svg class="control-icon" aria-hidden="true"><use href="#nav-menu"/></svg>Menu</button>
+    </header>
+    <button type="button" id="companionStage" class="companion-stage" aria-label="Ask companion for a hint">
+      <span class="companion-glass" aria-hidden="true"><span id="companionSprite" class="companion-sprite"></span></span>
+      <span class="companion-caption" aria-hidden="true"><strong id="companionName">Otter</strong><small>Tap for a hint</small></span>
+    </button>
+    <div id="tip" class="tip" hidden></div>
+    <div id="board" class="board" aria-live="polite"></div>
+    <footer class="bar bottom">
+      <button id="btnUndo" class="tool"><svg class="control-icon" aria-hidden="true"><use href="#nav-undo"/></svg>Undo</button>
+      <button id="btnRedo" class="tool"><svg class="control-icon" aria-hidden="true"><use href="#nav-redo"/></svg>Redo</button>
+      <button id="btnRestart" class="tool"><svg class="control-icon" aria-hidden="true"><use href="#nav-reset"/></svg>Reset</button>
+      <button id="btnHint" class="tool"><svg class="control-icon" aria-hidden="true"><use href="#nav-hint"/></svg>Hint</button>
+    </footer>
+    <div id="toast" class="toast" role="status"></div>
+  </section>
+
+  <div id="winBox" class="overlay" role="dialog" aria-modal="true" aria-labelledby="winTitle" hidden>
+    <div class="card">
+      <div class="win-crest">
+        <div id="stars" class="stars" role="img"></div>
+        <div class="win-banner"><h2 id="winTitle">Level complete!</h2></div>
+      </div>
+      <div class="win-summary">
+        <span id="winCompanion" class="companion-sprite" aria-hidden="true"></span>
+        <p id="winText"></p>
+      </div>
+      <p id="winBest" class="win-best" hidden></p>
+      <p id="winReward" class="win-reward" hidden></p>
+      <div class="win-actions">
+        <button id="btnNext" class="big">Next level</button>
+        <button id="btnWinMap">Level map</button>
+        <div class="win-links">
+          <button id="btnReplay" class="link">Replay</button>
+          <button id="btnWinMenu" class="link" aria-haspopup="dialog" aria-controls="menuBox">Menu</button>
+          <button id="btnQuit" class="link">Quit</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="finaleBox" class="overlay" hidden>
+    <div class="card finale">
+      <div class="trophy" aria-hidden="true">🏆</div>
+      <h2>Campaign complete!</h2>
+      <p id="finaleText"></p>
+      <p class="muted">Every level stays open. Go back for 3 stars any time.</p>
+      <button id="btnFinale" class="big">Back to the map</button>
+    </div>
+  </div>
+
+  <div id="menuBox" class="overlay" role="dialog" aria-modal="true" aria-labelledby="menuTitle" hidden>
+    <div class="card">
+      <h2 id="menuTitle">Menu</h2>
+      <p id="menuLevel"></p>
+      <button id="btnResume" class="big">Resume</button>
+      <div class="menu-navigation">
+        <button id="btnMenuMap"><svg class="control-icon" aria-hidden="true"><use href="#nav-map"/></svg><span></span></button>
+        <button id="btnMenuReset"><svg class="control-icon" aria-hidden="true"><use href="#nav-reset"/></svg><span></span></button>
+        <button id="btnSettings"><svg class="control-icon" aria-hidden="true"><use href="#nav-settings"/></svg><span>Settings</span></button>
+      </div>
+      <div class="menu-audio" role="group" aria-label="Audio">
+        <button id="btnMenuSound" aria-pressed="true">Sound effects</button>
+        <button id="btnMenuOcean" aria-pressed="false">Ocean ambience</button>
+      </div>
+      <button id="btnMenuQuit" class="link">Quit</button>
+      <p class="ad-free">Free to play · No ads</p>
+    </div>
+  </div>
+
+  <div id="settingsBox" class="overlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden>
+    <div class="card">
+      <h2 id="settingsTitle">Settings</h2>
+      <label class="row"><input type="checkbox" id="optSymbols"> Color symbols</label>
+      <label class="row"><input type="checkbox" id="optSound"> Sound effects</label>
+      <label class="row"><input type="checkbox" id="optOcean"> Ocean ambience</label>
+      <label class="row"><input type="checkbox" id="optHaptics"> Vibration</label>
+      <label class="row"><input type="checkbox" id="optMotion"> Reduce motion</label>
+      <label class="row"><input type="checkbox" id="optCompanions"> Show companion</label>
+      <label class="row"><input type="checkbox" id="optConfirm"> Confirm reset</label>
+      <button id="btnTutorial" class="link">Replay tutorial</button>
+      <button id="btnCloseSettings" class="big">Done</button>
+    </div>
+  </div>
+
+  <div id="companionBox" class="overlay" role="dialog" aria-modal="true" aria-labelledby="companionTitle" hidden>
+    <div class="card">
+      <h2 id="companionTitle">Companions</h2>
+      <div id="companionChoices" class="reward-choices"></div>
+      <h3>Bottle finishes</h3>
+      <div id="glassChoices" class="reward-choices"></div>
+      <button id="btnCloseCompanions" class="big">Done</button>
+    </div>
+  </div>
+
+  <div id="confirmBox" class="overlay" hidden>
+    <div class="card"><p id="confirmText"></p><button id="btnYes" class="big">Yes</button><button id="btnNo" class="link">Cancel</button></div>
+  </div>
+</main>
+<script src="solver.js"></script>
+<script src="levels.js"></script>
+<script src="extra-levels.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

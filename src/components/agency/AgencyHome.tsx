@@ -1,3 +1,4 @@
+import AppShowcase from "@/components/portfolio/AppShowcase";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, CalendarDays, Code2, Globe2, Smartphone, Sparkles, Workflow } from "lucide-react";
@@ -180,6 +181,7 @@ export default function AgencyHome() {
           </div>
         </div>
       </section>
+      <AppShowcase />
       <section id="technologies" className={`${s.section} ${deck.index}`}>
         <div className={`${s.wrap} ${deck.split}`}>
           <div className={launch.reveal}>
