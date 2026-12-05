@@ -14,7 +14,7 @@
   width: min(1140px, calc(100% - 3rem));
   margin: auto;
 }
-.copy { min-width: 0; grid-area: intro; align-self: end; }
+.copy { scroll-margin-top: 6rem; min-width: 0; grid-area: intro; align-self: end; }
 .details { min-width: 0; grid-area: details; align-self: start; }
 .kicker { display: flex; align-items: center; gap: .45rem; color: #edcb8e; font-size: .74rem; font-weight: 700; letter-spacing: .11em; text-transform: uppercase; }
 .copy h2 { margin: .75rem 0 1.2rem; font-size: clamp(2.7rem, 6.1vw, 5.5rem); line-height: .96; letter-spacing: -.07em; font-weight: 680; }

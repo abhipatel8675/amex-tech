@@ -16,6 +16,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const projects = await getProjects();
   const staticPages: MetadataRoute.Sitemap = [
     {
+      url: `${BASE_URL}/ipo-sky`,
+      lastModified: new Date("2026-12-05"),
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    {
       url: BASE_URL,
       lastModified: SITE_LAST_UPDATED,
       changeFrequency: "weekly",

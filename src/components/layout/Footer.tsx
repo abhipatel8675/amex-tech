@@ -5,6 +5,7 @@ import { ArrowUpRight } from "lucide-react";
 import { useState } from "react";
 import { LogoMark } from "@/components/ui/Logo";
 import { services } from "@/data/services";
+import { IPO_SKY_PAGE, IPO_SKY_PLAY_URL } from "@/data/apps";
 import {
   COMPANY_ADDRESS_LINE,
   OFFICE_PHONE,
@@ -85,6 +86,7 @@ const socials = [
 
 const linkClass =
   "inline-flex min-h-[32px] items-center text-sm text-[#f3e9d8] transition-colors hover:text-[#ffe2aa]";
+const appLinkClass = "inline-flex min-h-11 items-center text-sm font-semibold text-[#f3e9d8] hover:text-[#ffe2aa]";
 const headingClass =
   "mb-4 text-xs font-semibold uppercase tracking-[0.12em] text-[#f3e9d8]";
 
@@ -281,6 +283,30 @@ export default function Footer() {
             </div>
           </div>
         </div>
+
+        <section aria-labelledby="footer-mobile-apps" className="mb-8 border-t border-[#6f5438] pt-6">
+          <h2 id="footer-mobile-apps" className={headingClass}>Mobile apps</h2>
+          <ul className="grid gap-4 sm:grid-cols-2">
+            <li className="flex flex-wrap items-center gap-x-4">
+              <Link href={IPO_SKY_PAGE} className={appLinkClass}>IPO Sky</Link>
+              <a href={IPO_SKY_PLAY_URL} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-[#e9c481] hover:underline">IPO Sky on Google Play <ArrowUpRight size={15} aria-hidden="true" /></a>
+            </li>
+            <li className="flex flex-wrap items-center gap-x-4">
+              <Link
+                href="/portfolio#attestbook-demo"
+                className={appLinkClass}
+                onNavigate={(event) => {
+                  if (window.location.pathname !== "/portfolio") return;
+                  event.preventDefault();
+                  window.location.hash = "attestbook-demo";
+                }}
+              >
+                AttestBook demo
+              </Link>
+              <span className="text-sm text-[#d9ccb8]">In Google Play review</span>
+            </li>
+          </ul>
+        </section>
 
         {/* Bottom bar */}
         <div className="flex flex-col items-center justify-between gap-3 border-t border-[#6f5438] pt-7 sm:flex-row">

@@ -1,13 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Gamepad2, Play, Smartphone } from "lucide-react";
 import s from "./app-showcase.module.css";
 import { IpoPreview, NotaryPreview } from "./MobileAppPreviews";
+import { IPO_SKY_PAGE, IPO_SKY_PLAY_URL } from "@/data/apps";
 
-const playUrl = "https://play.google.com/store/apps/details?id=com.iposky.app";
 const fairPourUrl = "/demos/fairpour/index.html";
 const apps = [
   { id: "ipo", name: "IPO Sky", category: "Finance", copy: "Browse a sample IPO calendar, see a company’s issue details, and save it to your watchlist." },
@@ -31,18 +31,36 @@ function FairPourPreview() {
   );
 }
 
+function subscribeToHashChange(notify: () => void) {
+  window.addEventListener("hashchange", notify);
+  window.addEventListener("popstate", notify);
+  return () => {
+    window.removeEventListener("hashchange", notify);
+    window.removeEventListener("popstate", notify);
+  };
+}
+
 export default function AppShowcase() {
-  const [active, setActive] = useState<AppId>("ipo");
+  const hash = useSyncExternalStore(subscribeToHashChange, () => window.location.hash, () => "");
+  const [choice, setChoice] = useState<{ app: AppId; hash: string }>();
+  const active = choice?.hash === hash ? choice.app : hash === "#attestbook-demo" ? "notary" : "ipo";
   const selected = apps.find((app) => app.id === active) ?? apps[0];
+
+  function selectApp(app: AppId) {
+    if (hash === "#attestbook-demo" && app !== "notary") {
+      window.history.replaceState(null, "", "#mobile-portfolio");
+    }
+    setChoice({ app, hash: window.location.hash });
+  }
   return (
     <section id="mobile-portfolio" className={s.showcase} aria-labelledby="mobile-portfolio-title">
       <div className={s.wrap}>
-        <div className={s.copy}>
+        <div id="attestbook-demo" className={s.copy}>
           <p className={s.kicker}><Smartphone size={16} aria-hidden="true" /> Mobile app and game portfolio</p>
           <h2 id="mobile-portfolio-title">Try our apps <em>in your browser.</em></h2>
           <div className={s.apps} role="group" aria-label="Choose a mobile app">
             {apps.map(({ id, name, category }) => (
-              <button type="button" key={id} aria-pressed={active === id} onClick={() => setActive(id)}>
+              <button type="button" key={id} aria-pressed={active === id} onClick={() => selectApp(id)}>
                 {id === "game" ? <Gamepad2 size={19} aria-hidden="true" /> : <Smartphone size={19} aria-hidden="true" />}
                 <span><strong>{name}</strong><small>{category}</small></span>
               </button>
@@ -52,7 +70,8 @@ export default function AppShowcase() {
         <div className={s.details}>
           <p className={s.description}>{selected.copy}</p>
           <div className={s.links}>
-            {active === "ipo" && <a href={playUrl} target="_blank" rel="noopener noreferrer">IPO Sky on Google Play <ArrowUpRight size={17} aria-hidden="true" /></a>}
+            {active === "ipo" && <a href={IPO_SKY_PLAY_URL} target="_blank" rel="noopener noreferrer">IPO Sky on Google Play <ArrowUpRight size={17} aria-hidden="true" /></a>}
+            {active === "ipo" && <Link href={IPO_SKY_PAGE}>About IPO Sky <ArrowUpRight size={17} aria-hidden="true" /></Link>}
             {active === "game" && <a href={fairPourUrl} target="_blank" rel="noopener noreferrer">Open FairPour full screen <ArrowUpRight size={17} aria-hidden="true" /></a>}
             <Link href="/contact?service=Mobile+App+Development#start-project">Discuss a mobile app <ArrowUpRight size={17} aria-hidden="true" /></Link>
           </div>

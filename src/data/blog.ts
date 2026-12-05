@@ -1639,6 +1639,7 @@ Setting up transactional email correctly the first time saves hours of debugging
     tags: ["Mobile Development", "React Native", "Ahmedabad"],
     readTime: "3 min read",
     publishedAt: "2026-11-30",
+    updatedAt: "2026-12-05",
     gradientFrom: "#B8860B",
     gradientTo: "#111827",
     featured: false,
@@ -1660,6 +1661,8 @@ Start with a service page on an ordinary phone. Can you read the main details, s
 An app can make sense when customers or staff return often, depend on notifications, need access to device features, or work where connectivity is unreliable. A staff app could let a technician capture photos and finish a checklist during a visit. A members’ app could show upcoming sessions and membership details after sign-in.
 
 Write down the device feature you actually need. Ask if it has to work offline, if someone must receive time-sensitive notifications, and what happens when they switch phones. Test those requirements on both platforms if you serve both. Expo SDK 58, for example, introduced features targeting native platforms, such as App Intents on iOS and home-screen widgets on Android. These features matter when they support a task customers will use. [Expo SDK 58](https://expo.dev/sdk/58)
+
+[IPO Sky](/ipo-sky), an Android app built by Amex Technology, is one example of a recurring task: users follow a calendar of offers and return for saved alerts as deadlines approach.
 
 ## Check whether a web app can serve the same job
 
