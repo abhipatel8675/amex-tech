@@ -122,121 +122,111 @@ export default function ProjectCarousel({
   };
 
   return (
-    <div className="group/studio mx-auto max-w-6xl">
-      <div className="grid gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_200px] lg:items-stretch">
-        {/* ─── 1. MAIN STAGE ─── */}
-        <div
-          className="relative w-full cursor-pointer select-none overflow-hidden rounded-[18px] bg-[#e9e6da] ring-1 ring-[#dadcd1] shadow-[0_18px_40px_-20px_rgba(60,50,20,0.35)] sm:rounded-[22px]"
-          style={{ aspectRatio: String(ratios[currentSlide.src] ?? 4 / 3) }}
-          onClick={() => setLightboxOpen(true)}
-          role="region"
-          aria-label="Project images"
-        >
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={index}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-              className="absolute inset-0"
-            >
-              {/* Soft blurred copy fills any space the screenshot doesn't cover */}
-              <Image
-                src={currentSlide.src}
-                alt=""
-                aria-hidden
-                fill
-                unoptimized
-                sizes="200px"
-                className="scale-125 object-cover opacity-70 blur-2xl"
-              />
-              <Image
-                src={currentSlide.src}
-                alt={currentSlide.alt || `Project mockup ${index + 1}`}
-                fill
-                unoptimized
-                priority={index === 0}
-                sizes="(min-width: 1280px) 980px, 100vw"
-                draggable={false}
-                onLoad={(e) => {
-                  const img = e.currentTarget;
-                  if (!img.naturalWidth || !img.naturalHeight) return;
-                  const ratio = Math.min(2, Math.max(1, img.naturalWidth / img.naturalHeight));
-                  setRatios((r) => (r[currentSlide.src] === ratio ? r : { ...r, [currentSlide.src]: ratio }));
-                }}
-                className={contain ? "object-contain p-3 sm:p-6" : "object-contain"}
-              />
-            </motion.div>
-          </AnimatePresence>
+    <div className="group/studio mx-auto w-full min-w-0 max-w-6xl">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_200px] lg:items-stretch">
+        <div className="relative min-w-0">
+          <div
+            className="relative w-full cursor-zoom-in select-none overflow-hidden rounded-[18px] max-sm:max-h-[68svh] bg-[#e9e6da] ring-1 ring-[#dadcd1] shadow-[0_18px_40px_-20px_rgba(60,50,20,0.35)] sm:rounded-[22px]"
+            style={{ aspectRatio: String(ratios[currentSlide.src] ?? 4 / 3) }}
+            onClick={() => setLightboxOpen(true)}
+            role="region"
+            aria-label="Project images"
+          >
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={index}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                className="absolute inset-0"
+              >
+                {/* Soft blurred copy fills any space the screenshot doesn't cover */}
+                <Image
+                  src={currentSlide.src}
+                  alt=""
+                  aria-hidden
+                  fill
+                  unoptimized
+                  sizes="200px"
+                  className="scale-125 object-cover opacity-70 blur-2xl"
+                />
+                <Image
+                  src={currentSlide.src}
+                  alt={currentSlide.alt || `Project mockup ${index + 1}`}
+                  fill
+                  unoptimized
+                  priority={index === 0}
+                  sizes="(min-width: 1280px) 980px, 100vw"
+                  draggable={false}
+                  onLoad={(e) => {
+                    const img = e.currentTarget;
+                    if (!img.naturalWidth || !img.naturalHeight) return;
+                    const ratio = Math.min(2, img.naturalWidth / img.naturalHeight);
+                    setRatios((r) => (r[currentSlide.src] === ratio ? r : { ...r, [currentSlide.src]: ratio }));
+                  }}
+                  className={contain ? "object-contain sm:p-6" : "object-contain"}
+                />
+              </motion.div>
+            </AnimatePresence>
 
-          {/* Counter + expand */}
-          <div className="pointer-events-none absolute left-3 right-3 top-3 z-10 flex items-center justify-between sm:left-4 sm:right-4 sm:top-4">
-            <div className="pointer-events-auto inline-flex items-center gap-2 rounded-full bg-[#161616]/85 px-3.5 py-1.5 text-xs font-semibold text-[#f5c451] ring-1 ring-[#f5c451]/35 backdrop-blur-md">
-              <span className="h-2 w-2 rounded-full bg-[#f5c451] shadow-[0_0_8px_#f5c451]" />
-              <span>
-                {index + 1} / {count}
-              </span>
-            </div>
+          </div>
+
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 sm:contents">
+            <span
+              aria-live="polite"
+              className="min-w-12 rounded-full bg-[#161616]/85 px-3 py-1.5 text-center text-xs font-semibold text-[#f5c451] ring-1 ring-[#f5c451]/35 sm:absolute sm:left-4 sm:top-4 sm:z-10"
+            >
+              {index + 1} / {count}
+            </span>
+            {count > 1 && (
+              <div className="flex gap-2 sm:contents">
+                <button
+                  type="button"
+                  onClick={prev}
+                  aria-label="Previous image"
+                  className="grid size-11 place-items-center rounded-full bg-[#161616]/85 text-[#f5c451] ring-1 ring-[#f5c451]/40 transition-colors hover:bg-[#111] sm:absolute sm:left-4 sm:top-1/2 sm:z-10 sm:-translate-y-1/2"
+                >
+                  <ChevronLeft className="h-5 w-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={next}
+                  aria-label="Next image"
+                  className="grid size-11 place-items-center rounded-full bg-[#161616]/85 text-[#f5c451] ring-1 ring-[#f5c451]/40 transition-colors hover:bg-[#111] sm:absolute sm:right-4 sm:top-1/2 sm:z-10 sm:-translate-y-1/2"
+                >
+                  <ChevronRight className="h-5 w-5" />
+                </button>
+              </div>
+            )}
             <button
-              onClick={(e) => {
-                e.stopPropagation();
-                setLightboxOpen(true);
-              }}
+              type="button"
+              onClick={() => setLightboxOpen(true)}
               aria-label="Expand image to fullscreen"
-              className="pointer-events-auto grid h-9 w-9 place-items-center rounded-full bg-[#161616]/85 text-[#f5c451] ring-1 ring-[#f5c451]/35 backdrop-blur-md transition-all hover:scale-105 hover:bg-[#f5c451] hover:text-[#0f0f0f]"
+              className="grid size-11 place-items-center rounded-full bg-[#161616]/85 text-[#f5c451] ring-1 ring-[#f5c451]/35 transition-colors hover:bg-[#111] sm:absolute sm:right-4 sm:top-4 sm:z-10 sm:size-9"
               title="View full screen"
             >
               <Maximize2 className="h-4 w-4" />
             </button>
           </div>
 
-          {/* Arrows */}
-          {count > 1 && (
-            <>
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  prev();
-                }}
-                aria-label="Previous image"
-                className="absolute left-3 top-1/2 z-10 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-[#161616]/85 text-[#f5c451] opacity-90 ring-1 ring-[#f5c451]/40 backdrop-blur-md transition-all hover:scale-110 hover:bg-[#f5c451] hover:text-[#0f0f0f] focus:outline-none focus-visible:opacity-100 sm:left-4 sm:h-11 sm:w-11 lg:opacity-0 lg:group-hover/studio:opacity-100"
-              >
-                <ChevronLeft className="h-5 w-5" />
-              </button>
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  next();
-                }}
-                aria-label="Next image"
-                className="absolute right-3 top-1/2 z-10 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-[#161616]/85 text-[#f5c451] opacity-90 ring-1 ring-[#f5c451]/40 backdrop-blur-md transition-all hover:scale-110 hover:bg-[#f5c451] hover:text-[#0f0f0f] focus:outline-none focus-visible:opacity-100 sm:right-4 sm:h-11 sm:w-11 lg:opacity-0 lg:group-hover/studio:opacity-100"
-              >
-                <ChevronRight className="h-5 w-5" />
-              </button>
-            </>
-          )}
-
           {currentSlide.caption && (
-            <div className="pointer-events-none absolute bottom-3 left-3 z-10 max-w-[85%] sm:bottom-4 sm:left-4">
-              <div className="inline-flex max-w-full items-center gap-2 rounded-full bg-[#161616]/85 px-3.5 py-1.5 text-xs font-medium text-white ring-1 ring-[#f5c451]/30 backdrop-blur-md">
-                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#f5c451]" />
-                <span className="truncate">{currentSlide.caption}</span>
-              </div>
-            </div>
+            <p className="mt-2 break-words px-0.5 text-sm text-[#51473b] sm:pointer-events-none sm:absolute sm:bottom-4 sm:left-4 sm:z-10 sm:max-w-[85%] sm:truncate sm:rounded-full sm:bg-[#161616]/85 sm:px-3.5 sm:py-1.5 sm:text-xs sm:font-medium sm:text-white">
+              {currentSlide.caption}
+            </p>
           )}
         </div>
 
         {/* ─── 2. THUMBNAILS: side rail on desktop, row below on mobile ─── */}
         {count > 1 && (
-          <div className="flex min-h-0 flex-col gap-2 lg:relative">
+          <div className="flex min-h-0 min-w-0 flex-col gap-2 lg:relative">
             <div className="flex items-center justify-between gap-2 px-0.5 lg:hidden">
               <span className="text-xs font-bold uppercase tracking-wider text-[#7a5807]">
                 All screens ({count})
               </span>
               <button
                 onClick={() => setIsAutoplay(!isAutoplay)}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition-all ${
+                className={`inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition-all ${
                   isAutoplay
                     ? "bg-[#9a722a] text-white"
                     : "bg-[#9a722a]/10 text-[#7a5807] ring-1 ring-[#9a722a]/30"
@@ -265,10 +255,10 @@ export default function ProjectCarousel({
               </button>
             </div>
 
-            <div className="lg:relative lg:min-h-0 lg:flex-1">
+            <div className="min-w-0 lg:relative lg:min-h-0 lg:flex-1">
               <div
                 ref={filmstripRef}
-                className="flex items-stretch gap-2.5 overflow-x-auto pb-1 [scrollbar-width:thin] lg:absolute lg:inset-0 lg:flex-col lg:overflow-y-auto lg:overflow-x-hidden lg:pb-0 lg:pr-1"
+                className="flex w-full min-w-0 items-stretch gap-2.5 overflow-x-auto overscroll-x-contain pb-1 [scrollbar-width:thin] lg:absolute lg:inset-0 lg:flex-col lg:overflow-y-auto lg:overflow-x-hidden lg:pb-0 lg:pr-1"
                 role="tablist"
                 aria-label="Project screen thumbnails"
               >
@@ -336,6 +326,9 @@ export default function ProjectCarousel({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.22 }}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Project screenshot viewer"
             className="fixed inset-0 z-50 bg-black/95 backdrop-blur-xl flex flex-col justify-between p-3 sm:p-6 md:p-8"
             onClick={() => setLightboxOpen(false)}
           >
@@ -364,7 +357,7 @@ export default function ProjectCarousel({
 
             {/* Lightbox Main Stage Image */}
             <div
-              className="relative flex-1 my-3 sm:my-4 flex items-center justify-center"
+              className="relative min-h-0 flex-1 my-3 sm:my-4 flex items-center justify-center"
               onClick={(e) => e.stopPropagation()}
             >
               <AnimatePresence mode="wait">
@@ -412,14 +405,14 @@ export default function ProjectCarousel({
             {/* Lightbox Bottom Thumbnail Row in Logo Gold */}
             {count > 1 && (
               <div
-                className="flex items-center justify-center gap-2 overflow-x-auto py-2 z-10"
+                className="z-10 flex w-full shrink-0 items-center gap-2 overflow-x-auto overscroll-x-contain py-2 sm:justify-center"
                 onClick={(e) => e.stopPropagation()}
               >
                 {slides.map((s, i) => (
                   <button
                     key={s.src}
                     onClick={() => goTo(i)}
-                    className={`relative w-12 h-9 sm:w-14 sm:h-10 rounded-md overflow-hidden transition-all ${
+                    className={`relative h-11 w-12 shrink-0 overflow-hidden rounded-md transition-all sm:h-10 sm:w-14 ${
                       i === index
                         ? "border-2 border-[#f5c451] scale-110 shadow-[0_0_12px_rgba(245,196,81,0.6)]"
                         : "opacity-40 hover:opacity-80 border border-white/20"
@@ -431,7 +424,7 @@ export default function ProjectCarousel({
                       fill
                       unoptimized
                       sizes="60px"
-                      className="object-cover"
+                      className="object-contain"
                     />
                   </button>
                 ))}

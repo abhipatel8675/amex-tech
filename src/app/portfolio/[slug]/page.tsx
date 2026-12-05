@@ -136,9 +136,9 @@ export default async function ProjectDetailPage({ params }: Props) {
           ]}
         />
 
-        <article className="max-w-[92rem] mx-auto px-6 pt-8 md:pt-10 pb-24 md:pb-32">
+        <article className="max-w-[92rem] mx-auto px-4 sm:px-6 pt-6 md:pt-10 pb-24 md:pb-32">
           {/* Header */}
-          <header className={`${agencyStyles.caseStudyHeader} flex flex-col gap-6 md:flex-row md:items-end md:justify-between mb-10`}>
+          <header className={`${agencyStyles.caseStudyHeader} flex flex-col gap-6 md:flex-row md:items-end md:justify-between mb-6 md:mb-10`}>
             <div>
               <p className="mb-3 text-sm">
                 {categoryLabel(project.category)} · {project.tags.slice(0, 2).join(" · ")}
