@@ -2007,6 +2007,153 @@ If your app's queries keep hitting index errors as your data grows, we can help 
     ],
   },
   {
+    slug: "supabase-vs-firebase",
+    title: "Supabase vs Firebase: Which Backend Fits Your App in 2026?",
+    excerpt: "Compare Supabase and Firebase on data model, security rules, pricing shape and lock-in, so you can pick a backend before the app gets too big to move.",
+    category: "Engineering",
+    tags: ["Supabase", "Firebase", "Backend", "Database"],
+    readTime: "8 min read",
+    publishedAt: "2026-12-14",
+    gradientFrom: "#059669",
+    gradientTo: "#111827",
+    featured: false,
+    metaTitle: "Supabase vs Firebase: Which Backend Fits Your App?",
+    metaDescription: "Supabase vs Firebase compared on data model, security rules, pricing shape and lock-in, so you can choose a backend before your app outgrows it.",
+    keywords: ["supabase vs firebase", "firebase alternatives", "supabase or firebase for startup", "firebase vs postgres"],
+    author: { name: "Amex Technology Team", url: "https://amextechnology.com/about" },
+    content: `
+Choosing a backend early feels like a small decision. It becomes a big one when the app has users, data and a launch date. Moving later means rewriting how the app stores data, who can see it, and how people log in.
+
+Supabase and Firebase are the two names that come up most often for startups and small teams. This guide compares them in plain terms and helps you choose. It is written from our experience fixing apps built on both, so the failure modes are as important here as the features.
+
+## The short answer
+
+Choose **Supabase** if your data is relational, such as customers with orders and invoices, and you want SQL, standard Postgres tools and an easier path to move your data later.
+
+Choose **Firebase** if you are building a mobile-first or real-time app, you like its document model, and your team is comfortable in Google's ecosystem.
+
+Both can run a serious product. Both fail the same way when security is left at its defaults.
+
+## The core difference: how data is stored
+
+**Firebase** stores data as documents in collections in Firestore. You read and write whole documents, and you model your data around how the app will query it. That works well for activity feeds, chat and simple per-user data. It becomes awkward when you need to combine data across collections.
+
+**Supabase** gives you a Postgres database. Data lives in tables with relationships, and you can use SQL, joins, constraints and views. That suits business data such as invoices, bookings and inventory, where records relate to each other.
+
+If you cannot decide, ask: *do my records relate to each other in ways I will want to query in many different shapes?* If yes, a relational database usually saves trouble.
+
+## Security: where most apps go wrong
+
+Both products let your app talk to the database directly from the browser or phone. That is convenient and safe only if rules limit what each user can touch.
+
+- **Firebase** uses [Security Rules](https://firebase.google.com/docs/firestore/security/get-started) to decide who can read and write documents.
+- **Supabase** uses Postgres [Row Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security) policies on each table.
+
+The failure patterns look different:
+
+- In Supabase, a table without the right policies either exposes data or blocks everything. We see this in errors such as [permission denied for table](/blog/supabase-permission-denied-for-table) and [new row violates row-level security policy](/blog/fix-new-row-violates-row-level-security-policy-supabase).
+- In Firebase, rules left open during development often reach production. Queries that need an index also trip up new teams, as in our guide to the [Firestore index error](/blog/fix-firestore-query-requires-an-index).
+
+Whichever you choose, test with a second user account before launch and confirm that user A cannot read or change user B's data.
+
+## Pricing shape
+
+Pricing models differ more than headline prices.
+
+According to [Supabase's pricing page](https://supabase.com/pricing), the free plan has limits on database size and monthly active users, and free projects can be paused after a period of inactivity. The Pro plan costs a fixed monthly amount and includes a larger allowance, with charges beyond it. When we last checked, it listed 8 GB of database disk and 100,000 monthly active users on Pro, with a spend cap on by default.
+
+Firebase has a no-cost Spark plan and a pay-as-you-go Blaze plan, described in the [Firebase pricing plans documentation](https://firebase.google.com/docs/projects/billing/firebase-pricing-plans). Firestore has a daily free quota for reads, writes and stored data, and you pay for usage beyond it. Some features, including Cloud Storage for Firebase, require the Blaze plan.
+
+Check both pages before you budget. Plans and limits change.
+
+| Question | Supabase | Firebase |
+|---|---|---|
+| Pricing shape | Plan with included usage, then overage | Free quota, then pay per operation |
+| Cost driver | Database size, users, bandwidth | Reads, writes, storage, bandwidth |
+| Surprise risk | Hitting plan limits | Heavy reads multiplying cost |
+| Spend control | Spend cap on by default for Pro | Set budget alerts on Blaze |
+
+A per-operation model is cheap when traffic is small and can become expensive if a screen reads many documents on every load. A plan-based model is predictable until you outgrow it.
+
+## Lock-in and exit
+
+This question matters more than most founders realise.
+
+**Supabase** is built on open-source Postgres, so your data is in a standard database you can dump and move. You still rewrite anything that depends on Supabase-specific features, such as its auth and policies, but the core of your data is portable.
+
+**Firebase** is a proprietary Google service. Moving off it means exporting documents, reshaping them into a different model and replacing authentication, rules and functions.
+
+Neither exit is free. Plan for it by keeping business logic in your own code, not scattered across database rules.
+
+## Features compared
+
+| Area | Supabase | Firebase |
+|---|---|---|
+| Database | Postgres, relational | Firestore, document-based |
+| Authentication | Built in, supports email, phone and social login | Built in, wide provider support |
+| Real-time | Realtime subscriptions on changes | Strong real-time support in Firestore |
+| File storage | Built in | Built in, requires Blaze plan |
+| Server code | Edge Functions | Cloud Functions |
+| Offline mobile support | Limited out of the box | Strong, designed for mobile |
+| Hosting | Managed, or self-host the open-source stack | Google-managed only |
+
+## Which apps suit which
+
+**Supabase fits well when:**
+- You have users, orders, invoices or bookings that relate to each other
+- You want SQL reporting and standard database tools
+- You value being able to move the data later
+- You plan a web app, SaaS product or internal tool
+
+**Firebase fits well when:**
+- You are building a mobile-first app with offline needs
+- You need real-time features such as chat or live location
+- You want the Google ecosystem, such as analytics and push messaging, in one place
+- Your data is simple and mostly per-user
+
+If you are building a web app with Next.js, our walkthrough on how to [connect Next.js with Supabase](/blog/connect-nextjs-react-with-supabase) covers authentication, the database and real-time features.
+
+**Hypothetical example.** An Ahmedabad service company wants a booking portal where customers see their jobs, invoices and documents, and staff manage schedules. The data is relational: customers have jobs, jobs have invoices, invoices have payments. The team picks Supabase, writes a Row Level Security policy so customers only see their own rows, and keeps the invoice logic in its own server code. A team building a live driver-tracking app with offline mode might reasonably pick Firebase instead.
+
+## What to do before you commit
+
+1. **List your main records** and how they relate.
+2. **Estimate usage:** users, reads per screen and file uploads.
+3. **Build one risky screen** in each backend if the stakes are high.
+4. **Write the security rules first,** then the app.
+5. **Test with two users** to confirm data is isolated.
+6. **Document where logic lives** so a future team can move it.
+
+## Frequently asked questions
+
+**Is Supabase a good Firebase alternative?**
+Yes for many apps, especially ones with relational data such as orders, users and invoices. Supabase is built on Postgres, so you can use SQL, joins and standard database tools. Firebase remains strong for real-time apps, mobile-first products and teams that prefer its document model and Google tooling.
+
+**Which is cheaper, Supabase or Firebase?**
+It depends on how your app behaves. Supabase has plan-based pricing with included usage, while Firebase's Blaze plan charges for reads, writes and storage above a free quota. An app that reads data heavily can cost more on a per-operation model. Estimate your own usage on each pricing page.
+
+**Can I move from Firebase to Supabase later?**
+Yes, but it is real work. You need to move data between very different models, rewrite security rules as database policies and change authentication. It is far easier to choose well at the start than to migrate a live app.
+
+**Do I need to understand SQL to use Supabase?**
+You can start with the dashboard and client libraries, but serious apps benefit from knowing SQL. Security in Supabase depends on Row Level Security policies, which are written in SQL, so someone on the team must understand them.
+
+**Which one is safer for a beginner?**
+Both are safe when configured correctly and unsafe when they are not. The common failures are open security rules in Firebase and missing Row Level Security policies in Supabase. Whichever you choose, test who can read and write each table or collection before launch.
+
+## Get a second opinion on your backend
+
+If you are choosing between the two, or you have an app that is already showing permission or index errors, [talk to our team](/contact). We offer [Supabase development](/supabase-developer) and can review your data model and security before you launch.
+`,
+    faq: [
+      { question: "Is Supabase a good Firebase alternative?", answer: "Yes for many apps, especially ones with relational data such as orders, users and invoices. Supabase is built on Postgres, so you can use SQL, joins and standard database tools. Firebase remains strong for real-time apps, mobile-first products and teams that prefer its document model and Google tooling." },
+      { question: "Which is cheaper, Supabase or Firebase?", answer: "It depends on how your app behaves. Supabase has plan-based pricing with included usage, while Firebase's Blaze plan charges for reads, writes and storage above a free quota. An app that reads data heavily can cost more on a per-operation model. Estimate your own usage on each pricing page." },
+      { question: "Can I move from Firebase to Supabase later?", answer: "Yes, but it is real work. You need to move data between very different models, rewrite security rules as database policies and change authentication. It is far easier to choose well at the start than to migrate a live app." },
+      { question: "Do I need to understand SQL to use Supabase?", answer: "You can start with the dashboard and client libraries, but serious apps benefit from knowing SQL. Security in Supabase depends on Row Level Security policies, which are written in SQL, so someone on the team must understand them." },
+      { question: "Which one is safer for a beginner?", answer: "Both are safe when configured correctly and unsafe when they are not. The common failures are open security rules in Firebase and missing Row Level Security policies in Supabase. Whichever you choose, test who can read and write each table or collection before launch." },
+    ],
+  },
+  {
     slug: "fix-firebase-default-app-already-exists",
     title: "Fix: Firebase '[DEFAULT] Already Exists' Error",
     excerpt:
