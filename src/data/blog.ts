@@ -2923,6 +2923,160 @@ RLS errors are usually a sign the data layer needs a careful review. At **Amex T
     ],
   },
   {
+    slug: "whatsapp-chatbot-for-business-india",
+    title: "WhatsApp Chatbot for Business in India: What It Does, What It Costs and When to Build One",
+    excerpt: "Learn how a WhatsApp chatbot works, how Meta's per-message pricing affects cost, and how to decide between the free Business app and the API.",
+    category: "Business",
+    tags: ["WhatsApp", "Chatbot", "Automation", "India"],
+    readTime: "7 min read",
+    publishedAt: "2026-12-18",
+    gradientFrom: "#16A34A",
+    gradientTo: "#111827",
+    featured: false,
+    metaTitle: "WhatsApp Chatbot for Business in India: Cost and Setup",
+    metaDescription: "How a WhatsApp chatbot works, how Meta's per-message pricing affects cost, and how to choose between the free Business app and the API in India.",
+    keywords: ["whatsapp chatbot for business", "whatsapp business api india", "whatsapp chatbot cost", "whatsapp automation for small business"],
+    author: { name: "Amex Technology Team", url: "https://amextechnology.com/about" },
+    content: `
+For many businesses in India, WhatsApp is where customers already are. They ask about prices, send photos, confirm bookings and complain. The question is not whether to use it. It is how to handle the volume without missing messages.
+
+A chatbot can help, but it is not always the right first step. This guide explains how WhatsApp chatbots work, how Meta's pricing affects cost, how to choose between the free app and the API, and how to build something that helps customers instead of frustrating them.
+
+## The short answer
+
+If you receive a modest number of messages and one or two people answer them, the **free WhatsApp Business app** with labels and quick replies is probably enough.
+
+If messages are frequent, repetitive or arrive outside working hours, or you need to connect WhatsApp to your CRM or booking system, you need the **WhatsApp Business Platform** (the API) and, usually, a chatbot on top of it.
+
+## The Business app vs the Business Platform
+
+WhatsApp explains the difference on its page comparing [WhatsApp and WhatsApp Business](https://business.whatsapp.com/whatsapp-vs-whatsapp-business). In practical terms:
+
+| Question | Business app | Business Platform (API) |
+|---|---|---|
+| Cost to start | Free | Pay per message plus any provider fee |
+| Who it suits | A small team answering manually | Businesses automating or integrating |
+| Chatbots and automation | Basic auto-replies | Full chatbots and workflows |
+| Connect to CRM or other systems | Limited | Yes |
+| Several agents on one number | Limited | Yes, through software you connect |
+| Sending outbound messages | Manual or broadcast within limits | Template messages sent through software |
+
+Choose the lighter option until a real problem pushes you to the heavier one.
+
+## What a WhatsApp chatbot can do well
+
+A good chatbot handles the predictable part of your conversations.
+
+- **Answer repeat questions:** opening hours, address, pricing guidance, service areas
+- **Collect details:** name, requirement, preferred time
+- **Book or reschedule:** appointment slots, site visits, callbacks
+- **Give status updates:** order tracking, delivery times
+- **Qualify enquiries:** ask a few questions, then pass serious ones to a person
+- **Send reminders:** appointments and renewals, using approved templates
+
+It should not pretend to be a person, guess answers it does not know or block customers from reaching your team. Always give a clear way to talk to someone.
+
+Our guide on [AI assistants for Ahmedabad service businesses](/blog/ai-support-assistant-ahmedabad-service-business) covers how to combine automated answers with human handover.
+
+## How Meta's pricing affects cost
+
+Costs have changed recently, so check the source before you budget.
+
+Meta's [pricing documentation](https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing) says the Business Platform replaced conversation-based pricing with per-message pricing on 1 July 2025. Rates depend on the message category, such as marketing, utility, authentication and service, and on the recipient's country. Meta's documentation also describes changes to how service and utility messages are charged and revisions to rates for India, so use the current rate card rather than an old blog post.
+
+What this means for planning:
+
+- **Marketing messages usually cost more** than other categories. Promotional broadcasts add up quickly.
+- **Utility messages** such as order confirmations and reminders use approved templates.
+- **Service replies** within the customer service window have been treated differently from template messages, and Meta has announced changes. Check the current position.
+- **Providers add their own fees.** Most businesses reach the API through a provider that charges a platform fee on top of Meta's per-message rates.
+
+To estimate your own cost, count the messages you expect by category each month, multiply by the current rate, then add provider and development costs.
+
+## Rules you must follow
+
+WhatsApp expects businesses to follow its [Business Messaging Policy](https://business.whatsapp.com/policy). Two points matter most:
+
+- **Get customer consent** before you message them, and keep a record of it.
+- **Use approved templates** when you start a conversation outside the customer service window.
+
+Breaking these rules risks having your number restricted. It also annoys customers who did not ask to hear from you.
+
+## Planning a chatbot that helps
+
+### Start with the top ten questions
+
+Open your chat history and list the questions customers ask most. Write clear answers. These become your first flows.
+
+### Keep each flow short
+
+Customers will not complete a long questionnaire on a phone. Ask for the minimum, then hand over to a person.
+
+### Make human handover easy
+
+Offer a plain way to reach your team, such as typing "talk to someone." Make sure someone is notified and replies in reasonable time.
+
+### Connect to the systems you use
+
+A chatbot that collects a booking but does not add it to your calendar creates extra work. Connect enquiries to your CRM or sheet. Our guide on [connecting WhatsApp enquiries to a CRM](/blog/whatsapp-crm-integration-ahmedabad-india) shows how, and our post on [HubSpot lead follow-up](/blog/hubspot-lead-follow-up-website-forms) covers what to do next with each lead.
+
+### Test with real customers
+
+Run a small pilot with staff and a few friendly customers. Fix confusing wording before you advertise the number widely.
+
+### Review the conversations
+
+Read a sample of real chats each week for the first month. You will see questions the bot cannot answer and places where people give up.
+
+**Hypothetical example.** A coaching institute in Ahmedabad receives dozens of WhatsApp messages each evening asking about batch timings, fees and demo classes. Staff answer the same four questions repeatedly and miss messages that arrive after closing time. The institute builds a bot that answers those four questions, collects a student's name and course of interest, and books a callback slot. Anything else goes to a staff member the next morning with the conversation attached. After the first month, the team reviews chats and adds two more answers the bot kept missing.
+
+## Build or buy
+
+You can use a ready-made chatbot platform or have a custom bot built.
+
+- **A ready-made platform** is faster for standard flows and costs a monthly fee.
+- **A custom build** suits unusual logic, deep integration with your systems or AI-driven answers based on your own documents.
+
+For AI-powered answers, be careful. Give the system only information you are happy for customers to see, test it on tricky questions and keep a human in the loop for anything important. Our [AI services](/services/ai-services) page explains how we approach this.
+
+## Mistakes to avoid
+
+- **Automating before you know your questions.** Start with real chat history.
+- **Hiding the human.** Customers get annoyed when they cannot reach a person.
+- **Sending unsolicited promotions.** It breaks policy and trust.
+- **Ignoring after-hours messages.** The bot should say when a person will reply.
+- **Forgetting the data.** Know where conversations are stored and who can read them.
+
+## Frequently asked questions
+
+**What is the difference between the WhatsApp Business app and the API?**
+The WhatsApp Business app is a free app for a small team to chat with customers manually, with basic tools such as labels and quick replies. The Business Platform, often called the API, is for connecting WhatsApp to your own systems, chatbots and multiple agents, and it is billed per message under Meta's pricing.
+
+**How does WhatsApp charge for business messages?**
+Meta moved the Business Platform from conversation-based pricing to per-message pricing in July 2025, with rates that vary by message category and country. Meta has also announced further changes to how service and utility messages are charged, so check its current rate card before you plan a budget.
+
+**Do I need customer permission to message them?**
+Yes. WhatsApp's business messaging policy expects businesses to have customers' consent before sending messages, and messages outside the customer service window generally need approved templates. Read the policy and keep a record of opt-ins.
+
+**Can a chatbot replace my customer support team?**
+It can handle repetitive questions such as opening hours, order status and booking requests, and hand over to a person for anything else. It works best as a first line that saves your team time, not as a full replacement.
+
+**Is a WhatsApp chatbot worth it for a small business?**
+It can be, when you receive many repeat enquiries and miss or delay replies. If you get a handful of messages a day, the free Business app with quick replies may be enough. Decide based on message volume and the cost of slow replies.
+
+## Plan your WhatsApp automation with us
+
+Tell us how many messages you get, what customers ask and which systems you use. We will suggest whether you need the free app, a ready-made platform or a custom build. See our [CRM and automation services](/services/crm-automation) or [contact our Ahmedabad team](/contact).
+`,
+    faq: [
+      { question: "What is the difference between the WhatsApp Business app and the API?", answer: "The WhatsApp Business app is a free app for a small team to chat with customers manually, with basic tools such as labels and quick replies. The Business Platform, often called the API, is for connecting WhatsApp to your own systems, chatbots and multiple agents, and it is billed per message under Meta's pricing." },
+      { question: "How does WhatsApp charge for business messages?", answer: "Meta moved the Business Platform from conversation-based pricing to per-message pricing in July 2025, with rates that vary by message category and country. Meta has also announced further changes to how service and utility messages are charged, so check its current rate card before you plan a budget." },
+      { question: "Do I need customer permission to message them?", answer: "Yes. WhatsApp's business messaging policy expects businesses to have customers' consent before sending messages, and messages outside the customer service window generally need approved templates. Read the policy and keep a record of opt-ins." },
+      { question: "Can a chatbot replace my customer support team?", answer: "It can handle repetitive questions such as opening hours, order status and booking requests, and hand over to a person for anything else. It works best as a first line that saves your team time, not as a full replacement." },
+      { question: "Is a WhatsApp chatbot worth it for a small business?", answer: "It can be, when you receive many repeat enquiries and miss or delay replies. If you get a handful of messages a day, the free Business app with quick replies may be enough. Decide based on message volume and the cost of slow replies." },
+    ],
+  },
+  {
     slug: "fix-cors-error-supabase-edge-functions",
     title: "How to Fix CORS Errors in Supabase Edge Functions (2026)",
     excerpt:
