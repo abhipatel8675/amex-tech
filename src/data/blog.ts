@@ -969,6 +969,169 @@ If session expiration keeps breaking your app's auth flow, we can help you set u
     ],
   },
   {
+    slug: "website-development-cost-india",
+    title: "Website Development Cost in India: What Affects the Price in 2026",
+    excerpt: "What a business website really costs in India depends on pages, content, features and handover. Here is how to scope it and compare quotes properly.",
+    category: "Business",
+    tags: ["Website Development", "Pricing", "India", "Small Business"],
+    readTime: "7 min read",
+    publishedAt: "2026-12-10",
+    gradientFrom: "#0F766E",
+    gradientTo: "#111827",
+    featured: false,
+    metaTitle: "Website Development Cost in India: What Affects Price",
+    metaDescription: "What affects website development cost in India: pages, content, features, hosting and handover. Learn how to scope a site and compare quotes fairly.",
+    keywords: ["website development cost in india", "how much does a website cost in india", "business website cost", "web design cost in india"],
+    author: { name: "Amex Technology Team", url: "https://amextechnology.com/about" },
+    content: `
+Ask five agencies what a website costs and you may get five very different answers. That is not always because someone is overcharging. Each team may be picturing a different website.
+
+This guide explains what actually changes the price of a business website in India, how to write a brief that gets comparable quotes, and what to watch for in the details. It is written for owners planning a first site or a rebuild, based on how we scope projects at Amex Technology in Ahmedabad.
+
+## The short answer
+
+Website cost depends on four things: how many pages you need, how much of the content someone else must write, which features go beyond reading pages, and how much support you want after launch. A short brochure site is a small project. A site with online booking, customer accounts or a catalogue of hundreds of products is a larger one.
+
+Because of that, any price quoted before someone has asked about your pages and features is a guess.
+
+## What changes the price
+
+### Number and type of pages
+
+Start with a list. For most service businesses it looks like this:
+
+- Home
+- A page for each main service
+- About
+- Contact
+- A few supporting pages such as testimonials, FAQs or a blog
+
+Each service page takes real work if it is going to rank and convince visitors. Ten thoughtful pages cost more than three thin ones, and they usually perform better.
+
+### Design depth
+
+You can build on a clean, proven layout or commission a fully custom design with original illustration, motion and a brand system. Custom work takes longer and needs more rounds of feedback. Decide how far you want to go before the project starts, because design changes during the build are expensive.
+
+### Content
+
+Content is the cost people forget. Who writes the page copy? Who takes photographs? Who translates into Gujarati or Hindi if your customers need it?
+
+If the agency writes the content, the project grows. If you supply it, the project depends on how quickly you deliver it. Late content is the most common reason a site launches weeks behind schedule.
+
+### Features beyond pages
+
+Every feature adds design, build and testing time:
+
+- Contact or enquiry forms that reach the right inbox
+- Online booking or appointment scheduling
+- A customer login area
+- A product catalogue or online payments, which turn a website into an online store with its own cost drivers
+- Integrations with a CRM, WhatsApp or accounting software
+- Multi-language support
+
+List only the features you will actually use in the first six months. The rest can come in a second release.
+
+### Search and speed setup
+
+A site that cannot be found or loads slowly does little for the business. Basic search setup means sensible page titles and descriptions, a sitemap, clean headings and correct redirects if you are replacing an old site. Google's own [SEO Starter Guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide) lists the basics every site should cover.
+
+Speed matters too. Google describes loading, interactivity and visual stability as the [Core Web Vitals](https://web.dev/articles/vitals) it uses to measure page experience. Ask how the agency tests these before launch. We cover what to fix first in our [Core Web Vitals audit guide](/blog/core-web-vitals-audit-business-website).
+
+### The platform you build on
+
+Your platform choice changes both the build and what you pay later.
+
+| Option | Good for | Watch for |
+|---|---|---|
+| Website builder | Small, simple sites you will edit yourself | Limits on custom features and speed tuning |
+| WordPress | Content-heavy sites with several editors | Plugin updates and security upkeep |
+| Custom code (for example Next.js) | Unusual features, speed, or app-like behaviour | You need a team who can maintain it |
+
+If you are weighing WordPress against a custom build, read [when a business website is ready to move from WordPress to Next.js](/blog/wordpress-to-nextjs-business-website).
+
+### Handover and support
+
+A website is not finished at launch. Ask what is included afterwards: a bug-fix period, training for your team, documentation, and a clear process for requesting changes. Our [website maintenance checklist](/blog/website-maintenance-checklist-ahmedabad) shows what a good plan covers.
+
+## Costs that continue after launch
+
+Separate these from the build quote.
+
+- **Domain name:** renewed yearly.
+- **Hosting:** monthly or yearly, depending on the platform.
+- **Email and tools:** business email, analytics add-ons, booking or form tools.
+- **Maintenance:** updates, backups, security checks and content changes.
+
+Ask the agency to list each item and who pays the provider. Accounts should be in your name, so you keep access if you change agencies.
+
+## How to build a brief that gets comparable quotes
+
+Write one page that includes:
+
+1. What your business does and who your customers are.
+2. The pages you think you need, one line each.
+3. The actions a visitor should take: call, book, enquire, buy.
+4. Features you must have in the first release, and features that can wait.
+5. Who will supply content and photos.
+6. Two websites you like and what you like about each.
+7. Your target launch date and your budget range.
+
+Send the same brief to every team. Differences in the quotes then reflect real differences in approach, not different assumptions.
+
+**Hypothetical example.** A physiotherapy clinic in Ahmedabad needs a home page, five treatment pages, a team page, a contact page, an online appointment request form and a Google Maps embed. It will supply its own photos but wants help writing the copy. With that list, each agency can say how many days of design, writing, development and testing it needs, and the clinic can see where one team has allowed for more review rounds or included search setup that another left out.
+
+## Reading quotes
+
+Look beyond the total. A good quote shows:
+
+- What is included, page by page
+- Who writes the content
+- How many design review rounds are included
+- How the site is tested on phones and different browsers
+- Who owns the domain, hosting and code
+- What support continues after launch and for how long
+
+A very low total that leaves out testing, search setup and handover moves the work to later. Our guide to [choosing a website development company in Ahmedabad](/blog/choose-website-development-company-ahmedabad) lists questions to ask on every call.
+
+## Ways to control the budget
+
+- **Launch a focused first version.** Ship the pages and features customers need now. Add the rest after you see how visitors behave.
+- **Prepare content before design starts.** It saves rounds of revision.
+- **Pick the platform for the job.** Do not pay for custom engineering you do not need, and do not choose a builder that you will outgrow in a year.
+- **Plan for maintenance.** A small monthly plan is cheaper than an emergency rebuild.
+
+If you have a budget in mind, our [affordable web design](/affordable-web-design) page explains how we approach smaller projects.
+
+## Frequently asked questions
+
+**How much does a business website cost in India?**
+There is no single price, because a five-page brochure site and a booking platform are different projects. Cost follows the number of pages, how much content must be written, the features you need and who maintains the site afterwards. Ask two or three teams to quote the same written page and feature list.
+
+**Is a cheap website a bad idea?**
+Not automatically, but check what the price includes. A low quote that leaves out mobile testing, basic search setup, form testing or handover often costs more later. Compare scope, not totals.
+
+**What running costs does a website have after launch?**
+A domain renewal, hosting, any paid tools such as email or analytics add-ons, and time for updates and fixes. Ask the agency to list each recurring item and who pays the provider directly.
+
+**Do I own the website once it is built?**
+You should. Confirm in writing that the domain, hosting account, code or editor access and analytics accounts are registered in your business name, with you as the owner.
+
+**Should I choose WordPress, a website builder or custom code?**
+Choose based on who will edit the site and what it needs to do. A builder or WordPress suits simple, editable sites. Custom code suits sites with unusual features, high performance needs or complex integrations. A good agency explains the trade-off for your case.
+
+## Get a scoped quote for your website
+
+Send us your one-page brief. We will reply with questions, a suggested first release and a clear list of what is included. See our [web development services](/services/web-development) or [contact our Ahmedabad team](/contact).
+`,
+    faq: [
+      { question: "How much does a business website cost in India?", answer: "There is no single price, because a five-page brochure site and a booking platform are different projects. Cost follows the number of pages, how much content must be written, the features you need and who maintains the site afterwards. Ask two or three teams to quote the same written page and feature list." },
+      { question: "Is a cheap website a bad idea?", answer: "Not automatically, but check what the price includes. A low quote that leaves out mobile testing, basic search setup, form testing or handover often costs more later. Compare scope, not totals." },
+      { question: "What running costs does a website have after launch?", answer: "A domain renewal, hosting, any paid tools such as email or analytics add-ons, and time for updates and fixes. Ask the agency to list each recurring item and who pays the provider directly." },
+      { question: "Do I own the website once it is built?", answer: "You should. Confirm in writing that the domain, hosting account, code or editor access and analytics accounts are registered in your business name, with you as the owner." },
+      { question: "Should I choose WordPress, a website builder or custom code?", answer: "Choose based on who will edit the site and what it needs to do. A builder or WordPress suits simple, editable sites. Custom code suits sites with unusual features, high performance needs or complex integrations. A good agency explains the trade-off for your case." },
+    ],
+  },
+  {
     slug: "fix-supabase-relation-does-not-exist",
     title: "Fix: relation does not exist in Supabase",
     excerpt:
