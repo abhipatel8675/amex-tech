@@ -4460,11 +4460,12 @@ Before launch, ask for one walkthrough of the live editing process, one test enq
 If you're planning a first business website in Ahmedabad, send Amex a short description of your services and what customers should be able to do online. We can help define a first release and discuss how your team will take it over. [Amex website development](/services/web-development) · [Contact our Ahmedabad office](/contact)
 `,
   },
-  { You need a custom integration that Lovable's interface doesn't support. You want to hand the codebase off to a developer for production hardening. You want to self-host the app on your own infrastructure instead of Lovable's platform. Or you need to add authentication flows, payment processing, or backend logic that goes beyond what the visual editor can produce.
-
-That's when exporting the code becomes essential. The good news: Lovable generates real code — not some proprietary format — and getting it out is straightforward once you know the steps.
-
-## The Stack Lovable Generates
+  {
+    slug: "how-to-setup-resend-email",
+    title: "How to Set Up Resend Transactional Email in Next.js (2026 Guide)",
+    excerpt: "Complete guide to setting up Resend — from domain verification and DNS records to sending your first email with Next.js and React Email templates.",
+    content: `
+## Why Transactional Email Is Harder Than It Looks
 
 Before you export, it helps to know what you're getting. Lovable generates a standard modern React application with the following stack:
 
