@@ -1513,6 +1513,126 @@ Auth and session handling is one of the most common places Next.js and Supabase 
     ],
   },
   {
+    slug: "razorpay-vs-stripe-india",
+    title: "Razorpay vs Stripe in India: Fees, Availability and Which to Choose",
+    excerpt: "Compare Razorpay and Stripe for an Indian business: published fees, international payments, account availability and how to decide for your product.",
+    category: "Business",
+    tags: ["Payments", "Razorpay", "Stripe", "India"],
+    readTime: "6 min read",
+    publishedAt: "2026-12-12",
+    gradientFrom: "#1D4ED8",
+    gradientTo: "#111827",
+    featured: false,
+    metaTitle: "Razorpay vs Stripe in India: Fees and Which to Choose",
+    metaDescription: "Compare Razorpay and Stripe for an Indian business: published fees, international payments, account availability and how to decide for your product.",
+    keywords: ["stripe vs razorpay", "razorpay charges", "stripe india", "payment gateway charges in india", "razorpay vs stripe india"],
+    author: { name: "Amex Technology Team", url: "https://amextechnology.com/about" },
+    content: `
+Most Indian founders pick a payment gateway in a hurry, a day before launch. The choice is easy to change early and painful to change later, once customers have saved cards and subscriptions.
+
+This guide compares Razorpay and Stripe as they apply to an Indian business: published fees, availability, international payments and how to decide. Fees and eligibility change, so treat the numbers here as a snapshot and check each provider's own page before you sign.
+
+## The short answer
+
+For most businesses selling mainly to customers in India, **Razorpay is the practical default**. It is built around UPI, cards, netbanking and wallets, and it is open to Indian businesses.
+
+Stripe is strong software and is attractive to companies selling globally. Its availability for new accounts in India has been limited, so confirm that first before building around it.
+
+## What the providers publish
+
+Razorpay's [pricing page](https://razorpay.com/pricing/) lists a standard platform fee of 2 percent plus 18 percent GST on most domestic payment methods, with international cards priced higher. Razorpay also runs promotional offers for new merchants from time to time, so check the current terms in your dashboard.
+
+Stripe's [India pricing page](https://stripe.com/in/pricing) lists 2 percent for cards issued in India and 3 percent for cards issued outside India, with custom pricing for large volumes. It adds that there are no setup or monthly fees.
+
+Those headline numbers look close. The real cost depends on the details.
+
+| Question | Why it matters |
+|---|---|
+| Which payment methods will customers use? | UPI is central in India. Confirm it is supported on your account. |
+| Where are your customers? | International cards and currency conversion often cost more than the headline rate. |
+| What is the GST on fees? | Platform fees attract GST, which changes your effective cost. |
+| How fast do you get paid? | Settlement timing affects cash flow for small businesses. |
+| What happens on refunds and chargebacks? | Fees and rules differ, and disputes cost time. |
+
+## Availability
+
+This is the question to settle first. Third-party reviews in 2026, including from [Skydo](https://www.skydo.com/compare/stripe-pricing), report that new Stripe accounts in India are available by invitation only. These reviews are written by vendors that sell alternatives, so treat them as a prompt to check rather than as proof.
+
+Test it yourself. Try to open an account, read Stripe's current India pages, and ask their sales team if your account is not approved. Do this before you hire anyone to build a checkout around Stripe.
+
+## Domestic business: where Razorpay usually wins
+
+If your customers are in India and pay by UPI, cards or netbanking, a gateway designed for Indian payment methods fits naturally. Integration help, local support and documentation reflect that.
+
+For stores and service businesses, this is rarely a difficult decision. Our [ecommerce website cost guide](/blog/ecommerce-website-cost-india) shows where payment fees sit in the overall budget, and our [Razorpay integration checklist](/blog/razorpay-nextjs-integration-checklist) explains how to build a checkout that does not fail at the worst moment.
+
+## International customers: compare the whole path
+
+If you sell software or services to customers abroad, compare the full path, not the headline fee:
+
+- The processing fee on international cards
+- Currency conversion charges
+- When and how the money reaches your Indian bank account
+- The paperwork your bank and accountant need for export payments
+
+Ask your accountant which documents you must keep for foreign payments before you pick a provider. This depends on your business type and is not something a payment gateway can answer for you.
+
+Some businesses use one provider for domestic payments and another for international ones. That adds complexity, so make sure the extra cost buys something real.
+
+**Hypothetical example.** An Ahmedabad analytics startup sells a subscription to ten Indian companies and expects customers in the UK within a year. At launch, it uses a gateway that supports UPI mandates and cards for Indian customers. It keeps payment code in one module so it can add an international provider later without rewriting billing. When UK customers arrive, the team compares the effective cost of each option on a real invoice.
+
+## How to decide
+
+Work through these questions in order.
+
+1. **Can you open an account today?** If not, the comparison is academic.
+2. **Where do most of your first 100 customers live?** Choose for them.
+3. **Which payment methods do they use?** For India, check UPI first.
+4. **What do you need besides one-time payments?** Subscriptions, invoices, marketplaces and payouts need different features.
+5. **How hard is it to leave?** Check how saved customer data and recurring plans can be migrated.
+
+## Building so you can switch
+
+The best protection is to build for change.
+
+- Keep all gateway code behind one internal interface.
+- Store your own order and customer records, not only the provider's identifiers.
+- Log webhook events and handle repeats safely.
+- Test refunds, failed payments and partial payments, not only the happy path.
+- Document the account owner, API keys location and webhook endpoints.
+
+If you are building a product, our [guide to shipping a SaaS MVP for your first ten customers](/blog/saas-mvp-first-customers-india) shows where payments fit in a first release.
+
+## Frequently asked questions
+
+**What are Razorpay's charges in India?**
+Razorpay publishes a standard platform fee of 2 percent plus 18 percent GST on most domestic payment methods, with international cards priced higher. Rates depend on your plan, volume and any negotiated terms, so check your own agreement and dashboard.
+
+**Can I open a Stripe account in India?**
+Stripe lists India pricing on its site, but third-party reviews in 2026 report that new India accounts are by invitation only. Check Stripe's own pages and sign-up flow for the current position before you plan around it.
+
+**Which is better for UPI payments, Razorpay or Stripe?**
+UPI is central to Indian consumer payments, and Razorpay is built around Indian payment methods including UPI. Confirm which methods your chosen gateway supports on your account type before you commit.
+
+**Which gateway should a SaaS company selling abroad use?**
+It depends on where customers are and how you want to be paid. Compare effective cost after currency conversion and fees, and ask your accountant about export-payment paperwork. Some businesses use more than one provider.
+
+**Can I switch payment gateways later?**
+Yes, but plan for it. Keep payment logic in one part of your code, store provider-neutral order records, and check how saved cards and subscriptions can be moved before you grow.
+
+## Get help with payments in your product
+
+If you are building a store or a SaaS product in India and want checkout done properly, [talk to our Ahmedabad team](/contact). We can review your payment flow or build it as part of [web development](/services/web-development) or [SaaS development](/services/saas-development).
+`,
+    faq: [
+      { question: "What are Razorpay's charges in India?", answer: "Razorpay publishes a standard platform fee of 2 percent plus 18 percent GST on most domestic payment methods, with international cards priced higher. Rates depend on your plan, volume and any negotiated terms, so check your own agreement and dashboard." },
+      { question: "Can I open a Stripe account in India?", answer: "Stripe lists India pricing on its site, but third-party reviews in 2026 report that new India accounts are by invitation only. Check Stripe's own pages and sign-up flow for the current position before you plan around it." },
+      { question: "Which is better for UPI payments, Razorpay or Stripe?", answer: "UPI is central to Indian consumer payments, and Razorpay is built around Indian payment methods including UPI. Confirm which methods your chosen gateway supports on your account type before you commit." },
+      { question: "Which gateway should a SaaS company selling abroad use?", answer: "It depends on where customers are and how you want to be paid. Compare effective cost after currency conversion and fees, and ask your accountant about export-payment paperwork. Some businesses use more than one provider." },
+      { question: "Can I switch payment gateways later?", answer: "Yes, but plan for it. Keep payment logic in one part of your code, store provider-neutral order records, and check how saved cards and subscriptions can be moved before you grow." },
+    ],
+  },
+  {
     slug: "fix-supabase-email-rate-limit-exceeded",
     title: "Fix: Supabase 'Email Rate Limit Exceeded'",
     excerpt:
