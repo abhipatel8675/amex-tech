@@ -983,6 +983,7 @@ If session expiration keeps breaking your app's auth flow, we can help you set u
     metaDescription: "What affects website development cost in India: pages, content, features, hosting and handover. Learn how to scope a site and compare quotes fairly.",
     keywords: ["website development cost in india", "how much does a website cost in india", "business website cost", "web design cost in india"],
     author: { name: "Amex Technology Team", url: "https://amextechnology.com/about" },
+    image: "/images/blog/website-development-cost-india/cover.webp",
     content: `
 Ask five agencies what a website costs and you may get five very different answers. That is not always because someone is overcharging. Each team may be picturing a different website.
 
