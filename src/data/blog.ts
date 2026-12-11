@@ -2667,6 +2667,162 @@ Debugging Firebase configuration issues across environments can eat up hours. Ex
     ],
   },
   {
+    slug: "seo-for-small-business-india",
+    title: "SEO for Small Business in India: A 90-Day Plan That Needs No Big Budget",
+    excerpt: "A practical SEO plan for small Indian businesses: fix the basics, build pages that answer real questions, set up your Google profile and measure what matters.",
+    category: "Marketing",
+    tags: ["SEO", "Small Business", "India", "Google Search Console"],
+    readTime: "8 min read",
+    publishedAt: "2026-12-15",
+    gradientFrom: "#7C3AED",
+    gradientTo: "#111827",
+    featured: false,
+    metaTitle: "SEO for Small Business in India: A 90-Day Plan",
+    metaDescription: "A practical 90-day SEO plan for small Indian businesses: fix the basics, write pages that answer real questions, set up Google and track results.",
+    keywords: ["seo for small business", "small business seo india", "local seo for small business", "seo plan for beginners"],
+    author: { name: "Amex Technology Team", url: "https://amextechnology.com/about" },
+    content: `
+Most small businesses do not need a large SEO budget. They need the basics done properly, a clear idea of what customers search for, and the habit of checking results every month.
+
+This is a 90-day plan you can follow yourself or hand to a team. It is based on Google's own guidance and on the work we do for businesses in Ahmedabad and across India. It will not promise rankings, because nobody can. It will make your site easier to find, easier to trust and easier to measure.
+
+## What SEO is, in one paragraph
+
+Search engine optimisation is the work of making your website understandable and useful to both people and search engines. Google's [SEO Starter Guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide) describes it as helping search engines understand your content and helping users decide whether to visit your site. Everything below follows from that.
+
+## Before you start: set up three free tools
+
+You need data to make decisions.
+
+1. **Google Search Console.** It shows which searches show your site, how many people click, and which pages have problems. Its [Performance report](https://support.google.com/webmasters/answer/7576553) lets you group data by query, page, country and device.
+2. **Google Business Profile.** This controls how your business appears on Google Search and Maps. Our guide to [why an Ahmedabad business is not showing on Google Maps](/blog/ahmedabad-business-google-maps-visibility) explains what to fix.
+3. **An analytics tool** that records visits and enquiries, so you can see which pages lead to calls and forms.
+
+## Days 1–30: fix the foundations
+
+### Check that Google can find and read your site
+
+Search for your business name. Does your site appear? Open Search Console and look for any pages marked as not indexed. Fix blocked pages, broken links and missing redirects before you create anything new.
+
+### Make the site work well on phones
+
+Most local searches happen on a phone. Open your site on yours. Can you read the text, tap the buttons and find your phone number in a few seconds? Slow, jumpy pages lose visitors. Our [Core Web Vitals audit guide](/blog/core-web-vitals-audit-business-website) lists what to fix first.
+
+### Write clear titles and descriptions
+
+Each page needs its own title that says what the page is about and who it is for. "Physiotherapy clinic in Satellite, Ahmedabad | Your Clinic Name" says more than "Home." Keep descriptions honest and specific. They are the short text people read before they click.
+
+### Complete your Google Business Profile
+
+Fill in every field: name, address, phone, hours, services, categories and photos. Keep the name, address and phone number identical across your website, profile and directory listings. Our [Google Business Profile setup](/google-business-profile-setup) page explains how we help with this.
+
+## Days 31–60: build pages that answer real questions
+
+### Create one useful page per main service
+
+A page that says "Services" and lists ten things in one paragraph will not rank for any of them. Give each important service its own page with:
+
+- What the service is and who it suits
+- How it works, step by step
+- What it typically involves, and what affects the cost
+- Your location and the areas you serve
+- Clear next step: call, WhatsApp or request a callback
+
+### Use words your customers use
+
+Ask customers how they describe their problem. Look at your Search Console queries to see the phrases that already bring you impressions. Write in those words, not in internal jargon.
+
+### Answer common questions
+
+Collect the ten questions customers ask before they buy. Write short, direct answers. Google's guidance on [helpful, reliable, people-first content](https://developers.google.com/search/docs/fundamentals/creating-helpful-content) asks whether content gives a complete, original answer and demonstrates real experience. Use your own examples, photos and numbers, not generic text copied from other sites.
+
+### Link your pages together
+
+Link from your home page to each service page, and between related pages. Descriptive link text helps both visitors and search engines understand what each page covers. If you publish guides, link them to the service they support.
+
+## Days 61–90: earn trust and measure
+
+### Collect real reviews
+
+Ask happy customers to review you on Google. Make it easy with a direct link, and never offer payment or fake reviews. Respond to every review, including critical ones, politely and specifically.
+
+### Get mentioned by relevant local sources
+
+Local trade associations, suppliers, partner businesses and local news sites can link to you. Pursue relationships that make sense for your business. Buying links or joining link schemes puts your site at risk.
+
+### Publish a few strong articles
+
+Choose topics where you have real expertise. A clinic could explain what to expect at a first appointment. A manufacturer could compare materials. Write from experience, with specifics a generic article would not have.
+
+### Review the data monthly
+
+Open Search Console on the same day each month. Look at:
+
+- **Impressions and clicks** for the whole site, to see the trend
+- **Queries** that bring impressions, to find topics to expand
+- **Pages** with many impressions but few clicks, whose titles may need work
+- **Enquiries** in your analytics, to see which pages actually lead to business
+
+Google recommends watching trends rather than reacting to day-to-day swings. Our guide to [tracking Google AI search visibility and website enquiries](/blog/google-ai-search-visibility-enquiry-tracking) shows how to combine these sources in one report.
+
+## A simple monthly routine
+
+| Week | Task |
+|---|---|
+| Week 1 | Review Search Console and enquiries. Note what changed. |
+| Week 2 | Improve one existing page based on the data. |
+| Week 3 | Publish or update one useful page or article. |
+| Week 4 | Ask for reviews, update your profile and fix any technical issue. |
+
+An hour or two per week, repeated for a year, beats a one-off burst.
+
+**Hypothetical example.** A dental clinic in Ahmedabad finds, in Search Console, that people reach its site by searching for "root canal cost" but leave quickly because the page only lists a phone number. The clinic rewrites the page to explain the steps, what affects the cost, and how to book a consultation. It adds photos of the clinic and a short FAQ. A month later, it checks whether impressions, clicks and calls for that page have improved, and whether the enquiries are the kind it wants.
+
+## Mistakes that waste time
+
+- **Chasing keywords you cannot serve.** If you do not offer it, do not write about it.
+- **Copying competitors' text.** It adds nothing and can look unoriginal.
+- **Publishing many thin pages.** Fewer, deeper pages usually do better.
+- **Ignoring mobile speed.** Slow pages lose customers before they read anything.
+- **Buying cheap links or reviews.** Short-term gains rarely survive.
+- **Stopping after the first month.** SEO rewards steady work.
+
+## When to get help
+
+You can do much of this yourself. A specialist helps when competition is strong, your site has technical problems such as indexing or slow performance, or you do not have time to keep it up. Look for a team that explains what they will change, shows how they measure it and gives you access to every account.
+
+You can also run our free [website grader](/tools/website-grader) for a quick check of your site's basics.
+
+## Frequently asked questions
+
+**How long does SEO take to work for a small business?**
+Expect to see early signals such as impressions and first rankings within weeks, but meaningful enquiries usually take a few months. Results depend on competition, how strong your pages are and how consistently you improve them. Nobody can promise a ranking date.
+
+**Do I need to hire an SEO agency?**
+Not necessarily. Many small businesses can handle the basics themselves: a correct Google Business Profile, clear service pages and Search Console. An agency helps most when competition is high, you lack time, or technical problems hold the site back.
+
+**How many pages does a small business website need for SEO?**
+Enough to cover each main service and location you serve with its own useful page, plus a few pages that answer common customer questions. Quality matters more than count. Thin or repeated pages can hurt more than they help.
+
+**Is blogging necessary for small business SEO?**
+It is useful when each post answers a real question your customers ask. It is not useful when posts are generic or written only to add pages. A few strong articles beat dozens of weak ones.
+
+**Which free tools should I use?**
+Google Search Console to see how your site appears in search, Google Business Profile for local visibility, and a basic analytics tool to see visits and enquiries. All three are free and give you the data you need to make decisions.
+
+## Want a plan built for your business?
+
+Tell us what you sell, where you work and what your site looks like today. We will review the basics and suggest what to fix first. See our [SEO services](/services/seo-services) or [contact our Ahmedabad team](/contact).
+`,
+    faq: [
+      { question: "How long does SEO take to work for a small business?", answer: "Expect to see early signals such as impressions and first rankings within weeks, but meaningful enquiries usually take a few months. Results depend on competition, how strong your pages are and how consistently you improve them. Nobody can promise a ranking date." },
+      { question: "Do I need to hire an SEO agency?", answer: "Not necessarily. Many small businesses can handle the basics themselves: a correct Google Business Profile, clear service pages and Search Console. An agency helps most when competition is high, you lack time, or technical problems hold the site back." },
+      { question: "How many pages does a small business website need for SEO?", answer: "Enough to cover each main service and location you serve with its own useful page, plus a few pages that answer common customer questions. Quality matters more than count. Thin or repeated pages can hurt more than they help." },
+      { question: "Is blogging necessary for small business SEO?", answer: "It is useful when each post answers a real question your customers ask. It is not useful when posts are generic or written only to add pages. A few strong articles beat dozens of weak ones." },
+      { question: "Which free tools should I use?", answer: "Google Search Console to see how your site appears in search, Google Business Profile for local visibility, and a basic analytics tool to see visits and enquiries. All three are free and give you the data you need to make decisions." },
+    ],
+  },
+  {
     slug: "fix-nextjs-image-hostname-not-configured",
     title: "Fix: Next.js Image 'hostname not configured' Error",
     excerpt:
