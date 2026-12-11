@@ -1491,6 +1491,141 @@ If you're still stuck after checking your environment variables, project status,
     ],
   },
   {
+    slug: "ecommerce-website-cost-india",
+    title: "Ecommerce Website Cost in India: A Practical Breakdown Before You Build",
+    excerpt: "Platform fees, payment charges, catalogue setup and shipping all add up. Here is how to cost an online store in India without being surprised after launch.",
+    category: "Business",
+    tags: ["Ecommerce", "Pricing", "India", "Shopify"],
+    readTime: "7 min read",
+    publishedAt: "2026-12-11",
+    gradientFrom: "#9A3412",
+    gradientTo: "#111827",
+    featured: false,
+    metaTitle: "Ecommerce Website Cost in India: A Practical Breakdown",
+    metaDescription: "Platform fees, payment charges, catalogue setup and shipping all add up. Learn how to cost an online store in India before you build one.",
+    keywords: ["ecommerce website cost", "ecommerce website development cost in india", "online store cost india", "shopify vs custom ecommerce"],
+    author: { name: "Amex Technology Team", url: "https://amextechnology.com/about" },
+    content: `
+Setting up an online store looks cheap until you add up everything it needs. The platform is only one line. Payment fees, shipping, product photography, apps and marketing arrive soon after.
+
+This guide breaks down what an ecommerce website costs in India, where the money goes, and how to plan a budget you can trust. It follows on from our general guide to [website development cost in India](/blog/website-development-cost-india) and focuses on what is specific to selling online.
+
+## The short answer
+
+An online store has two kinds of cost. **Build costs** are one-time: design, setup, catalogue loading, integrations and testing. **Running costs** repeat: the platform, payment fees on every order, apps, and the time to keep the store updated.
+
+A store with thirty products and one payment gateway is a small project. A store with thousands of products, variants, custom pricing and several integrations is a large one. The number of products and the number of special rules drive most of the price.
+
+## Choosing the platform
+
+Your platform choice sets both the build effort and the monthly bill.
+
+| Route | Good for | Watch for |
+|---|---|---|
+| Hosted store such as Shopify | Fast launch, built-in checkout, hosting and security | Monthly plan, app fees, limits on deep customisation |
+| WordPress with WooCommerce | Content-led stores and sites you already run on WordPress | Plugin updates, hosting quality, security upkeep |
+| Custom-built store | Unusual pricing, B2B ordering, or tight integration with your systems | Higher build cost and the need for a team to maintain it |
+
+Shopify publishes its plan prices for India on its [pricing page](https://www.shopify.com/in/pricing). When we last checked, the Basic plan was listed at ₹1,994 a month on monthly billing, with lower pricing on yearly billing. Plans, offers and prices change, so confirm on the page before you budget. If you are launching on Shopify, our [Shopify launch checklist for Ahmedabad stores](/blog/shopify-launch-checklist-ahmedabad) covers what to get right before going live.
+
+## Build costs
+
+### Design and theme
+
+A well-made theme gets you to launch quickly. Custom design adds time for layouts, product page templates and brand details. Most small stores do well with a good theme adjusted to their brand.
+
+### Catalogue setup
+
+Someone has to enter each product: title, description, price, images, variants such as size and colour, and stock. This is often the largest hidden task. Thirty products take days. Three thousand take weeks, or need an import from a spreadsheet and careful checking.
+
+Ask who will prepare the data. Clean product sheets save real money.
+
+### Product photography and content
+
+Clear photos sell products. If you do not have them, budget for photography. Written descriptions matter for both customers and search. Google explains how product details can be marked up for search results in its [product structured data documentation](https://developers.google.com/search/docs/appearance/structured-data/product), and a good team sets this up as part of the build.
+
+### Payments and checkout
+
+You need a payment gateway that supports the methods your customers use: UPI, cards, netbanking and wallets. Razorpay is a common choice in India. Its [pricing page](https://razorpay.com/pricing/) lists a standard platform fee of 2 percent plus 18 percent GST on most domestic payment methods, with international cards priced higher. Terms differ by plan and by agreement, so confirm yours.
+
+Gateway approval needs business documents and can take time. Start it early. If your store is custom-built, our [Razorpay integration checklist](/blog/razorpay-nextjs-integration-checklist) explains how to make checkout reliable.
+
+### Shipping, tax and invoices
+
+Decide how orders ship and how you will calculate delivery charges. Connect your courier partner or aggregator so labels and tracking work. Make sure your store produces GST-correct invoices. Test the whole path with real orders before launch.
+
+### Returns, emails and customer messages
+
+Order confirmations, shipping updates, and a clear returns process all need setup. Many customer complaints come from missing messages, not from the product.
+
+### Search and speed
+
+A store nobody finds does not sell. Basic search setup means good page titles, clean category structure and fast pages. Slow product pages lose customers quickly, so ask how the team tests speed on mobile. See our [Core Web Vitals audit guide](/blog/core-web-vitals-audit-business-website) for what to check.
+
+## Running costs
+
+Plan these before launch.
+
+- **Platform subscription:** monthly or yearly.
+- **Payment fees:** a percentage of every order, so they grow with sales.
+- **Apps and plugins:** reviews, subscriptions, upsells, shipping tools. Many carry monthly fees.
+- **Domain and business email.**
+- **Maintenance:** updates, fixes and catalogue changes.
+- **Marketing:** ads, email, social content and influencer work.
+
+**Hypothetical example.** A home-textiles seller in Ahmedabad plans fifty products, UPI and card payments, courier integration and GST invoices. Her first-year budget has four parts: the one-time build, the platform plan, payment fees on expected orders, and a small allowance for apps and photography. She models payment fees at her expected monthly sales instead of treating them as a flat cost. When she compares agency quotes, she asks each team to price those same four parts.
+
+## Questions to ask every agency
+
+1. Which platform do you recommend for this store, and why?
+2. Who loads the product catalogue and who prepares the data?
+3. Which payment methods are included and who handles gateway approval?
+4. How are shipping, GST and invoices set up and tested?
+5. What do the apps and plugins you suggest cost every month?
+6. How will you test on phones before launch?
+7. Who owns the store account, domain and payment gateway?
+8. What support is included after launch?
+
+For a general list to use when you compare teams, see how to [choose a website development company in Ahmedabad](/blog/choose-website-development-company-ahmedabad).
+
+## Ways to keep the budget under control
+
+- **Launch with your best-selling products.** Add the rest as the store earns.
+- **Prepare product data first.** A clean spreadsheet speeds everything.
+- **Start with a good theme.** Customise only what matters to your brand.
+- **Limit apps.** Each one adds cost and can slow the store.
+- **Test the buying journey yourself.** Place a real order on your phone before anyone else does.
+
+## Frequently asked questions
+
+**How much does an ecommerce website cost in India?**
+It depends on how many products you sell, which platform you use and what you need beyond a basic store, such as subscriptions, multiple languages or custom integrations. List your products, payment methods, shipping partners and must-have features, then ask for quotes on that same list.
+
+**What are the running costs of an online store?**
+Platform subscription, payment gateway fees on each sale, apps or plugins, a domain, and time for catalogue updates, support and marketing. The payment fee grows with sales, so model it at your expected volume.
+
+**Is Shopify cheaper than a custom-built store?**
+It is usually cheaper and faster to launch, because checkout, hosting and security are included. A custom store costs more to build but can suit unusual pricing, B2B rules or deep integrations. The right choice depends on what your business needs, not on which is cheaper in month one.
+
+**Do I have to pay GST on payment gateway fees?**
+Razorpay lists its standard platform fee as 2 percent plus 18 percent GST on most domestic payment methods. Confirm the exact rate in your own agreement, because negotiated terms and promotions can differ.
+
+**How long does it take to launch an online store?**
+A small store with a few dozen products can launch in a few weeks if photos, descriptions and prices are ready. Delays usually come from product content, payment gateway approval and shipping setup, not from the website build itself.
+
+## Plan your online store with us
+
+Send us your product list, the payment methods you want and your launch date. We will suggest a platform, a first release and a clear list of what is included. See our [web development services](/services/web-development) or [contact our Ahmedabad team](/contact).
+`,
+    faq: [
+      { question: "How much does an ecommerce website cost in India?", answer: "It depends on how many products you sell, which platform you use and what you need beyond a basic store, such as subscriptions, multiple languages or custom integrations. List your products, payment methods, shipping partners and must-have features, then ask for quotes on that same list." },
+      { question: "What are the running costs of an online store?", answer: "Platform subscription, payment gateway fees on each sale, apps or plugins, a domain, and time for catalogue updates, support and marketing. The payment fee grows with sales, so model it at your expected volume." },
+      { question: "Is Shopify cheaper than a custom-built store?", answer: "It is usually cheaper and faster to launch, because checkout, hosting and security are included. A custom store costs more to build but can suit unusual pricing, B2B rules or deep integrations. The right choice depends on what your business needs, not on which is cheaper in month one." },
+      { question: "Do I have to pay GST on payment gateway fees?", answer: "Razorpay lists its standard platform fee as 2 percent plus 18 percent GST on most domestic payment methods. Confirm the exact rate in your own agreement, because negotiated terms and promotions can differ." },
+      { question: "How long does it take to launch an online store?", answer: "A small store with a few dozen products can launch in a few weeks if photos, descriptions and prices are ready. Delays usually come from product content, payment gateway approval and shipping setup, not from the website build itself." },
+    ],
+  },
+  {
     slug: "fix-supabase-session-missing-after-refresh",
     title: "Fix: Supabase Session Missing After Page Refresh",
     excerpt:
