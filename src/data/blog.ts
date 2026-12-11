@@ -1505,6 +1505,7 @@ If you're still stuck after checking your environment variables, project status,
     metaDescription: "Platform fees, payment charges, catalogue setup and shipping all add up. Learn how to cost an online store in India before you build one.",
     keywords: ["ecommerce website cost", "ecommerce website development cost in india", "online store cost india", "shopify vs custom ecommerce"],
     author: { name: "Amex Technology Team", url: "https://amextechnology.com/about" },
+    image: "/images/blog/ecommerce-website-cost-india/cover.webp",
     content: `
 Setting up an online store looks cheap until you add up everything it needs. The platform is only one line. Payment fees, shipping, product photography, apps and marketing arrive soon after.
 
