@@ -824,6 +824,151 @@ If your Supabase setup keeps throwing configuration errors, we can help you get 
     ],
   },
   {
+    slug: "mobile-app-development-cost-india",
+    title: "Mobile App Development Cost in India: What Actually Drives the Price",
+    excerpt: "A plain breakdown of what pushes a mobile app quote up or down in India, with a method to build your own estimate before you talk to any agency.",
+    category: "Business",
+    tags: ["Mobile App", "Pricing", "India", "Planning"],
+    readTime: "7 min read",
+    publishedAt: "2026-12-09",
+    gradientFrom: "#1E3A8A",
+    gradientTo: "#111827",
+    featured: false,
+    metaTitle: "Mobile App Development Cost in India: What Drives It",
+    metaDescription: "What drives mobile app development cost in India, how to read agency quotes, and a simple method to estimate your own budget before you hire.",
+    keywords: ["mobile app development cost in india", "app development cost calculator", "how much does it cost to build an app in india", "mobile app development company"],
+    author: { name: "Amex Technology Team", url: "https://amextechnology.com/about" },
+    content: `
+If you search for what an app costs, you will find numbers that differ by a factor of ten. Both ends can be honest. The price follows what you ask the team to build, not the label "mobile app."
+
+This guide explains what moves the price, how to compare quotes fairly, and how to produce a rough estimate yourself before you speak to anyone. We build apps from Ahmedabad for clients across India, and the same few factors show up in almost every project.
+
+## The short answer
+
+Mobile app cost in India is the number of people working on the project multiplied by how long they work, plus the third-party services the app depends on. Scope controls the time. A simple app with login and a handful of screens is a small project. An app with payments, live tracking, chat and an admin dashboard is several times larger.
+
+Anyone who quotes a fixed figure before asking what the app should do is guessing. A useful quote starts with questions.
+
+## Factor 1: Number and complexity of screens
+
+Start by listing every screen a user will see. Login, home, a list, a detail page, a profile, settings, a checkout. Count them.
+
+Then mark each screen as simple or complex. A settings page that toggles a few options is simple. A screen with a map, filters, live updates and offline behaviour is complex. Ten complex screens can cost more than forty simple ones.
+
+## Factor 2: iPhone, Android or both
+
+You have three routes.
+
+- **Two native apps** (Swift for iPhone, Kotlin for Android): the most control over each platform, and the largest effort because two codebases are built and tested.
+- **Cross-platform with React Native or Flutter:** one team, mostly shared code, a lower build cost for most business apps.
+- **One platform first:** launch where most of your customers are, learn, then expand.
+
+For a typical business or service app, cross-platform is the sensible default. If you already have a React Native app and are inheriting it from another team, our [React Native app takeover checklist](/blog/react-native-app-takeover-checklist) shows what to check first. Our [mobile app development service](/services/mobile-app-development) explains how we scope it.
+
+## Factor 3: Backend and data
+
+Most apps need a server side: user accounts, a database, file storage, and rules about who can see what. This part is invisible to users and easy to under-estimate.
+
+Ask whether you are using a managed backend such as Supabase or Firebase, or a custom server. A managed backend saves build time for standard needs. A custom backend makes sense when you have unusual business rules, heavy integrations, or long-term scale plans. Either way, someone must design the data and secure it properly.
+
+## Factor 4: Integrations
+
+Every integration adds build and testing time. Common ones in India include:
+
+- Payments through Razorpay or similar gateways
+- SMS or WhatsApp notifications
+- Maps and location
+- Login with phone number and OTP
+- Accounting, CRM or inventory systems you already use
+- Push notifications
+
+Each one also has its own approval steps and ongoing fees. List them in your brief, because they are a frequent source of "surprise" costs later.
+
+## Factor 5: Design
+
+Design ranges from using clean standard components to a fully custom interface with brand illustrations and motion. Custom design takes more time and often more revisions. Decide how much you want to invest before the build starts, because changing design late is expensive.
+
+## Factor 6: Testing, store submission and handover
+
+Apps must run on many phones, screen sizes and operating system versions. Testing time is real work. So is preparing store listings, privacy information and screenshots.
+
+Both stores have rules you should know before you plan a launch date. Apple publishes its [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/), and Google Play sets [target API level requirements](https://developer.android.com/google/play/requirements/target-sdk) that apps must meet. Ask any team how they handle store review and what happens if the first submission is rejected.
+
+Also ask about handover. You should own the code repository, the store accounts, the backend project and the domain from day one.
+
+## How to estimate your own budget
+
+You can get a rough range without a quote.
+
+1. **List the screens and integrations.** Write one line per screen and one line per integration.
+2. **Group them into simple, medium and complex.**
+3. **Ask for effort in team-weeks, not just rupees.** Any serious team can tell you roughly how many weeks of work each group represents.
+4. **Multiply by a blended weekly rate.** Rates differ by team and seniority, so ask for the rate as well as the total.
+5. **Add recurring costs separately.** Hosting, store accounts, messaging fees and maintenance.
+
+**Hypothetical example.** A salon-booking app needs login by phone number, a service list, a booking screen with time slots, a payment step, push reminders and a simple admin view for the owner. That is a few medium screens, one integration with a payment gateway, one with notifications, and an admin area. Written down this way, three teams can quote the same thing, and you can see where the differences come from. The figures in your own estimate will depend on the team's rates and your final scope, so treat any early range as a planning number, not a commitment.
+
+## How to compare quotes
+
+When quotes arrive, line them up against the same checklist.
+
+| Question | What to look for |
+|---|---|
+| What is included? | Design, development, testing, store submission, handover |
+| What is excluded? | Backend hosting, third-party fees, content, ongoing support |
+| How are changes handled? | A clear process for scope changes and who approves them |
+| Who owns the accounts? | You own the code, store accounts and backend projects |
+| What happens after launch? | Bug-fix period, support contact, update plan |
+| How is progress shown? | Regular working builds you can open on your own phone |
+
+A lower quote that excludes testing and handover is not cheaper. It moves the cost to later, usually when you have less leverage.
+
+## Ways to keep the cost under control
+
+- **Cut the first release to one journey.** The one thing a user must be able to do. Everything else waits.
+- **Reuse standard components** instead of custom designs wherever brand allows.
+- **Decide on integrations early.** Adding a payment or maps feature mid-build is far more expensive than planning it up front.
+- **Prototype before building.** A clickable prototype shows problems for a fraction of the cost of finding them in code.
+- **Choose a team that shows working builds weekly.** You catch misunderstandings while they are cheap to fix.
+
+If your business is deciding between an app and a better website, read [whether your Ahmedabad business needs a mobile app or a better mobile website](/blog/mobile-app-or-mobile-website-ahmedabad) first. Many businesses get more from a fast, well-built website than from an app nobody installs.
+
+## What to prepare before you request quotes
+
+Bring a one-page brief: who the users are, the main journey, the screens you can already picture, the systems the app must connect to, and where your customers are (iPhone, Android or both). Add two apps you like and what you like about them.
+
+With that brief, a team can give you a meaningful range in days instead of weeks.
+
+## Frequently asked questions
+
+**How much does it cost to build a mobile app in India?**
+It depends on scope far more than on the city or agency. A single-purpose app with login and a few screens costs a fraction of a marketplace with payments, chat and an admin panel. The reliable way to get a number is to list your screens and integrations, then ask two or three teams to price that same list.
+
+**Is it cheaper to build one app for both iPhone and Android?**
+Usually yes. A cross-platform framework such as React Native lets one team share most of the code across both platforms. Features that depend heavily on the device, such as background location, Bluetooth or advanced camera work, still need platform-specific effort.
+
+**Why do two agencies quote very different prices for the same app?**
+The quotes often cover different things. One may include design, testing, store submission and handover while the other prices only development. Ask each team to write down what is and is not included before you compare totals.
+
+**What costs continue after the app launches?**
+Hosting and backend services, store accounts, crash and analytics tools, third-party fees such as SMS or payments, bug fixes, and updates for new iOS and Android versions. Plan for these as a monthly line in the budget, not a surprise.
+
+**Can I start with a smaller version and add features later?**
+Yes, and it is usually the better path. Launch the one journey that proves people want the app, then add features based on how real users behave. A well-built first release should be easy to extend.
+
+## Get a scoped estimate for your app
+
+Send us your one-page brief and we will respond with questions, a suggested first release and a realistic range. See how we work on [mobile app development](/services/mobile-app-development), or [contact our Ahmedabad team](/contact) to start the conversation.
+`,
+    faq: [
+      { question: "How much does it cost to build a mobile app in India?", answer: "It depends on scope far more than on the city or agency. A single-purpose app with login and a few screens costs a fraction of a marketplace with payments, chat and an admin panel. The reliable way to get a number is to list your screens and integrations, then ask two or three teams to price that same list." },
+      { question: "Is it cheaper to build one app for both iPhone and Android?", answer: "Usually yes. A cross-platform framework such as React Native lets one team share most of the code across both platforms. Features that depend heavily on the device, such as background location, Bluetooth or advanced camera work, still need platform-specific effort." },
+      { question: "Why do two agencies quote very different prices for the same app?", answer: "The quotes often cover different things. One may include design, testing, store submission and handover while the other prices only development. Ask each team to write down what is and is not included before you compare totals." },
+      { question: "What costs continue after the app launches?", answer: "Hosting and backend services, store accounts, crash and analytics tools, third-party fees such as SMS or payments, bug fixes, and updates for new iOS and Android versions. Plan for these as a monthly line in the budget, not a surprise." },
+      { question: "Can I start with a smaller version and add features later?", answer: "Yes, and it is usually the better path. Launch the one journey that proves people want the app, then add features based on how real users behave. A well-built first release should be easy to extend." },
+    ],
+  },
+  {
     slug: "fix-supabase-jwt-expired",
     title: "Fix: JWT Expired Error in Supabase Auth",
     excerpt:
