@@ -2236,6 +2236,162 @@ export const projects: Project[] = [
     { src: "/images/portfolio/whartoncarpetcleaning/mockup-6.webp", alt: "Wharton Carpet Cleaning — Local Service Business Website screenshot 6", caption: "Wharton Carpet Cleaning — Local Service Business Website - View 6" }
     ],
   },
+  {
+    slug: "aquamarise",
+    title: "Aquamarise",
+    category: "Web",
+    tags: ["Shopify", "E-Commerce", "Jewellery"],
+    shortDesc: "A Shopify store for a jewellery brand selling fantasy-inspired engagement rings and gemstone jewellery, with made-to-order options for a bridal audience.",
+    description:
+      "Aquamarise sells fantasy-inspired engagement rings and gemstone jewellery, including alexandrite, moss agate, moonstone and garnet pieces. Customers can order made-to-order rings, which makes the store as much about presenting each design well as it is about checkout. We designed and built the front end of the store on Shopify.",
+    problem:
+      "Engagement rings and gemstone jewellery are bought slowly and on feeling. The store needed to show unusual stones and made-to-order designs clearly, build enough trust for a high-value purchase and still be straightforward for the owners to manage on Shopify.",
+    solution:
+      "We designed the storefront and built its front end on Shopify, with the look and layout set around the jewellery itself: product pages for made-to-order rings and a presentation that suits a bridal audience. The shop stays on Shopify, so the owners keep its standard product, order and payment tools.",
+    results: [
+      "Live at aquamarise.com on Shopify",
+      "Custom store design and front-end build for a jewellery brand",
+      "Product pages set up for made-to-order engagement rings and gemstone jewellery",
+      "Gemstone range (alexandrite, moss agate, moonstone, garnet) presented as part of the catalogue"
+    ],
+    technologies: ["Shopify", "Custom Store Design", "Front-End Development"],
+    gradientFrom: "#0f766e",
+    gradientTo: "#1e293b",
+    featured: false,
+    liveUrl: "https://aquamarise.com",
+    image: "/images/portfolio/aquamarise/screenshot-1.webp",
+    gallery: [
+      {
+        src: "/images/portfolio/aquamarise/screenshot-1.webp",
+        alt: "Aquamarise: home page with matching couples rings and engagement rings",
+        caption: "Home page: matching couples rings and engagement rings",
+      },
+      {
+        src: "/images/portfolio/aquamarise/screenshot-2.webp",
+        alt: "Aquamarise: gifts menu with birthstone and recipient navigation",
+        caption: "Gifts menu organised by recipient, occasion and birthstone",
+      },
+      {
+        src: "/images/portfolio/aquamarise/screenshot-3.webp",
+        alt: "Aquamarise: shop by category and gemstone type",
+        caption: "Shop by category and by gemstone type",
+      },
+      {
+        src: "/images/portfolio/aquamarise/screenshot-4.webp",
+        alt: "Aquamarise: featured collections",
+        caption: "Featured collections of engagement and couple rings",
+      },
+      {
+        src: "/images/portfolio/aquamarise/screenshot-5.webp",
+        alt: "Aquamarise: customer photos and reviews section",
+        caption: "Customer photos and reviews",
+      },
+    ],
+  },
+  {
+    slug: "afew-store",
+    title: "AFEW Store",
+    category: "Web",
+    tags: ["Shopify", "E-Commerce", "Sneaker Retail"],
+    shortDesc: "A German-language Shopify storefront for a sneaker boutique carrying Air Max, Asics, Jordan, adidas, New Balance and KangaROOS.",
+    description:
+      "AFEW Store is a German sneaker boutique stocking brands such as Air Max, Asics, Jordan, adidas, New Balance and KangaROOS. The store has a Releases section for new drops and presents everything in German for its customers. AFEW describes itself as a family business since 2008 with a physical store in Düsseldorf. We designed and built the front end of the store on Shopify.",
+    problem:
+      "A sneaker shop with many brands and regular releases needs a store where shoppers can find the right pair quickly and where new drops are easy to spot, all in the language its customers use.",
+    solution:
+      "We designed the storefront and built its front end on Shopify, with German-language merchandising throughout and release mechanics for new drops. The store runs on Shopify's standard product, order and payment tools.",
+    results: [
+      "Live at de.afew-store.com on Shopify",
+      "Custom store design and front-end build for a sneaker retailer",
+      "German-language storefront covering six major footwear brands",
+      "Release mechanics for new product drops"
+    ],
+    technologies: ["Shopify", "Custom Store Design", "Front-End Development"],
+    gradientFrom: "#111827",
+    gradientTo: "#b91c1c",
+    featured: false,
+    liveUrl: "https://de.afew-store.com",
+    image: "/images/portfolio/afew-store/screenshot-1.webp",
+    gallery: [
+      {
+        src: "/images/portfolio/afew-store/screenshot-1.webp",
+        alt: "AFEW Store: German-language home page with release navigation",
+        caption: "German-language home page with a Releases section in the navigation",
+      },
+      {
+        src: "/images/portfolio/afew-store/screenshot-2.webp",
+        alt: "AFEW Store: lookbooks, footwear arrivals and release labels",
+        caption: "Lookbooks and footwear arrivals with release labels",
+      },
+      {
+        src: "/images/portfolio/afew-store/screenshot-3.webp",
+        alt: "AFEW Store: brand tiles for adidas Originals, Nike and New Balance",
+        caption: "Brand tiles for adidas Originals, Nike and New Balance",
+      },
+      {
+        src: "/images/portfolio/afew-store/screenshot-4.webp",
+        alt: "AFEW Store: category tiles for footwear, accessories, AFEW goods and apparel",
+        caption: "Footwear, accessories, AFEW goods and apparel categories",
+      },
+      {
+        src: "/images/portfolio/afew-store/screenshot-5.webp",
+        alt: "AFEW Store: Instagram, store and newsletter tiles",
+        caption: "Instagram, AFEW Store Düsseldorf and newsletter tiles",
+      },
+    ],
+  },
+  {
+    slug: "statement-denim-store",
+    title: "Statement, The Denim Store",
+    category: "Web",
+    tags: ["Shopify", "E-Commerce", "Denim Retail"],
+    shortDesc: "A Shopify store for a selvedge denim specialist with 60+ jeans models, a hemming and repair service and a vintage and Americana selection.",
+    description:
+      "Statement is a denim retailer that specialises in selvedge jeans, with more than 60 models in the range. Alongside the jeans, the store offers a hemming and repair service and a vintage and Americana selection. We designed and built the front end of the store on Shopify.",
+    problem:
+      "A large denim range is hard to browse without good navigation: shoppers compare fits, washes and brands, and the store also sells services and vintage pieces that do not fit a standard product grid.",
+    solution:
+      "We designed the storefront and built its front end on Shopify, with detailed catalogue navigation and filtering for the jeans range, plus clear places for the hemming and repair service and the vintage and Americana selection. The store runs on Shopify's standard product, order and payment tools.",
+    results: [
+      "Live at statement-store.com on Shopify",
+      "Custom store design and front-end build for a denim retailer",
+      "Catalogue navigation built for a range of 60+ jeans models",
+      "Hemming and repair service and vintage selection given their own place in the store"
+    ],
+    technologies: ["Shopify", "Custom Store Design", "Front-End Development"],
+    gradientFrom: "#1e3a8a",
+    gradientTo: "#0f172a",
+    featured: false,
+    liveUrl: "https://statement-store.com",
+    image: "/images/portfolio/statement-denim-store/screenshot-1.webp",
+    gallery: [
+      {
+        src: "/images/portfolio/statement-denim-store/screenshot-1.webp",
+        alt: "Statement, The Denim Store: home page with a documentary feature on Japanese denim labels",
+        caption: "Home page feature: the Behind Its Label documentary series",
+      },
+      {
+        src: "/images/portfolio/statement-denim-store/screenshot-2.webp",
+        alt: "Statement, The Denim Store: sale and Japanese cotton collection tiles",
+        caption: "Sale and Japanese cotton collection tiles",
+      },
+      {
+        src: "/images/portfolio/statement-denim-store/screenshot-3.webp",
+        alt: "Statement, The Denim Store: handpicked store favourites in leather jackets and blankets",
+        caption: "The Chosen Ones: handpicked store favourites",
+      },
+      {
+        src: "/images/portfolio/statement-denim-store/screenshot-4.webp",
+        alt: "Statement, The Denim Store: new arrivals in shirts and t-shirts",
+        caption: "New arrivals in shirts and t-shirts",
+      },
+      {
+        src: "/images/portfolio/statement-denim-store/screenshot-5.webp",
+        alt: "Statement, The Denim Store: vintage clothing magazines and books",
+        caption: "Vintage clothing magazines and books",
+      },
+    ],
+  },
 ];
 
 export const categories = ["All", "Web", "Mobile App", "SaaS", "AI", "Automation"] as const;
@@ -2258,6 +2414,7 @@ export const stackGroups = [
   { name: "Databases & Auth", match: ["Supabase", "PostgreSQL", "Neon Postgres", "MySQL", "Drizzle ORM", "Prisma"] },
   { name: "React Native", match: ["React Native", "Expo"] },
   { name: "WordPress & PHP", match: ["WordPress", "Elementor Pro", "PHP"] },
+  { name: "Shopify", match: ["Shopify"] },
   { name: "AI & CRM Platforms", match: ["OpenAI", "AI Voice Agents", "GoHighLevel", "GoHighLevel API", "Lovable"] },
 ] as const;
 export type StackName = (typeof stackGroups)[number]["name"];

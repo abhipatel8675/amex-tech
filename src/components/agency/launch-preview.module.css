@@ -360,8 +360,13 @@
   .serviceCard:nth-child(3n + 2) { margin-top: 1.5rem; }
   .serviceCard:nth-child(3n + 3) { margin-top: 3rem; }
 }
+@media (min-width: 960px) {
+  /* a lone last card fills the row instead of leaving a gap */
+  .serviceCard:last-child:nth-child(3n + 1) { grid-column: 1 / -1; }
+}
 @media (max-width: 959px) {
   .serviceCards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .serviceCard:last-child:nth-child(2n + 1) { grid-column: 1 / -1; }
 }
 @media (max-width: 760px) {
   .projectLink { grid-template-columns: minmax(0, 1fr); }

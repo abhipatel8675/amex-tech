@@ -113,7 +113,7 @@ function LinkColumn({
   );
 }
 
-// Same six services, in the same order, as the homepage "What we build" grid.
+// The six homepage "What we build" services, plus Shopify.
 const FOOTER_SERVICE_SLUGS = [
   "web-development",
   "seo-services",
@@ -121,6 +121,7 @@ const FOOTER_SERVICE_SLUGS = [
   "saas-development",
   "mobile-app-development",
   "crm-automation",
+  "shopify-development",
 ];
 const serviceLinks = [
   ...FOOTER_SERVICE_SLUGS.map((slug) => services.find((s) => s.slug === slug))

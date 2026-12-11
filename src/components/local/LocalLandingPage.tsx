@@ -61,7 +61,7 @@ export default function LocalLandingPage({ page }: { page: LocalPage }) {
 
   const work = (page.work ?? ["island-traffic-defense", "goswiftfund", "wolfe-property"])
     .map((slug) => projects.find((p) => p.slug === slug))
-    .filter((p): p is (typeof projects)[number] => Boolean(p?.image));
+    .filter((p): p is (typeof projects)[number] => Boolean(p));
 
   const cta = (
     <Link className={s.button} href={contactHref}>
@@ -129,13 +129,20 @@ export default function LocalLandingPage({ page }: { page: LocalPage }) {
               <div className={`${s.workGrid} ${s.workGrid3}`}>
                 {work.map((p) => (
                   <article className={s.workCard} key={p.slug}>
-                    <Link href={`/portfolio/${p.slug}`} className={s.workImage}>
-                      <Image
-                        src={p.image!}
-                        alt={`${p.title}: ${p.shortDesc}`}
-                        fill
-                        sizes="(max-width: 800px) 100vw, 33vw"
-                      />
+                    <Link
+                      href={`/portfolio/${p.slug}`}
+                      className={s.workImage}
+                      style={p.image ? undefined : { background: `linear-gradient(135deg, ${p.gradientFrom}, ${p.gradientTo})` }}
+                      aria-label={p.image ? undefined : `${p.title} case study`}
+                    >
+                      {p.image && (
+                        <Image
+                          src={p.image}
+                          alt={`${p.title}: ${p.shortDesc}`}
+                          fill
+                          sizes="(max-width: 800px) 100vw, 33vw"
+                        />
+                      )}
                     </Link>
                     <div className={s.workMeta}>
                       <div>

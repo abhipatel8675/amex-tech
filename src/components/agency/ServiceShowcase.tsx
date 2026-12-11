@@ -14,6 +14,7 @@ const capabilityFlows: Record<string, string[]> = {
   "aeo-services": ["Research", "Write answers", "Track visibility"],
   "ui-ux-design": ["Research", "Prototype", "Test"],
   "devops-deployment": ["Build", "Deploy", "Monitor"],
+  "shopify-development": ["Design", "Build store", "Launch"],
 };
 
 const homeServices = Object.keys(capabilityFlows).slice(0, 6);

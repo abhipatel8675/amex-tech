@@ -80,6 +80,75 @@ export const servicePages: Record<string, ServicePage> = {
     ],
   },
 
+  "shopify-development": {
+    metaTitle: "Shopify Store Design & Development",
+    metaDescription:
+      "Custom Shopify store design and front-end development for retail brands, from jewellery to sneakers to denim. See our live Shopify stores and get a free quote.",
+    h1: "Shopify Store Design & Development",
+    intro: [
+      "Amex Technology designs and builds online stores on Shopify. We take care of the storefront your customers see, the product pages and catalogue navigation, and the launch, while Shopify's own tools handle products, orders and payments behind the scenes.",
+      "You can see the result in the stores we have built: a jewellery brand selling made-to-order engagement rings, a German sneaker boutique, and a denim retailer with more than 60 jeans models. All three are live on Shopify.",
+    ],
+    whoFor: [
+      "Brands launching a first online store on Shopify",
+      "Retailers whose current store looks dated or is hard to browse",
+      "Shops with large catalogues, many variants or made-to-order products",
+      "Businesses selling in more than one language or market",
+    ],
+    deliverables: [
+      {
+        title: "Store design",
+        body: "A storefront designed around your products and brand, with layouts you approve before building starts.",
+      },
+      {
+        title: "Front-end development",
+        body: "The pages your customers use, built on Shopify and checked on phones, tablets and desktops.",
+      },
+      {
+        title: "Catalogues that are easy to browse",
+        body: "Collections, filters and product pages that suit large ranges, many variants and made-to-order items.",
+      },
+      {
+        title: "Fixes and improvements",
+        body: "We take over an existing Shopify store, fix what is broken and improve how it looks and works.",
+      },
+    ],
+    process: [
+      { title: "Plan", body: "We agree your products, the pages you need and what the first version includes, in writing." },
+      { title: "Design", body: "Page layouts and a visual design for your store, which you approve before building starts." },
+      { title: "Build in stages", body: "You click through the working store on a private preview link at each stage." },
+      { title: "Launch and support", body: "We help with launch checks, then stay available for fixes and improvements." },
+    ],
+    projectSlugs: ["aquamarise", "afew-store", "statement-denim-store", "expert-village-media"],
+    blogSlugs: ["shopify-launch-checklist-ahmedabad", "ecommerce-website-cost-india"],
+    faq: [
+      {
+        question: "Do you build on Shopify's own themes or custom designs?",
+        answer:
+          "We design the storefront around your products and brand and build it on Shopify. We agree the approach with you at the planning stage, so you know what is custom and what is standard before you commit.",
+      },
+      {
+        question: "Can I manage the store myself after launch?",
+        answer:
+          "Yes. Products, orders and payments are handled in Shopify's own admin, which you control. We keep the design and build easy for your team to work with.",
+      },
+      {
+        question: "Can you work on a store that already exists?",
+        answer:
+          "Yes. We start by reviewing the current store, tell you what we find and fix or redesign what matters most.",
+      },
+      {
+        question: "How much does a Shopify store cost?",
+        answer:
+          "It depends on the number of products, pages and features. We send a fixed, itemised quote after a free discovery call, before any work starts. Our guide to ecommerce website costs explains what drives the price.",
+      },
+      {
+        question: "Can you build a store that is not on Shopify?",
+        answer:
+          "Yes. If Shopify is not the right fit, we also build online stores with Next.js, WordPress and other tools, and we will tell you honestly which suits your business.",
+      },
+    ],
+  },
   "web-development": {
     metaTitle: "Website & Web App Development",
     metaDescription:

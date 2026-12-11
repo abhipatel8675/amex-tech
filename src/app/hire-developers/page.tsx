@@ -90,6 +90,38 @@ const models = [
     ],
   },
 ];
+const otherSkills = [
+  {
+    skill: "WordPress and CMS development",
+    title: "WordPress and CMS",
+    desc: "New WordPress sites, theme and plugin work, or an existing site fixed, sped up and kept up to date.",
+  },
+  {
+    skill: "Node.js, Python and PHP backends",
+    title: "Backend and APIs",
+    desc: "Node.js, Python or PHP back ends with databases and APIs, or an existing system extended and cleaned up.",
+  },
+  {
+    skill: "Mobile app development",
+    title: "Mobile apps",
+    desc: "iPhone and Android apps in React Native, from first build to App Store and Google Play launch.",
+  },
+  {
+    skill: "AI and workflow automation",
+    title: "AI and automation",
+    desc: "AI assistants, voice agents and workflow automations connected to the tools your team already uses.",
+  },
+  {
+    skill: "CRM setup and integrations (such as HubSpot)",
+    title: "CRM and integrations",
+    desc: "HubSpot and other CRM setup, connected forms, payments and follow-up that runs on its own.",
+  },
+  {
+    skill: "another skill or technology",
+    title: "Something else?",
+    desc: "Don't see your stack here? Tell us the skill or technology you need and we'll confirm if we're the right fit.",
+  },
+];
 const timeZones = [
   {
     label: "US CLIENTS",
@@ -162,7 +194,12 @@ export default function HireDevelopersPage() {
                   <Link href="/hire-nextjs-developer">Next.js developer</Link>,{" "}
                   <Link href="/hire-react-developer">React developer</Link>,{" "}
                   <Link href="/supabase-developer">Supabase developer</Link>,{" "}
-                  <Link href="/gohighlevel-expert">GoHighLevel expert</Link>.
+                  <Link href="/gohighlevel-expert">GoHighLevel expert</Link>,{" "}
+                  <Link href="/shopify-developer">Shopify developer</Link>, or{" "}
+                  <Link href={hireLink("another skill or technology")}>
+                    any other skill you need
+                  </Link>
+                  .
                 </p>
               </div>
               <div className={s.hireHeroImage}>
@@ -211,6 +248,7 @@ export default function HireDevelopersPage() {
                 { href: "/hire-react-developer", title: "Hire a React developer", desc: "Web apps, dashboards and front ends built in React and TypeScript, or an existing React codebase improved." },
                 { href: "/supabase-developer", title: "Hire a Supabase developer", desc: "Database, login, security rules and storage set up properly, or a broken Supabase backend fixed." },
                 { href: "/gohighlevel-expert", title: "Hire a GoHighLevel expert", desc: "Funnels, workflows, pipelines, A2P texting and API integrations set up or fixed in GoHighLevel." },
+                { href: "/shopify-developer", title: "Hire a Shopify developer", desc: "Store design, front-end development and fixes on Shopify, backed by live stores for jewellery, sneaker and denim retailers." },
               ].map((skill) => (
                 <article key={skill.href} className={s.service}>
                   <h3>{skill.title}</h3>
@@ -218,6 +256,19 @@ export default function HireDevelopersPage() {
                   <Link className={s.textLink} href={skill.href}>
                     See details <ArrowUpRight size={15} />
                     <span className="sr-only">: {skill.title}</span>
+                  </Link>
+                </article>
+              ))}
+            </div>
+            <h3 className="text-2xl tracking-tight mt-14 mb-6">More skills</h3>
+            <div className={s.serviceGrid}>
+              {otherSkills.map((item) => (
+                <article key={item.title} className={s.service}>
+                  <h3>{item.title}</h3>
+                  <p>{item.desc}</p>
+                  <Link className={s.textLink} href={hireLink(item.skill)}>
+                    Discuss this skill <ArrowUpRight size={15} />
+                    <span className="sr-only">: {item.title}</span>
                   </Link>
                 </article>
               ))}

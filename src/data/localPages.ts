@@ -440,6 +440,60 @@ export const localPages: LocalPage[] = [
       { label: "Hire a Next.js developer", href: "/hire-nextjs-developer" },
     ],
   },
+  {
+    slug: "shopify-developer",
+    title: "Hire a Shopify Developer",
+    description:
+      "Hire a Shopify developer for custom store design, front-end development and fixes to an existing store. See our live Shopify stores. Remote, fixed quote before work starts.",
+    eyebrow: "Shopify developer",
+    h1: "A Shopify developer to design, build and fix your online store.",
+    intro:
+      "We design and build online stores on Shopify and improve existing ones: storefront design, front-end development, product catalogue layout and fixes. You can see our work in live stores for a jewellery brand, a German sneaker boutique and a denim retailer. You get a written quote before any work starts.",
+    breadcrumb: "Shopify Developer",
+    service: "Shopify Stores & Development",
+    ctaLabel: "Get a free quote",
+    includedTitle: "What we do on Shopify",
+    included: [
+      { title: "Store design", body: "A storefront designed around your products and brand, with layouts you approve before building starts." },
+      { title: "Front-end development", body: "The pages your customers see and use, built on Shopify and checked on phones, tablets and desktops." },
+      { title: "Large and complex catalogues", body: "Collections, navigation and product pages for big ranges, many variants and made-to-order items." },
+      { title: "Multi-language stores", body: "Storefront content in the language your customers use, as on our German sneaker store." },
+      { title: "Fixes and improvements", body: "We take over an existing store, fix what is broken and improve how it looks and works." },
+      { title: "Launch support", body: "Pre-launch checks of products, checkout and delivery settings before the store opens to customers." },
+    ],
+    problemsTitle: "Common Shopify problems we fix",
+    problems: [
+      "The store looks dated or does not match the brand",
+      "Customers cannot find products in a large catalogue",
+      "Product pages are unclear for items with many variants",
+      "The store is awkward to use on a phone",
+      "Pages feel slow to load",
+      "Made-to-order or service products do not fit the standard product layout",
+      "The store is not set up for customers in another language",
+      "A theme change broke part of the store",
+    ],
+    stepsTitle: "How it works",
+    steps: [
+      { title: "Short call", body: "We look at your store or plans and what you want customers to experience." },
+      { title: "Fixed quote", body: "A written, itemised quote. Nothing starts until you approve it." },
+      { title: "Build and preview", body: "You test the store on a preview link before anything goes live." },
+      { title: "Launch and handover", body: "We help with launch checks and show your team how to manage the store." },
+    ],
+    faq: [
+      { question: "Do you need access to my Shopify store?", answer: "For work on an existing store, you invite us as a staff user with the permissions the job needs, so you never share your password and can remove access at any time." },
+      { question: "Do you build custom designs or use existing themes?", answer: "We design the storefront around your products and brand and build it on Shopify. We agree the approach with you at the planning stage." },
+      { question: "Can you take over an existing Shopify store?", answer: "Yes. We review the store first, tell you honestly what state it is in, then fix the most important issues first." },
+      { question: "How much does it cost to hire a Shopify developer?", answer: "It depends on the number of products, pages and features. Small fixes can be done hourly; full builds get a written, fixed quote after a short call. Our guide to ecommerce website costs explains what drives the price." },
+      { question: "What time zones do you work in?", answer: `Clients anywhere. ${REACH_NOTE}` },
+    ],
+    work: ["aquamarise", "afew-store", "statement-denim-store", "expert-village-media"],
+    related: [
+      { label: "Shopify store design & development", href: "/services/shopify-development" },
+      { label: "Ecommerce website cost in India", href: "/blog/ecommerce-website-cost-india" },
+      { label: "Shopify store launch checklist", href: "/blog/shopify-launch-checklist-ahmedabad" },
+      { label: "Hire a Next.js developer", href: "/hire-nextjs-developer" },
+    ],
+  },
 ];
 
 export function getLocalPage(slug: string): LocalPage {

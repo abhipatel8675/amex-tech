@@ -52,6 +52,22 @@ export const services: Service[] = [
     aliases: ["web-app-development", "api-development", "backend-development"],
   },
   {
+    slug: "shopify-development",
+    title: "Shopify Stores & Development",
+    shortDesc: "Online stores built on Shopify: custom store design, front-end development and fixes, ready for your products and orders.",
+    description:
+      "We design and build online stores on Shopify, from a brand-new store to a fresh design for an existing one. You get a storefront that suits your products, with Shopify's own tools for products, orders and payments behind it so your team can run the store day to day.",
+    technologies: ["Shopify stores", "Custom store design", "Front-end development", "Product catalogues", "Store fixes", "Launch support"],
+    benefits: [
+      "A store design built around your products and brand",
+      "Catalogues with many products, variants and filters set up clearly",
+      "Shopify's own product, order and payment tools, so you can manage the store yourself",
+      "Fixes and improvements to an existing Shopify store",
+    ],
+    accentColor: "#B8860B",
+    iconName: "ShoppingBag",
+  },
+  {
     slug: "saas-development",
     title: "Software Products & MVPs",
     shortDesc: "From idea to a first version your customers can pay for, in weeks rather than months.",
