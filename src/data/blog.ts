@@ -1827,6 +1827,7 @@ Auth and session handling is one of the most common places Next.js and Supabase 
     metaDescription: "Compare Razorpay and Stripe for an Indian business: published fees, international payments, account availability and how to decide for your product.",
     keywords: ["stripe vs razorpay", "razorpay charges", "stripe india", "payment gateway charges in india", "razorpay vs stripe india"],
     author: { name: "Amex Technology Team", url: "https://amextechnology.com/about" },
+    image: "/images/blog/razorpay-vs-stripe-india/cover.webp",
     content: `
 Most Indian founders pick a payment gateway in a hurry, a day before launch. The choice is easy to change early and painful to change later, once customers have saved cards and subscriptions.
 
