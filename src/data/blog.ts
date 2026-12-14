@@ -2316,6 +2316,7 @@ If your security rules keep breaking as your data model grows, our team can audi
     metaDescription: "React Native vs Flutter for a business app: how each works, hiring, upkeep, speed and the questions that should decide your choice.",
     keywords: ["react native vs flutter", "flutter vs react native for business", "cross platform app development", "which is better react native or flutter"],
     author: { name: "Amex Technology Team", url: "https://amextechnology.com/about" },
+    image: "/images/blog/react-native-vs-flutter-business-apps/cover.webp",
     content: `
 If you are planning a business app, someone will tell you to use React Native and someone else will tell you to use Flutter. Both are good. Both power apps in the stores. Neither is the right answer for everyone.
 
