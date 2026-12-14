@@ -2308,7 +2308,7 @@ If your security rules keep breaking as your data model grows, our team can audi
     category: "Engineering",
     tags: ["React Native", "Flutter", "Mobile App", "Technology Choice"],
     readTime: "7 min read",
-    publishedAt: "2026-12-13",
+    publishedAt: "2026-12-14",
     gradientFrom: "#0EA5E9",
     gradientTo: "#111827",
     featured: false,
