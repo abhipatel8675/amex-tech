@@ -2568,7 +2568,7 @@ If your app's queries keep hitting index errors as your data grows, we can help 
     category: "Engineering",
     tags: ["Supabase", "Firebase", "Backend", "Database"],
     readTime: "8 min read",
-    publishedAt: "2026-12-14",
+    publishedAt: "2026-12-15",
     gradientFrom: "#059669",
     gradientTo: "#111827",
     featured: false,
