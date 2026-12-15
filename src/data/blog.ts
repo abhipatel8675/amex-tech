@@ -2576,6 +2576,7 @@ If your app's queries keep hitting index errors as your data grows, we can help 
     metaDescription: "Supabase vs Firebase compared on data model, security rules, pricing shape and lock-in, so you can choose a backend before your app outgrows it.",
     keywords: ["supabase vs firebase", "firebase alternatives", "supabase or firebase for startup", "firebase vs postgres"],
     author: { name: "Amex Technology Team", url: "https://amextechnology.com/about" },
+    image: "/images/blog/supabase-vs-firebase/cover.webp",
     content: `
 Choosing a backend early feels like a small decision. It becomes a big one when the app has users, data and a launch date. Moving later means rewriting how the app stores data, who can see it, and how people log in.
 
