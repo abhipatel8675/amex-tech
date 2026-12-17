@@ -28,6 +28,7 @@ async function callWorker<T>(path: string, body?: Record<string, unknown>): Prom
   const data = await res.json().catch(() => null);
   if (!data || res.status === 404 || res.status === 401) throw new Error("Cannot connect to the outreach service. Check the worker URL and credentials.");
   if (res.ok && ((path === "/queue" && !Array.isArray(data.queue)) || (path === "/leads" && !Array.isArray(data.leads)))) throw new Error("Incomplete outreach response.");
+  if (!res.ok && /GitHub .*401/i.test(String(data.error))) throw new Error("The sender lost access to GitHub. Reconnect the Amex outreach repository in Cloudflare.");
   if (!res.ok) throw new Error(data.error || `Outreach worker answered ${res.status}`);
   return data as T;
 }

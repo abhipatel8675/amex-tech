@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
-import { useRouter } from "next/navigation";
+import { updateOrder } from "@/app/dashboard/dev/orders/actions";
+
 import { Package, Clock, CheckCircle, AlertCircle, DollarSign, Users, TrendingUp, ExternalLink } from "lucide-react";
 
 type Order = {
@@ -133,15 +133,8 @@ function OrderRow({ order, onUpdate }: { order: Order; onUpdate: (id: string, st
 }
 
 export default function DevDashboard({ orders }: { orders: Order[] }) {
-  const router = useRouter();
-  const [filter, setFilter] = useState<string>("all");
 
-  const updateOrder = async (id: string, status: string, deliverableUrl: string) => {
-    const supabase = createClient();
-    const { error } = await supabase.from("orders").update({ status, deliverable_url: deliverableUrl || null }).eq("id", id).select("id").single();
-    if (error) throw error;
-    router.refresh();
-  };
+  const [filter, setFilter] = useState<string>("all");
 
   const totalRevenue = orders.filter(o => o.status === "completed").reduce((sum, o) => sum + o.price, 0);
   const filtered = filter === "all" ? orders : orders.filter(o => o.status === filter);

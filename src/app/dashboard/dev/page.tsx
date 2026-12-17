@@ -25,7 +25,7 @@ export default async function DevOverviewPage() {
   const db = leadsDb();
   const [{ data: leadRows }, { data: orderRows }] = await Promise.all([
     db ? db.from("leads").select("*").order("created_at", { ascending: false }).limit(1000) : Promise.resolve({ data: null }),
-    supabase.from("orders").select("id, service, package_name, price, status, client_email, created_at").order("created_at", { ascending: false }),
+    db ? db.from("orders").select("id, service, package_name, price, status, client_email, created_at").order("created_at", { ascending: false }) : Promise.resolve({ data: null }),
   ]);
   const leads = (leadRows as Lead[]) || [];
   const orders = orderRows || [];
@@ -40,8 +40,8 @@ export default async function DevOverviewPage() {
     { label: "Follow-ups due", value: due.length, icon: CalendarClock, color: due.length ? "#d97706" : "#64748b" },
     { label: "Quoted pipeline", value: usd(sum(leads.filter((l) => l.status === "quoted"))), icon: Flame, color: "#9C7208" },
     { label: "Won from leads", value: usd(sum(leads.filter((l) => l.status === "won"))), icon: Trophy, color: "#16a34a" },
-    { label: "Active orders", value: orders.filter((o) => o.status === "in_progress" || o.status === "pending").length, icon: Package, color: "#0f172a" },
-    { label: "Order revenue", value: usd(orders.filter((o) => o.status === "completed").reduce((n, o) => n + Number(o.price), 0)), icon: DollarSign, color: "#16a34a" },
+    { label: "Active orders", value: !orderRows ? "Unavailable" : orders.filter((o) => o.status === "in_progress" || o.status === "pending").length, icon: Package, color: "#0f172a" },
+    { label: "Order revenue", value: !orderRows ? "Unavailable" : usd(orders.filter((o) => o.status === "completed").reduce((n, o) => n + Number(o.price), 0)), icon: DollarSign, color: "#16a34a" },
   ];
 
   const bySource = Object.entries(
@@ -146,7 +146,7 @@ export default async function DevOverviewPage() {
             <h2 className="font-semibold">Recent orders</h2>
             <Link href="/dashboard/dev/orders" className="text-sm text-[#7A5807] hover:underline inline-flex items-center gap-1">Open <ArrowRight className="w-3.5 h-3.5" /></Link>
           </div>
-          {orders.length === 0 ? (
+          {!orderRows ? <p role="alert">Order data unavailable.</p> : orders.length === 0 ? (
             <p className="text-sm text-slate-600">No orders yet.</p>
           ) : (
             <ul className="divide-y divide-slate-100">

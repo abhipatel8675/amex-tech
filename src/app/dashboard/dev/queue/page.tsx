@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Inbox } from "lucide-react";
+import { recentDrafts } from "@/lib/privateDrafts";
 import { currentUser } from "@/lib/access";
 import { outreachQueue, type QueueState } from "@/lib/outreachWorker";
 import QueueCard from "@/components/dashboard/QueueCard";
@@ -32,6 +33,7 @@ export default async function QueuePage({ searchParams }: { searchParams: Promis
   } catch (e) {
     error = e instanceof Error ? e.message : String(e);
   }
+  const copies = await recentDrafts();
   const queue = state?.queue ?? [];
   const count = (t: Tab) => queue.filter((q) => inTab(q, t)).length;
   const params = await searchParams;
@@ -51,6 +53,17 @@ export default async function QueuePage({ searchParams }: { searchParams: Promis
       {params.error && <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">{params.error.slice(0, 300)}</div>}
       {error && <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">Could not load the queue: {error}</div>}
 
+      {!state && <Link className="block mb-5 font-semibold underline" href="/dashboard/dev/cold-leads">Browse saved leads and write a private draft</Link>}
+      {!copies && <p role="alert">Private drafts could not be loaded.</p>}
+      {copies && (copies.length > 0 || !state) && <section className="mb-6 rounded-xl border border-slate-200 bg-white p-5">
+        <h2 className="font-semibold">Private drafts</h2>
+        <p className="text-sm text-slate-600">The latest ten working copies stay separate from sending. Verify the recipient and current status before reusing any text.</p>
+        {!copies.length && <p className="mt-3 text-sm">No private drafts yet.</p>}
+        {copies.map((draft, index) => <details key={draft.created + index} className="mt-3 border-t border-slate-200 pt-3 break-words">
+          <summary className="cursor-pointer">{draft.business} · {draft.subject} · {new Date(draft.created).toLocaleDateString("en-US")}</summary>
+          <p className="mt-3 whitespace-pre-wrap text-sm">{draft.body}</p>
+        </details>)}
+      </section>}
       {state && (
         <>
           {!state.individual_review && <p role="alert" className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">New approvals are locked until the sender is updated. You can save drafts. Keep sending paused and review older approvals before restarting.</p>}

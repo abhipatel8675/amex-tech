@@ -1,5 +1,6 @@
 "use server";
 
+import { keepDraft } from "@/lib/privateDrafts";
 import { revalidatePath } from "next/cache";
 import { currentUser } from "@/lib/access";
 import { addToQueue, draftOneLead } from "@/lib/outreachWorker";
@@ -35,5 +36,16 @@ export async function writeToQueue(input: { id: string; subject: string; body: s
     return { ok: true, message: "Added to the Queue as a draft." };
   } catch (e) {
     return fail(e);
+  }
+}
+
+export async function saveWorkingCopy(input: { id: string; subject: string; body: string }): Promise<Result> {
+  await requireDev();
+  try {
+    await keepDraft(input.id, input.subject, input.body);
+    revalidatePath("/dashboard/dev/queue");
+    return { ok: true, message: "Private copy saved. Nothing queued for delivery." };
+  } catch {
+    return { ok: false, message: "Could not save a private copy. Copy your text before leaving." };
   }
 }

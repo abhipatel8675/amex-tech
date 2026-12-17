@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Globe, ChevronLeft, ChevronRight } from "lucide-react";
+import { leadsDb } from "@/lib/leads";
+import { loadOutreachSnapshot } from "@/lib/outreach";
 import { currentUser } from "@/lib/access";
 import { coldLeads, type ColdLead } from "@/lib/outreachWorker";
 import ColdLeadActions from "@/components/dashboard/ColdLeadActions";
@@ -40,12 +42,18 @@ export default async function ColdLeadsPage({ searchParams }: { searchParams: Pr
   if (user.role !== "dev") redirect("/dashboard/client");
 
   const { f = "waiting", q = "", p = "1" } = await searchParams;
+  let savedAt = "";
   let leads: ColdLead[] = [];
   let error = "";
   try {
     leads = (await coldLeads()).leads;
   } catch (e) {
     error = e instanceof Error ? e.message : String(e);
+    const db = leadsDb();
+    const snapshot = db && await loadOutreachSnapshot(db);
+    if (!snapshot) return <main className="mx-auto max-w-5xl p-6"><h1>Cold leads</h1><p role="alert">{error} No saved report available.</p></main>;
+    savedAt = day(snapshot.synced_at);
+    leads = snapshot.contacts.map(c => ({ ...c, source: "Saved report", first_name: "" }));
   }
   const filter = FILTERS.find((x) => x.key === f) ?? FILTERS[0];
   const needle = q.trim().toLowerCase();
@@ -65,10 +73,10 @@ export default async function ColdLeadsPage({ searchParams }: { searchParams: Pr
         <Link href="/dashboard/dev/queue" className="text-sm font-semibold text-[#7A5807] border border-[#B8860B]/40 rounded-lg px-3 py-2 hover:bg-[#B8860B]/10">Open queue</Link>
       </div>
 
-      {error && <div className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">Could not load leads: {error}</div>}
+      {error && <div className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">Live leads unavailable. {error} Showing the {savedAt} report. Queue membership and recent replies are unknown. Drafts stay separate from delivery.</div>}
 
       <nav className="flex gap-1 overflow-x-auto border-b border-slate-200 mb-4" aria-label="Lead status">
-        {FILTERS.map((x) => (
+        {FILTERS.filter(x => !savedAt || x.key !== "queue").map((x) => (
           <Link key={x.key} href={`/dashboard/dev/cold-leads?${new URLSearchParams({ f: x.key, ...(q ? { q } : {}) })}`} aria-current={x.key === filter.key ? "page" : undefined} className={`px-3 py-2 text-sm font-medium border-b-2 -mb-px whitespace-nowrap ${x.key === filter.key ? "border-[#B8860B] text-slate-900" : "border-transparent text-slate-500 hover:text-slate-800"}`}>
             {x.label} <span className="ml-1 text-xs rounded-full bg-slate-100 px-1.5 py-0.5 text-slate-600">{leads.filter(x.match).length}</span>
           </Link>
@@ -106,7 +114,7 @@ export default async function ColdLeadsPage({ searchParams }: { searchParams: Pr
                     </a>
                   )}
                 </div>
-                {l.status === "new" && <ColdLeadActions id={l.id} business={l.business} firstName={l.first_name} />}
+                {l.status === "new" && <ColdLeadActions offline={!!savedAt} id={l.id} business={l.business} firstName={l.first_name} />}
               </li>
             );
           })}
