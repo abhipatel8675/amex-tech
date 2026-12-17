@@ -26,7 +26,7 @@ export async function POST(req: Request) {
     const clientEmail = session.customer_details?.email || "";
     const amount = (session.amount_total || 0) / 100;
 
-    await supabase.from("orders").insert({
+    const { error } = await supabase.from("orders").insert({
       client_email: clientEmail,
       service,
       package_name: pkg,
@@ -34,6 +34,14 @@ export async function POST(req: Request) {
       status: "pending",
       stripe_session_id: session.id,
     });
+    if (error) {
+      if (error.code === "23505") {
+        const { data } = await supabase.from("orders").select("id").eq("stripe_session_id", session.id).maybeSingle();
+        if (data) return NextResponse.json({ received: true });
+      }
+      console.error("Order storage failure", error.code);
+      return NextResponse.json({ error: "Order storage unavailable" }, { status: 503 });
+    }
   }
 
   return NextResponse.json({ received: true });
