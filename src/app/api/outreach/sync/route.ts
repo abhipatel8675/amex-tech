@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { verifyMirror } from "@/lib/outreachIdentity";
 import { timingSafeEqual } from "node:crypto";
 import { leadsDb, saveLead } from "@/lib/leads";
 import { loadOutreachSnapshot, saveOutreachSnapshot, type OutreachContact } from "@/lib/outreach";
@@ -44,7 +45,9 @@ function clean(c: Record<string, unknown>): OutreachContact | null {
 }
 
 export async function POST(req: NextRequest) {
-  if (!authorized(req)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const worker = authorized(req);
+  const mirror = !worker && await verifyMirror(req.headers.get("authorization")?.match(/^Bearer (.+)$/i)?.[1] ?? "");
+  if (!worker && !mirror) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const db = leadsDb();
   if (!db) return NextResponse.json({ error: "Supabase is not configured" }, { status: 503 });
 
@@ -52,6 +55,7 @@ export async function POST(req: NextRequest) {
   try {
     body = await req.json();
   } catch {}
+  if (mirror && body.mirror !== true) return NextResponse.json({ error: "Mirror only" }, { status: 403 });
   if (!Array.isArray(body.contacts) || body.contacts.length > 20_000) {
     return NextResponse.json({ error: "contacts must be an array" }, { status: 400 });
   }

@@ -75,7 +75,7 @@ export default async function ColdLeadsPage({ searchParams }: { searchParams: Pr
         <Link href="/dashboard/dev/queue" className="text-sm font-semibold text-[#7A5807] border border-[#B8860B]/40 rounded-lg px-3 py-2 hover:bg-[#B8860B]/10">Open queue</Link>
       </div>
 
-      {error && <div className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">Live leads unavailable. {error} Showing the {savedAt} report. Check the inbox for recent replies before contacting anyone. Drafts stay separate from delivery.</div>}
+      {error && <div className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">Showing the {savedAt} report. The sender is disconnected. Check the inbox for recent replies before contacting anyone. Drafts stay separate from delivery.</div>}
 
       <nav className="flex gap-1 overflow-x-auto border-b border-slate-200 mb-4" aria-label="Lead status">
         {FILTERS.filter(x => !savedAt || x.key !== "queue" || leads.some(l => l.status === "queue_saved")).map((x) => (

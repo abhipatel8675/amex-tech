@@ -55,12 +55,12 @@ export default async function QueuePage({ searchParams }: { searchParams: Promis
       </div>
 
       {params.error && <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">{params.error.slice(0, 300)}</div>}
-      {error && <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">Could not load the queue: {error}</div>}
+      {error && !report?.pending && <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">Could not load the queue: {error}</div>}
 
       {!state && <Link className="block mb-5 font-semibold underline" href="/dashboard/dev/cold-leads">Browse saved leads and write a private draft</Link>}
       {report?.pending && <section className="mb-6 rounded-xl border border-slate-200 bg-white p-5">
         <h2 className="font-semibold">Saved queue · {report.pending.length} messages</h2>
-        <p className="text-sm text-slate-600">Read-only copy from {new Date(report.synced_at).toLocaleDateString("en-US")}. No approvals are carried over here. Check current replies and opt-outs before any outreach.</p>
+        <p className="text-sm text-slate-600">GitHub sync · {new Date(report.synced_at).toLocaleString("en-US", { timeZone: "America/Los_Angeles" })} Pacific. Sending and approvals unavailable while the Cloudflare sender is disconnected. These copies are read-only.</p>
         {report.pending.map((draft, i) => <details key={draft.id + i} className="mt-3 border-t pt-3 break-words">
           <summary className="cursor-pointer">{draft.business} · {draft.subject}</summary>
           <p className="mt-3 whitespace-pre-wrap text-sm">{draft.body}</p>
