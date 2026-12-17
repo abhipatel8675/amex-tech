@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { timingSafeEqual } from "node:crypto";
 import { leadsDb, saveLead } from "@/lib/leads";
-import { saveOutreachSnapshot, type OutreachContact } from "@/lib/outreach";
+import { loadOutreachSnapshot, saveOutreachSnapshot, type OutreachContact } from "@/lib/outreach";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -56,6 +56,30 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "contacts must be an array" }, { status: 400 });
   }
   const contacts = body.contacts.map((c) => clean(c ?? {})).filter((c): c is OutreachContact => c !== null);
+
+  if (body.mirror === true) {
+    if (!contacts.length || !Array.isArray(body.pending) || body.pending.length > 500)
+      return NextResponse.json({ error: "Invalid report." }, { status: 400 });
+    const byId = new Map(contacts.map(c => [c.id, c]));
+    const pending = body.pending.flatMap(item => {
+      const c = byId.get(item?.id);
+      if (!c || c.email !== str(item.email, 200).toLowerCase() || c.status !== "new") return [];
+      return [{ id: c.id, business: c.business, subject: str(item.subject, 200), body: str(item.body, 5000), drafted: str(item.drafted, 40) }];
+    });
+    const previous = await loadOutreachSnapshot(db);
+    const snippets = new Map(previous?.contacts.map(c => [c.id, c]));
+    for (const c of contacts) {
+      const old = snippets.get(c.id);
+      if (old?.email === c.email && old.replied_at === c.replied_at) c.reply_snippet = old.reply_snippet;
+    }
+    await saveOutreachSnapshot(db, {
+      synced_at: new Date().toISOString(), mirror: true, pending, contacts,
+      enabled: body.enabled === true, from_email: str(body.from_email, 200),
+      inbox_checked_until: str(body.inbox_checked_until, 40),
+    });
+    // A repository refresh is not a mailbox check or a new reply event.
+    return NextResponse.json({ ok: true, contacts: contacts.length, pending: pending.length });
+  }
 
   await saveOutreachSnapshot(db, {
     synced_at: new Date().toISOString(),

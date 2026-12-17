@@ -22,6 +22,7 @@ const FILTERS = [
 
 const STATUS: Record<string, [string, string]> = {
   new: ["Not emailed yet", "bg-sky-50 text-sky-700"],
+  queue_saved: ["Saved queue", "bg-slate-100 text-slate-700"],
   queue_draft: ["Draft in queue", "bg-sky-50 text-sky-700"],
   queue_approved: ["Approved", "bg-amber-50 text-amber-800"],
   contacted: ["Emailed", "bg-violet-50 text-violet-700"],
@@ -53,7 +54,8 @@ export default async function ColdLeadsPage({ searchParams }: { searchParams: Pr
     const snapshot = db && await loadOutreachSnapshot(db);
     if (!snapshot) return <main className="mx-auto max-w-5xl p-6"><h1>Cold leads</h1><p role="alert">{error} No saved report available.</p></main>;
     savedAt = day(snapshot.synced_at);
-    leads = snapshot.contacts.map(c => ({ ...c, source: "Saved report", first_name: "" }));
+    const pending = new Set(snapshot.pending?.map(item => item.id));
+    leads = snapshot.contacts.map(c => ({ ...c, status: pending.has(c.id) && c.status === "new" ? "queue_saved" : c.status, source: "Saved report", first_name: "" }));
   }
   const filter = FILTERS.find((x) => x.key === f) ?? FILTERS[0];
   const needle = q.trim().toLowerCase();
@@ -73,10 +75,10 @@ export default async function ColdLeadsPage({ searchParams }: { searchParams: Pr
         <Link href="/dashboard/dev/queue" className="text-sm font-semibold text-[#7A5807] border border-[#B8860B]/40 rounded-lg px-3 py-2 hover:bg-[#B8860B]/10">Open queue</Link>
       </div>
 
-      {error && <div className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">Live leads unavailable. {error} Showing the {savedAt} report. Queue membership and recent replies are unknown. Drafts stay separate from delivery.</div>}
+      {error && <div className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">Live leads unavailable. {error} Showing the {savedAt} report. Check the inbox for recent replies before contacting anyone. Drafts stay separate from delivery.</div>}
 
       <nav className="flex gap-1 overflow-x-auto border-b border-slate-200 mb-4" aria-label="Lead status">
-        {FILTERS.filter(x => !savedAt || x.key !== "queue").map((x) => (
+        {FILTERS.filter(x => !savedAt || x.key !== "queue" || leads.some(l => l.status === "queue_saved")).map((x) => (
           <Link key={x.key} href={`/dashboard/dev/cold-leads?${new URLSearchParams({ f: x.key, ...(q ? { q } : {}) })}`} aria-current={x.key === filter.key ? "page" : undefined} className={`px-3 py-2 text-sm font-medium border-b-2 -mb-px whitespace-nowrap ${x.key === filter.key ? "border-[#B8860B] text-slate-900" : "border-transparent text-slate-500 hover:text-slate-800"}`}>
             {x.label} <span className="ml-1 text-xs rounded-full bg-slate-100 px-1.5 py-0.5 text-slate-600">{leads.filter(x.match).length}</span>
           </Link>
@@ -103,7 +105,7 @@ export default async function ColdLeadsPage({ searchParams }: { searchParams: Pr
                   {l.last_sent_at && <p className="text-xs text-slate-500 truncate">Emailed {day(l.last_sent_at)}{l.subject ? `: "${l.subject}"` : ""}{l.replied_at ? ` · replied ${day(l.replied_at)}` : ""}</p>}
                 </div>
                 <div className="flex items-center gap-2 flex-shrink-0">
-                  {l.status.startsWith("queue_") ? (
+                  {l.status === "queue_saved" ? <Link href="/dashboard/dev/queue" className="text-xs underline">View saved queue</Link> : l.status.startsWith("queue_") ? (
                     <Link href={`/dashboard/dev/queue?tab=${l.status === "queue_approved" ? "waiting" : "drafts"}#${l.id}`} className={`text-xs font-medium rounded-full px-2.5 py-1 whitespace-nowrap hover:underline ${tone}`}>{label} →</Link>
                   ) : (
                     <span className={`text-xs font-medium rounded-full px-2.5 py-1 whitespace-nowrap ${tone}`}>{label}</span>

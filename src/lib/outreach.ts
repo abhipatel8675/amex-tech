@@ -23,6 +23,9 @@ export type OutreachContact = {
 
 export type OutreachSnapshot = {
   synced_at: string;
+  mirror?: boolean;
+  inbox_checked_until?: string;
+  pending?: { id: string; business: string; subject: string; body: string; drafted: string }[];
   enabled: boolean;
   from_email: string;
   contacts: OutreachContact[];

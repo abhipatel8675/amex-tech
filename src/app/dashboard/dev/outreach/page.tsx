@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Send, MessageSquareReply, AlertTriangle, UserX, Clock, Ban } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
+import { replyStarter } from "@/lib/salesDrafts";
 import { leadsDb } from "@/lib/leads";
 import { loadOutreachSnapshot, type OutreachContact } from "@/lib/outreach";
 
@@ -84,6 +85,7 @@ export default async function OutreachPage() {
         <Link href="/dashboard/dev/cold-leads">Review cold leads →</Link>
         <Link href="/dashboard/dev/queue">Open email queue →</Link>
       </div>
+      {snap?.mirror && <p role="status" className="mb-4 rounded-xl bg-amber-50 p-4 text-amber-900">Contact records refreshed from GitHub. Last recorded mailbox check · {snap.inbox_checked_until ? day(snap.inbox_checked_until) : "unknown"}. Recent replies and opt-outs may be missing.</p>}
       {snap && day(snap.synced_at) < days[days.length - 2] && (
         <p role="alert" className="mb-4 rounded-xl bg-amber-50 p-4 text-amber-900">This report is over a day old. Check the live email queue before relying on these counts.</p>
       )}
@@ -165,11 +167,16 @@ export default async function OutreachPage() {
                       <span className="text-xs text-slate-500 flex-shrink-0">{c.replied_at ? day(c.replied_at) : ""}</span>
                     </div>
                     <p className="text-xs text-slate-600 truncate">{c.reply_snippet || c.subject}</p>
+                    {replyStarter(c.reply_snippet) && <details className="pt-2">
+                      <summary className="cursor-pointer font-medium">Suggested reply · check the full email first</summary>
+                      <textarea aria-label="Suggested reply" className="mt-2 w-full rounded-lg border p-2" rows={4} defaultValue={replyStarter(c.reply_snippet)} />
+                      <p className="text-xs">Copy edits before leaving. This suggestion is never sent automatically.</p>
+                    </details>}
                   </li>
                 ))}
               </ul>
             )}
-            <p className="text-xs text-slate-500 mt-3">Every reply is also added to Leads automatically, with a follow-up due the same day.</p>
+            <p className="text-xs text-slate-500 mt-3">Check the original conversation in Zoho before replying.</p>
           </section>
         </>
       )}

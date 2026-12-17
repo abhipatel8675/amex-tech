@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Inbox } from "lucide-react";
+import { leadsDb } from "@/lib/leads";
+import { loadOutreachSnapshot } from "@/lib/outreach";
 import { recentDrafts } from "@/lib/privateDrafts";
 import { currentUser } from "@/lib/access";
 import { outreachQueue, type QueueState } from "@/lib/outreachWorker";
@@ -33,6 +35,8 @@ export default async function QueuePage({ searchParams }: { searchParams: Promis
   } catch (e) {
     error = e instanceof Error ? e.message : String(e);
   }
+  const db = !state && leadsDb();
+  const report = db ? await loadOutreachSnapshot(db) : null;
   const copies = await recentDrafts();
   const queue = state?.queue ?? [];
   const count = (t: Tab) => queue.filter((q) => inTab(q, t)).length;
@@ -54,6 +58,14 @@ export default async function QueuePage({ searchParams }: { searchParams: Promis
       {error && <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">Could not load the queue: {error}</div>}
 
       {!state && <Link className="block mb-5 font-semibold underline" href="/dashboard/dev/cold-leads">Browse saved leads and write a private draft</Link>}
+      {report?.pending && <section className="mb-6 rounded-xl border border-slate-200 bg-white p-5">
+        <h2 className="font-semibold">Saved queue · {report.pending.length} messages</h2>
+        <p className="text-sm text-slate-600">Read-only copy from {new Date(report.synced_at).toLocaleDateString("en-US")}. No approvals are carried over here. Check current replies and opt-outs before any outreach.</p>
+        {report.pending.map((draft, i) => <details key={draft.id + i} className="mt-3 border-t pt-3 break-words">
+          <summary className="cursor-pointer">{draft.business} · {draft.subject}</summary>
+          <p className="mt-3 whitespace-pre-wrap text-sm">{draft.body}</p>
+        </details>)}
+      </section>}
       {!copies && <p role="alert">Private drafts could not be loaded.</p>}
       {copies && (copies.length > 0 || !state) && <section className="mb-6 rounded-xl border border-slate-200 bg-white p-5">
         <h2 className="font-semibold">Private drafts</h2>

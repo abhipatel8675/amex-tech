@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { ExternalLink, Copy, Check, Send, SkipForward, RefreshCw, MessageSquareReply, Clock, Volume2, VolumeX, Sparkles, UserRound, Undo2, Ban } from "lucide-react";
+import { dmStarter } from "@/lib/salesDrafts";
 import { PLATFORM_LABEL, PLATFORM_COLOR, PLATFORMS, type Platform, type Prospect } from "@/lib/prospects/types";
 import {
   listProspects, markSent, markFollowedUp, markReplied, setProspectStatus, saveDraft, redraft,
@@ -67,7 +68,8 @@ function ScorePill({ score }: { score: number | null }) {
 }
 
 function ProspectCard({ p, view, fresh, onDone, isDev }: { p: Prospect; view: FeedView; fresh: boolean; onDone: (msg?: string) => void; isDev: boolean }) {
-  const [draft, setDraft] = useState(view === "followup" ? "Is this project still open? I can share a short outline of the first step if that would help." : p.draft ?? "");
+  const starter = dmStarter([p.title, p.body].join(" "));
+  const [draft, setDraft] = useState(view === "followup" ? "Is this project still open? I can share a short outline of the first step if that would help." : p.draft || starter);
   const [expanded, setExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
   const [note, setNote] = useState("");
@@ -145,6 +147,7 @@ function ProspectCard({ p, view, fresh, onDone, isDev }: { p: Prospect; view: Fe
             {view === "followup" ? "Follow-up draft (paste into the original thread)" : "Reply (edit before sending)"}
           </label>
           {view === "followup" && p.draft && <p className="my-2 text-xs text-slate-500">Original message · {p.draft}</p>}
+          {view === "new" && starter && draft === starter && <p className="mt-2 text-xs text-amber-800">DM template · personalize it for this request and check that direct messages are welcome.</p>}
           <textarea maxLength={2000} id={`d-${p.id}`} value={draft} onChange={(e) => setDraft(e.target.value)} rows={4} className={`${inputCls} w-full mt-1`} placeholder={p.status === "new" && !p.draft ? "No draft yet. Write one or click Redraft." : ""} />
         </div>
       )}
