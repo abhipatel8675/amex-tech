@@ -12,6 +12,8 @@ const TABS = {
     { href: "/dashboard/dev/leads", label: "Leads", icon: Users },
     { href: "/dashboard/dev/prospecting", label: "Prospecting", icon: Radar },
     { href: "/dashboard/dev/outreach", label: "Outreach", icon: Send },
+    { href: "/dashboard/dev/cold-leads", label: "Cold leads", icon: Users },
+    { href: "/dashboard/dev/queue", label: "Email queue", icon: Send },
     { href: "/dashboard/dev/orders", label: "Orders", icon: Package },
     { href: "/dashboard/dev/prospecting/settings", label: "Prospect settings", icon: Settings },
   ],

@@ -5,21 +5,21 @@ import AgencyHome from "@/components/agency/AgencyHome";
 import { agencyFaqs } from "@/components/agency/AgencySections";
 
 export const metadata: Metadata = {
-  title: { absolute: "Amex Technology | Websites, Apps & AI for Businesses" },
+  title: { absolute: "Web & App Development in Ahmedabad | Amex Technology" },
   description:
-    "We build websites, web apps, mobile apps and AI automations for businesses worldwide, and help customers find them on Google and in AI search. Free quote.",
+    "Ahmedabad software company building business websites, mobile apps and AI automations for clients in India and worldwide. See our work and request a free quote.",
   alternates: {
     canonical: "https://amextechnology.com",
   },
   openGraph: {
-    title: "Amex Technology | Websites, Apps & AI for Businesses",
+    title: "Web & App Development in Ahmedabad | Amex Technology",
     description:
       "We build websites, web and mobile apps and AI automations for businesses worldwide, and help customers find them online.",
     url: "https://amextechnology.com",
     type: "website",
   },
   twitter: {
-    title: "Amex Technology | Websites, Apps & AI for Businesses",
+    title: "Web & App Development in Ahmedabad | Amex Technology",
     description:
       "We build websites, web and mobile apps and AI automations for businesses worldwide, and help customers find them online.",
   },

@@ -1,7 +1,7 @@
 import AppShowcase from "@/components/portfolio/AppShowcase";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, CalendarDays, Code2, Globe2, Smartphone, Sparkles, Workflow } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Code2, Globe2, Smartphone, Sparkles, Workflow } from "lucide-react";
 import { projects, projectsForCategoryGroup, categoryGroups, stackGroups } from "@/data/projects";
 import { blogPosts } from "@/data/blog";
 import {
@@ -45,17 +45,17 @@ export default function AgencyHome() {
       <section className={launch.hero}>
         <div className={`${s.wrap} ${launch.heroStage}`}>
           <div className={launch.heroCopy}>
-            <p className={launch.heroKicker}><Sparkles size={14} aria-hidden="true" /> Custom software development</p>
+            <p className={launch.heroKicker}><Sparkles size={14} aria-hidden="true" /> Software development in Ahmedabad</p>
             <h1>
               <span>Build what&apos;s next.</span>
               <span>Make it <em>work.</em></span>
             </h1>
             <p className={launch.heroIntro}>
-              We design and build web platforms, mobile apps, and AI automations for founders launching new products and teams improving the way they work.
+              Our Ahmedabad team builds websites, mobile apps and AI tools for businesses in India and worldwide. Tell us what you need for a written quote.
             </p>
             <div className={launch.heroActions}>
-              <Link className={launch.goldButton} href="/contact#book">
-                <CalendarDays size={18} aria-hidden="true" /> Book a discovery call
+              <Link className={launch.goldButton} href="#start-project">
+                Get a free quote <ArrowRight size={18} aria-hidden="true" />
               </Link>
               <Link className={launch.heroSecondary} href="#featured-work">
                 Explore our work <ArrowUpRight size={17} aria-hidden="true" />

@@ -106,7 +106,7 @@ export default async function PlaybookPage() {
           <li>No prices, links or long pitches in the first message. End with one question.</li>
           <li>Stay under the daily limits shown on the Feed (protects the accounts from bans).</li>
           <li>Follow up once. If no answer, close it.</li>
-          <li>Skip: equity-only or &quot;no budget&quot;, &quot;free test task first&quot;, anyone pushing to Telegram/WhatsApp right away, crypto payments, and clients based in India, Pakistan or Bangladesh.</li>
+          <li>Skip: equity-only or &quot;no budget&quot;, &quot;free test task first&quot;, anyone pushing to Telegram/WhatsApp right away, or crypto payments. Evaluate local and international projects on fit and budget.</li>
           <li>Never share account passwords outside the password manager.</li>
         </ul>
       </section>

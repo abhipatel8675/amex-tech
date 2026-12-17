@@ -29,15 +29,28 @@ const STATUS_META = {
 function OrderRow({ order, onUpdate }: { order: Order; onUpdate: (id: string, status: string, url: string) => Promise<void> }) {
   const [status, setStatus] = useState(order.status);
   const [deliverableUrl, setDeliverableUrl] = useState(order.deliverable_url || "");
+  const [notice, setNotice] = useState("");
   const [saving, setSaving] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const s = STATUS_META[status];
   const Icon = s.icon;
 
   const save = async () => {
+    const url = deliverableUrl.trim();
+    if (url && (!URL.canParse(url) || new URL(url).protocol !== "https:")) {
+      setNotice("Use a valid HTTPS link.");
+      return;
+    }
+    setNotice("");
     setSaving(true);
-    await onUpdate(order.id, status, deliverableUrl);
-    setSaving(false);
+    try {
+      await onUpdate(order.id, status, url);
+      setNotice("Changes saved.");
+    } catch {
+      setNotice("Could not save this order. Refresh and try again.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -77,8 +90,8 @@ function OrderRow({ order, onUpdate }: { order: Order; onUpdate: (id: string, st
             <div>
               <label className="text-xs text-slate-600 mb-1.5 block">Update Status</label>
               <select
-                value={status}
-                onChange={(e) => setStatus(e.target.value as typeof status)}
+                disabled={saving} value={status}
+                onChange={(e) => { setNotice(""); setStatus(e.target.value as typeof status); }}
                 className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-[#B8860B]/50"
               >
                 {STATUSES.map((s) => (
@@ -89,8 +102,8 @@ function OrderRow({ order, onUpdate }: { order: Order; onUpdate: (id: string, st
             <div>
               <label className="text-xs text-slate-600 mb-1.5 block">Deliverable URL (GitHub / Drive / Live)</label>
               <input
-                value={deliverableUrl}
-                onChange={(e) => setDeliverableUrl(e.target.value)}
+                disabled={saving} value={deliverableUrl}
+                onChange={(e) => { setNotice(""); setDeliverableUrl(e.target.value); }}
                 placeholder="https://github.com/..."
                 className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2.5 text-sm text-slate-900 placeholder:text-[#3f3f3f] focus:outline-none focus:border-[#B8860B]/50"
               />
@@ -106,7 +119,8 @@ function OrderRow({ order, onUpdate }: { order: Order; onUpdate: (id: string, st
             >
               {saving ? "Saving..." : "Save Changes"}
             </button>
-            {order.deliverable_url && (
+            {notice && <span role="status" className="text-sm">{notice}</span>}
+            {order.deliverable_url?.startsWith("https://") && (
               <a href={order.deliverable_url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-sm text-slate-600 hover:text-slate-900 transition-colors">
                 <ExternalLink className="w-4 h-4" /> View Deliverable
               </a>
@@ -124,7 +138,8 @@ export default function DevDashboard({ orders }: { orders: Order[] }) {
 
   const updateOrder = async (id: string, status: string, deliverableUrl: string) => {
     const supabase = createClient();
-    await supabase.from("orders").update({ status, deliverable_url: deliverableUrl || null }).eq("id", id);
+    const { error } = await supabase.from("orders").update({ status, deliverable_url: deliverableUrl || null }).eq("id", id).select("id").single();
+    if (error) throw error;
     router.refresh();
   };
 

@@ -117,7 +117,9 @@ const addDays = (days: number) => pacificDay(new Date(Date.now() + days * 864000
 
 export async function markSent(id: string, finalText: string | null): Promise<{ error?: string }> {
   const { db, user } = await requireTeam();
+  if (!finalText?.trim()) return { error: "Enter the message you sent." };
   const p = await getProspect(db, id);
+  if (p.status !== "new") return { error: "This prospect has already been handled." };
   const s = await loadSettings(db);
   const cap = s.dailyCaps[p.platform];
   if (cap) {
@@ -180,7 +182,7 @@ export async function setProspectStatus(id: string, status: "skipped" | "new" | 
 
 export async function saveDraft(id: string, draft: string): Promise<{ error?: string }> {
   const { db } = await requireTeam();
-  const { error } = await db.from("prospects").update({ draft: clean(draft, 2000) }).eq("id", id);
+  const { error } = await db.from("prospects").update({ draft: clean(draft, 2000) }).eq("id", id).eq("status", "new").select("id").single();
   return error ? { error: error.message } : {};
 }
 

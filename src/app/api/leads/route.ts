@@ -1,8 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { saveLead } from "@/lib/leads";
 
-// The /contact form posts to Web3Forms from the browser, then copies the
-// submission here so it lands in the leads pipeline too.
+// Store inquiries independently of the email notification provider.
 
 const WINDOW_MS = 60 * 60 * 1000;
 const MAX_PER_IP = 10;
@@ -29,14 +28,18 @@ export async function POST(req: NextRequest) {
   const email = typeof body.email === "string" ? body.email.trim() : "";
   if (!EMAIL_RE.test(email)) return NextResponse.json({ error: "Invalid email." }, { status: 400 });
 
-  await saveLead({
+  if (typeof body.name !== "string" || !body.name.trim() || typeof body.message !== "string" || !body.message.trim() || email.length > 200)
+    return NextResponse.json({ error: "Missing contact details." }, { status: 400 });
+  const saved = await saveLead({
+    meta: { form_page: body.page === "/" ? "/" : "/contact" },
     source: "contact_form",
     name: body.name as string,
     email,
+    phone: body.phone as string,
     company: body.company as string,
     service: body.service as string,
     budget: body.budget as string,
     message: body.message as string,
   });
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ ok: saved }, { status: saved ? 200 : 503 });
 }

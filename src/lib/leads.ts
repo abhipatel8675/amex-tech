@@ -33,9 +33,9 @@ const clip = (v: unknown, max: number) =>
   typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null;
 
 // Best-effort: a lead that fails to save must never break the form that sent it.
-export async function saveLead(lead: NewLead): Promise<void> {
+export async function saveLead(lead: NewLead): Promise<boolean> {
   const db = leadsDb();
-  if (!db) return;
+  if (!db) return false;
   try {
     const { error } = await db.from("leads").insert({
       source: lead.source,
@@ -54,7 +54,9 @@ export async function saveLead(lead: NewLead): Promise<void> {
       meta: lead.meta ?? {},
     });
     if (error) console.error("saveLead:", error.message);
+    return !error;
   } catch (err) {
     console.error("saveLead:", err);
+    return false;
   }
 }

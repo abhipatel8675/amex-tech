@@ -67,7 +67,7 @@ function ScorePill({ score }: { score: number | null }) {
 }
 
 function ProspectCard({ p, view, fresh, onDone, isDev }: { p: Prospect; view: FeedView; fresh: boolean; onDone: (msg?: string) => void; isDev: boolean }) {
-  const [draft, setDraft] = useState(p.draft ?? "");
+  const [draft, setDraft] = useState(view === "followup" ? "Is this project still open? I can share a short outline of the first step if that would help." : p.draft ?? "");
   const [expanded, setExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
   const [note, setNote] = useState("");
@@ -84,12 +84,21 @@ function ProspectCard({ p, view, fresh, onDone, isDev }: { p: Prospect; view: Fe
 
   const copyAndOpen = async () => {
     try {
-      await navigator.clipboard.writeText(draft);
+      setErr(null);
+      await navigator.clipboard.writeText(draft.trim());
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
-    } catch {}
+    } catch {
+      setErr("Copy failed. Select the message and copy it manually before opening the post.");
+      return;
+    }
     window.open(p.url, "_blank", "noopener,noreferrer");
-    if (draft !== (p.draft ?? "")) void saveDraft(p.id, draft);
+    if (view === "new" && draft !== (p.draft ?? "")) {
+      try {
+        const result = await saveDraft(p.id, draft);
+        if (result.error) setErr(result.error);
+      } catch { setErr("Copied, but saving the draft failed. Keep a copy."); }
+    }
   };
 
   const body = [p.title, p.body].filter(Boolean).join("\n\n");
@@ -133,9 +142,10 @@ function ProspectCard({ p, view, fresh, onDone, isDev }: { p: Prospect; view: Fe
       {(view === "new" || view === "followup") && (
         <div className="mt-4">
           <label className="text-xs font-medium text-slate-600" htmlFor={`d-${p.id}`}>
-            {view === "followup" ? "Your first message (send a short, friendly nudge in the same thread)" : "Reply (edit before sending)"}
+            {view === "followup" ? "Follow-up draft (paste into the original thread)" : "Reply (edit before sending)"}
           </label>
-          <textarea id={`d-${p.id}`} value={draft} onChange={(e) => setDraft(e.target.value)} rows={4} className={`${inputCls} w-full mt-1`} placeholder={p.status === "new" && !p.draft ? "No draft yet. Write one or click Redraft." : ""} />
+          {view === "followup" && p.draft && <p className="my-2 text-xs text-slate-500">Original message · {p.draft}</p>}
+          <textarea maxLength={2000} id={`d-${p.id}`} value={draft} onChange={(e) => setDraft(e.target.value)} rows={4} className={`${inputCls} w-full mt-1`} placeholder={p.status === "new" && !p.draft ? "No draft yet. Write one or click Redraft." : ""} />
         </div>
       )}
       {view !== "new" && view !== "followup" && p.draft && <p className="mt-3 text-xs text-slate-500 whitespace-pre-wrap border-l-2 border-slate-200 pl-3">{p.draft}</p>}
@@ -149,7 +159,7 @@ function ProspectCard({ p, view, fresh, onDone, isDev }: { p: Prospect; view: Fe
 
       <footer className="mt-4 flex flex-wrap gap-2">
         {(view === "new" || view === "followup") && (
-          <button onClick={copyAndOpen} className="flex items-center gap-1.5 text-sm font-semibold text-white px-3.5 py-2 rounded-lg" style={{ background: "linear-gradient(135deg, #B8860B, #9C7208)" }}>
+          <button disabled={pending || !draft.trim()} onClick={copyAndOpen} className="flex items-center gap-1.5 text-sm font-semibold text-white px-3.5 py-2 rounded-lg" style={{ background: "linear-gradient(135deg, #B8860B, #9C7208)" }}>
             {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />} {copied ? "Copied, now paste & send" : "Copy + open post"}
           </button>
         )}
@@ -160,8 +170,8 @@ function ProspectCard({ p, view, fresh, onDone, isDev }: { p: Prospect; view: Fe
         )}
         {view === "new" && (
           <>
-            <button disabled={pending} onClick={() => run(() => markSent(p.id, draft), "Marked as sent")} className="flex items-center gap-1.5 text-sm text-slate-700 border border-slate-200 px-3 py-2 rounded-lg hover:bg-slate-50 disabled:opacity-50">
-              <Send className="w-4 h-4" /> Mark sent
+            <button disabled={pending || !draft.trim()} onClick={() => run(() => markSent(p.id, draft), "Marked as sent")} className="flex items-center gap-1.5 text-sm text-slate-700 border border-slate-200 px-3 py-2 rounded-lg hover:bg-slate-50 disabled:opacity-50">
+              <Send className="w-4 h-4" /> I sent this
             </button>
             <button disabled={pending} onClick={() => run(() => setProspectStatus(p.id, "skipped"))} className="flex items-center gap-1.5 text-sm text-slate-500 px-3 py-2 rounded-lg hover:bg-slate-50 disabled:opacity-50">
               <SkipForward className="w-4 h-4" /> Skip
@@ -339,7 +349,7 @@ export default function ProspectFeed({ isDev }: { isDev: boolean }) {
 
       <div className="space-y-3">
         {items.map((p) => (
-          <ProspectCard key={p.id} p={p} view={q.view} fresh={fresh.has(p.id)} isDev={isDev} onDone={done} />
+          <ProspectCard key={q.view + p.id} p={p} view={q.view} fresh={fresh.has(p.id)} isDev={isDev} onDone={done} />
         ))}
         {loaded && !items.length && !error && (
           <p className="text-sm text-slate-500 bg-white border border-dashed border-slate-300 rounded-xl p-8 text-center">

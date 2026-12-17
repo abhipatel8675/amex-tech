@@ -1,4 +1,5 @@
 export const dynamic = "force-dynamic";
+import Link from "next/link";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Send, MessageSquareReply, AlertTriangle, UserX, Clock, Ban } from "lucide-react";
@@ -46,7 +47,7 @@ export default async function OutreachPage() {
   const bounced = count("bounced");
 
   const stats = [
-    { label: "Emailed", value: emailed.length, sub: `${count("new")} waiting to send`, icon: Send, color: "#0f172a" },
+    { label: "Emailed", value: emailed.length, sub: `${count("new")} marked new`, icon: Send, color: "#0f172a" },
     { label: "Replied", value: replied, sub: `${pct(replied, emailed.length)} reply rate`, icon: MessageSquareReply, color: "#16a34a" },
     { label: "Bounced", value: bounced, sub: `${pct(bounced, emailed.length)} (keep under 2%)`, icon: AlertTriangle, color: bounced / Math.max(1, emailed.length) > 0.02 ? "#dc2626" : "#64748b" },
     { label: "Opted out", value: count("optout"), sub: pct(count("optout"), emailed.length), icon: UserX, color: "#64748b" },
@@ -69,16 +70,26 @@ export default async function OutreachPage() {
       <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
         <div>
           <h1 className="text-3xl font-bold mb-1">Outreach</h1>
-          <p className="text-slate-600">Cold email results, updated automatically after every run.</p>
+          <p className="text-slate-600">Last reported activity. Delivery and inbox placement are not tracked.</p>
         </div>
         {snap && (
           <div className="text-right text-sm">
-            <p className={`font-semibold ${snap.enabled ? "text-emerald-700" : "text-amber-700"}`}>Sending {snap.enabled ? "on" : "paused"}</p>
+            <p className={`font-semibold ${snap.enabled ? "text-emerald-700" : "text-amber-700"}`}>At last sync · Sending {snap.enabled ? "on" : "paused"}</p>
             <p className="text-slate-500 flex items-center gap-1 justify-end"><Clock className="w-3.5 h-3.5" /> Updated {new Date(snap.synced_at).toLocaleString("en-US", { timeZone: "America/Los_Angeles", dateStyle: "medium", timeStyle: "short" })}</p>
           </div>
         )}
       </div>
 
+      <div className="mb-5 flex flex-wrap gap-4 font-semibold text-sm text-[#795707]">
+        <Link href="/dashboard/dev/cold-leads">Review cold leads →</Link>
+        <Link href="/dashboard/dev/queue">Open email queue →</Link>
+      </div>
+      {snap && day(snap.synced_at) < days[days.length - 2] && (
+        <p role="alert" className="mb-4 rounded-xl bg-amber-50 p-4 text-amber-900">This report is over a day old. Check the live email queue before relying on these counts.</p>
+      )}
+      {snap && bounced / Math.max(emailed.length,1) >= 0.02 && (
+        <p className="mb-5 rounded-xl bg-amber-50 p-4 text-amber-900">Review bounced addresses and check the latest inbox sync before resuming outreach. A bounce is a failed delivery, not a spam report.</p>
+      )}
       {!snap ? (
         <div className={`${card} text-slate-600`}>No outreach data yet. It appears after the next outreach run.</div>
       ) : (

@@ -114,6 +114,10 @@ function ContactFormFields({
     e.preventDefault();
     if (loading) return;
     setError("");
+    if (!form.name.trim() || !form.message.trim()) {
+      setError("Please include your name and a short project description.");
+      return;
+    }
     if (designPreview) {
       setSuccess(true);
       return;
@@ -131,35 +135,31 @@ function ContactFormFields({
       .filter(Boolean)
       .join("\n\n");
     try {
-      const res = await fetch("https://api.web3forms.com/submit", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      const page = window.location.pathname;
+      const submit = async (url: string, payload: Record<string, string>, flag: "ok" | "success") => {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: AbortSignal.timeout(12000),
+          keepalive: true,
+          body: JSON.stringify(payload),
+        });
+        return res.ok && (await res.json())[flag] === true;
+      };
+      const details = { name: form.name.trim(), email: form.email.trim(), service: form.service, message: fullMessage };
+      const [stored, notified] = await Promise.all([
+        submit("/api/leads", {
+          ...details, page, company: form.company, phone: form.phone, budget: form.budget || form.size,
+        }, "ok").catch(() => false),
+        submit("https://api.web3forms.com/submit", {
+          ...details,
           access_key: "6f0ed673-ac8c-4571-b8a1-e02c9fa3773e",
           subject: `New inquiry from ${form.name} — ${form.service || "Not specified"}`,
           from_name: form.name,
           replyto: form.email,
-          name: form.name,
-          email: form.email,
-          service: form.service || "Not specified",
-          message: fullMessage,
-        }),
-      });
-      const data = await res.json();
-      if (!data.success) throw new Error(data.message);
-      // Copy into the leads pipeline; never block the visitor on it.
-      fetch("/api/leads", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: form.name,
-          email: form.email,
-          company: form.company,
-          service: form.service,
-          budget: form.budget || form.size,
-          message: fullMessage,
-        }),
-      }).catch(() => {});
+        }, "success").catch(() => false),
+      ]);
+      if (!stored && !notified) throw new Error("Submission failed");
       setSuccess(true);
       // GA4 conversion tracking
       const w =
@@ -170,6 +170,8 @@ function ContactFormFields({
         w.gtag("event", "generate_lead", {
           event_category: "contact",
           event_label: form.service,
+          form_page: page,
+          delivery: stored && notified ? "both" : stored ? "dashboard" : "email",
         });
       }
     } catch {
@@ -245,26 +247,6 @@ function ContactFormFields({
         </div>
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-2">
-        <div>
-          <label
-            htmlFor="contact-company"
-            className="block text-sm font-medium text-[#111111] mb-2.5"
-          >
-            Company / Project Name
-          </label>
-          <input
-            id="contact-company"
-            name="company"
-            autoComplete="organization"
-            aria-label="Company or project name"
-            value={form.company}
-            onChange={set("company")}
-            placeholder="Acme Inc. (optional)"
-            className={inputCls}
-          />
-        </div>
-
         <div>
           <label
             htmlFor="contact-service"
@@ -290,7 +272,50 @@ function ContactFormFields({
             ))}
           </select>
         </div>
+      <div>
+        <label
+          htmlFor="contact-message"
+          className="block text-sm font-medium text-[#111111] mb-2.5"
+        >
+          Project Details <span className="text-[#7A5807]">*</span>
+        </label>
+        <textarea
+          id="contact-message"
+          name="message"
+          required
+          rows={4}
+          maxLength={3000}
+          aria-label="Project details"
+          value={form.message}
+          onChange={set("message")}
+          placeholder="A sentence is enough. For example, I need a website where customers can request a quote."
+          className={`${inputCls} resize-none`}
+        />
       </div>
+
+      <details className="rounded-lg border border-[#ded9cb] px-4 py-3">
+        <summary className="cursor-pointer font-medium text-[#111111]">
+          Add company, phone, budget or timing <span className="font-normal text-[#625e52]">(optional)</span>
+        </summary>
+        <div className="mt-5 grid gap-5">
+        <div>
+          <label
+            htmlFor="contact-company"
+            className="block text-sm font-medium text-[#111111] mb-2.5"
+          >
+            Company / Project Name
+          </label>
+          <input
+            id="contact-company"
+            name="company"
+            autoComplete="organization"
+            aria-label="Company or project name"
+            value={form.company}
+            onChange={set("company")}
+            placeholder="Acme Inc. (optional)"
+            className={inputCls}
+          />
+        </div>
 
       <div>
         <label htmlFor="contact-phone" className="block text-sm font-medium text-[#111111] mb-2.5">
@@ -309,32 +334,6 @@ function ContactFormFields({
         />
       </div>
 
-      <div>
-        <label
-          htmlFor="contact-message"
-          className="block text-sm font-medium text-[#111111] mb-2.5"
-        >
-          Project Details <span className="text-[#7A5807]">*</span>
-        </label>
-        <textarea
-          id="contact-message"
-          name="message"
-          required
-          rows={4}
-          maxLength={3000}
-          aria-label="Project details"
-          value={form.message}
-          onChange={set("message")}
-          placeholder="Tell us what you're building — the problem you're solving, key features, tech constraints, and your timeline..."
-          className={`${inputCls} resize-none`}
-        />
-      </div>
-
-      <details className="rounded-lg border border-[#ded9cb] px-4 py-3">
-        <summary className="cursor-pointer font-medium text-[#111111]">
-          Add budget, timing or a brief <span className="font-normal text-[#625e52]">(optional)</span>
-        </summary>
-        <div className="mt-5 grid gap-5">
           <div className="grid gap-4 sm:grid-cols-2">
             <label htmlFor="contact-budget" className="grid gap-2 text-sm font-medium">
               Budget (USD)
