@@ -13,7 +13,7 @@ export default async function SourcesHub(){
   const admin=user.role==="dev";
   const db=leadsDb();
   const settings=db?await loadSettings(db):null;
-  const feed=admin?"/dashboard/dev/prospecting":"/dashboard/sales";
+  const feed="/dashboard/sales";
   const channels={
     x:["X / Twitter",officialX()?xConfigured():apifyConfigured(),officialX()?"Official recent search. Set the spending limit in X.":"Apify selected. Official recent search is available with a developer account."],
     reddit:["Reddit",redditConfigured(),"Commercial approval and OAuth credentials required. Check community rules before replying."],
@@ -32,8 +32,8 @@ export default async function SourcesHub(){
     ["Review emails","Approve a batch","Read up to 10 messages together. Only approved drafts can be scheduled.","/dashboard/dev/queue?tab=drafts"],
     ["Inquiries","Follow up","Check website forms, bookings and email replies. Search by campaign.","/dashboard/dev/leads"]
   ]:[
-    ["Social prospects","Find a request","Check the original post and whether it is still open.",feed],
-    ["Quick add","Save an opportunity","Use a public project link and a short description.","/dashboard/sales/add"],
+    ["Buyer requests","Find a request","Check the original post and whether it is still open.",feed],
+    ["Add request","Save an opportunity","Use a public project link and a short description.","/dashboard/sales/add"],
     ["Playbook","Prepare a reply","Check the team guidance before replying on the original platform.","/dashboard/sales/playbook"]
   ];
   return <main className="max-w-6xl mx-auto px-4 sm:px-7 py-8 space-y-7">

@@ -7,6 +7,16 @@ import { LayoutDashboard, Users, Mail, Package, LogOut, Radar, BookOpen, PlusCir
 import Logo from "@/components/ui/Logo";
 import { createClient } from "@/lib/supabase/client";
 
+const salesMenu = {
+  title: "Sales",
+  links: [
+    { href: "/dashboard/sales", label: "Buyer requests", icon: Radar },
+    { href: "/dashboard/sales/add", label: "Add request", icon: PlusCircle },
+    { href: "/dashboard/sales/sources", label: "Lead sources", icon: ContactRound },
+    { href: "/dashboard/sales/playbook", label: "Playbook", icon: BookOpen },
+  ],
+};
+
 const GROUPS = {
   dev: [
     { title: "Workspace", links: [
@@ -14,25 +24,17 @@ const GROUPS = {
       { href: "/dashboard/dev/leads", label: "Inquiries", icon: Users },
       { href: "/dashboard/dev/orders", label: "Orders", icon: Package },
     ] },
-    { title: "Outbound sales", links: [
-      { href: "/dashboard/dev/sources", label: "Lead sources", icon: BookOpen },
-      { href: "/dashboard/dev/prospecting", label: "Social prospects", icon: Radar },
+    salesMenu,
+    { title: "Email", links: [
       { href: "/dashboard/dev/cold-leads", label: "Cold leads", icon: ContactRound },
       { href: "/dashboard/dev/queue", label: "Review emails", icon: Mail },
       { href: "/dashboard/dev/outreach", label: "Outreach results", icon: ChartNoAxesCombined },
     ] },
     { title: "Settings", links: [
-      { href: "/dashboard/dev/prospecting/settings", label: "Prospect settings", icon: Settings },
+      { href: "/dashboard/dev/prospecting/settings", label: "Search settings", icon: Settings },
     ] },
   ],
-  sales: [
-    { title: "Sales workspace", links: [
-      { href: "/dashboard/sales/sources", label: "Lead sources", icon: BookOpen },
-      { href: "/dashboard/sales", label: "Social prospects", icon: Radar },
-      { href: "/dashboard/sales/add", label: "Quick add", icon: PlusCircle },
-      { href: "/dashboard/sales/playbook", label: "Playbook", icon: BookOpen },
-    ] },
-  ],
+  sales: [salesMenu],
 };
 
 export default function DevShell({ children, variant = "dev" }: { children: React.ReactNode; variant?: "dev" | "sales" }) {
@@ -41,8 +43,10 @@ export default function DevShell({ children, variant = "dev" }: { children: Reac
   const router = useRouter();
   const drawer = useRef<HTMLDialogElement>(null);
   const close = () => drawer.current?.close();
+  const selectedPath = pathname === "/dashboard/dev/prospecting" ? "/dashboard/sales"
+    : pathname === "/dashboard/dev/sources" ? "/dashboard/sales/sources" : pathname;
   const current = groups.flatMap(group => group.links)
-    .filter(link => pathname === link.href || pathname.startsWith(link.href + "/"))
+    .filter(link => selectedPath === link.href || selectedPath.startsWith(link.href + "/"))
     .sort((a, b) => b.href.length - a.href.length)[0];
 
   useEffect(() => {
@@ -65,7 +69,7 @@ export default function DevShell({ children, variant = "dev" }: { children: Reac
         <Link href="/" onClick={close} aria-label="Amex Technology home"><Logo markSize={32} textClassName="text-base" /></Link>
         <button onClick={close} className="rounded-lg p-2 hover:bg-slate-100 lg:hidden" aria-label="Close menu"><X size={20} /></button>
       </div>
-      <nav className="flex-1 space-y-7 px-3 py-6" aria-label="Dashboard pages">
+      <nav className="flex-1 space-y-4 px-3 py-4" aria-label="Dashboard pages">
         {groups.map(group => (
           <section key={group.title}>
             <h2 className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">{group.title}</h2>
@@ -75,7 +79,7 @@ export default function DevShell({ children, variant = "dev" }: { children: Reac
                 return (
                   <li key={href}>
                     <Link href={href} onClick={close} aria-current={active ? "page" : undefined}
-                      className={"flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-amber-700 " +
+                      className={"flex min-h-11 lg:min-h-9 items-center gap-3 rounded-xl px-3 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-amber-700 " +
                         (active ? "bg-[#fbf2da] font-semibold text-[#72500b]" : "font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-950")}>
                       <Icon size={18} aria-hidden="true" />{label}
                       {active && <span className="ml-auto size-1.5 rounded-full bg-[#a5760e]" />}
