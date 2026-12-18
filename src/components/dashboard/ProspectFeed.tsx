@@ -25,7 +25,7 @@ const VIEWS: { id: FeedView; label: string }[] = [
   { id: "replied", label: "Replied" },
   { id: "skipped", label: "Skipped / closed" },
 ];
-const AGES = [{ h: 1, label: "1h" }, { h: 6, label: "6h" }, { h: 24, label: "24h" }, { h: 72, label: "3 days" }];
+const AGES = [{ h: 1, label: "1h" }, { h: 2, label: "2h" }, { h: 6, label: "6h" }, { h: 24, label: "24h" }, { h: 72, label: "3 days" }];
 
 const inputCls = "bg-white border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-[#B8860B]/50";
 
@@ -501,8 +501,17 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
         <span className="text-xs text-slate-600">{visible.length} of {items.length} loaded</span>
       </div>}
       {q.platform==="craigslist" && <aside className="mb-4 rounded-xl border border-slate-200 bg-white p-4 text-sm">
-        <strong>Craigslist · Team bookmarks</strong>
-        <p className="my-2">Check availability on the original listing. Live searches open on Craigslist. Saved searches can send email alerts. Refresh updates team records only.</p>
+        <strong>Craigslist · Search alerts and bookmarks</strong>
+        <div className="my-2 rounded-lg bg-slate-50 p-3">
+          <strong>Zoho inbox · every 2 hours</strong>
+          <p>{!stats?.alerts?.checkedAt?"Waiting for the first scheduled check.":<>
+            Last check {new Date(stats.alerts.checkedAt).toLocaleString()} · {stats.alerts.ok?
+            <>{stats.alerts.count} alert emails in the past week{stats.alerts.latest?" · Latest received "+new Date(stats.alerts.latest).toLocaleString():""}</>:
+            "Mailbox check failed. Check Zoho IMAP access."}
+          </>}</p>
+          <p>Enable email alerts once for each saved search using the connected company inbox. Open the emails for new results. The list below contains team bookmarks only.</p>
+          <a className="underline" href="https://mail.zoho.in/" target="_blank" rel="noopener noreferrer">Open Zoho Mail ↗</a>
+        </div>
         {(q.view==="new"||q.view==="shortlist")&&<select aria-label="Filter saved locations" className={inputCls} value={area} onChange={e=>setArea(e.target.value)}>
           <option value="all">All locations</option><option value="la">Los Angeles area</option><option value="ca">California</option>
         </select>}

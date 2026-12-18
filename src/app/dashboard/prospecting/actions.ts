@@ -42,6 +42,7 @@ export type FeedStats = {
   repliedToday: number;
   skippedToday: number;
   followUpsDue: number;
+  alerts: ProspectSettings["alerts"];
   waitingForAi: number;
   apifySpend: number;
   apifyBudget: number;
@@ -106,6 +107,7 @@ export async function listProspects(q: FeedQuery): Promise<{ items: Prospect[]; 
   return {
     items: (data as Prospect[]) ?? [],
     stats: {
+      alerts: s.alerts,
       todayFound: found.count ?? 0,
       sentToday,
       caps: s.dailyCaps,
