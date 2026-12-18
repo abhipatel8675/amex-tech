@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { ExternalLink, Copy, Check, Send, SkipForward, RefreshCw, MessageSquareReply, Clock, Volume2, VolumeX, Sparkles, UserRound, Undo2, Ban } from "lucide-react";
+import { analyzeRequest, REQUESTS } from "@/lib/prospects/intent";
 import { dmStarter } from "@/lib/salesDrafts";
 import { PLATFORM_LABEL, PLATFORM_COLOR, PLATFORMS, type Platform, type Prospect } from "@/lib/prospects/types";
 import {
@@ -68,7 +69,9 @@ function ScorePill({ score }: { score: number | null }) {
 }
 
 function ProspectCard({ p, view, fresh, onDone, isDev }: { p: Prospect; view: FeedView; fresh: boolean; onDone: (msg?: string) => void; isDev: boolean }) {
-  const starter = dmStarter([p.title, p.body].join(" "));
+  const text = [p.title,p.body].join("\n");
+  const match = analyzeRequest(text,p.platform==="jobboard");
+  const starter = match.blocked || p.ai?.is_buyer===false ? "" : match.draft || dmStarter(text);
   const [draft, setDraft] = useState(view === "followup" ? "Is this project still open? I can share a short outline of the first step if that would help." : p.draft || starter);
   const [expanded, setExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -112,6 +115,7 @@ function ProspectCard({ p, view, fresh, onDone, isDev }: { p: Prospect; view: Fe
       <header className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
         {fresh && <span className="font-bold text-[#7A5807] bg-[#B8860B]/15 px-2 py-0.5 rounded-full">NEW</span>}
         <span className="font-semibold px-2 py-0.5 rounded-full text-white" style={{ background: color }}>{PLATFORM_LABEL[p.platform]}</span>
+        <strong className="text-slate-800">{match.service}</strong>
         {p.community && <span>{p.community}</span>}
         {p.author && (
           <span className="flex items-center gap-1">
@@ -147,7 +151,7 @@ function ProspectCard({ p, view, fresh, onDone, isDev }: { p: Prospect; view: Fe
             {view === "followup" ? "Follow-up draft (paste into the original thread)" : "Reply (edit before sending)"}
           </label>
           {view === "followup" && p.draft && <p className="my-2 text-xs text-slate-500">Original message · {p.draft}</p>}
-          {view === "new" && starter && draft === starter && <p className="mt-2 text-xs text-amber-800">DM template · personalize it for this request and check that direct messages are welcome.</p>}
+          {view === "new" && starter && draft === starter && <p className="mt-2 text-xs text-amber-800">Suggested reply · check the original post and personalize this before responding.</p>}
           <textarea maxLength={2000} id={`d-${p.id}`} value={draft} onChange={(e) => setDraft(e.target.value)} rows={4} className={`${inputCls} w-full mt-1`} placeholder={p.status === "new" && !p.draft ? "No draft yet. Write one or click Redraft." : ""} />
         </div>
       )}
@@ -216,6 +220,9 @@ function ProspectCard({ p, view, fresh, onDone, isDev }: { p: Prospect; view: Fe
 
 export default function ProspectFeed({ isDev }: { isDev: boolean }) {
   const [q, setQ] = useState<FeedQuery>({ view: "new", platform: "all", maxAgeHours: 24, minScore: 0 });
+  const [service,setService] = useState("");
+  const [term,setTerm] = useState("");
+  const [recent,setRecent] = useState(false);
   const [items, setItems] = useState<Prospect[]>([]);
   const [stats, setStats] = useState<FeedStats | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -271,6 +278,11 @@ export default function ProspectFeed({ isDev }: { isDev: boolean }) {
     void load();
   };
 
+  const visible = q.view!=="new" ? items : items.filter(p=>{
+    const text = [p.title,p.body,p.ai?.need,p.author,p.community].join(" ");
+    return (!service || analyzeRequest([p.title,p.body].join("\n")).service===service) && text.toLowerCase().includes(term.trim().toLowerCase());
+  });
+  if (recent && q.view==="new") visible.sort((a,b)=>Date.parse(b.posted_at??b.created_at)-Date.parse(a.posted_at??a.created_at));
   const capLine = stats
     ? (["reddit", "x", "linkedin", "hn", "bluesky", "jobboard"] as Platform[])
         .filter((p) => stats.caps[p])
@@ -282,8 +294,8 @@ export default function ProspectFeed({ isDev }: { isDev: boolean }) {
     <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6">
       <div className="flex flex-wrap items-end justify-between gap-3 mb-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Prospecting</h1>
-          <p className="text-sm text-slate-500">People asking for a developer right now. Reply fast, reply personal. Updates every 15 seconds.</p>
+          <h1 className="text-2xl font-bold text-slate-900">Buyer requests</h1>
+          <p className="text-sm text-slate-500">Worldwide · Review the original request and send your reply on the source platform. This page never sends messages.</p>
         </div>
         <button
           onClick={() => { const next = !sound; setSound(next); writePref("prospect-sound", next ? "on" : "off"); if (next) beep(); }}
@@ -294,10 +306,19 @@ export default function ProspectFeed({ isDev }: { isDev: boolean }) {
         </button>
       </div>
 
+      <section className="mb-5 bg-slate-950 text-white p-5 rounded-2xl">
+        <h2 className="font-semibold">Find LinkedIn requests manually</h2>
+        <p className="text-sm text-slate-300 mt-1 mb-3">Search recent posts in LinkedIn. Save a relevant public link and request text here for scoring and a suggested reply.</p>
+        <div className="flex flex-wrap gap-2 text-sm">
+          {["web developer","GoHighLevel","app developer","Shopify","AI chatbot"].map(skill=>
+            <a key={skill} target="_blank" rel="noreferrer" className="px-3 py-2 bg-white/10 rounded-lg hover:bg-white/20" href={"https://www.linkedin.com/search/results/content/?"+new URLSearchParams({keywords:'("looking for" OR "need" OR "hiring") "'+skill+'"',sortBy:'"date_posted"'})}>{skill} ↗</a>)}
+          <a href="/dashboard/sales/add" className="px-3 py-2 bg-amber-300 text-slate-900 rounded-lg font-semibold">+ Save a request</a>
+        </div>
+      </section>
       {stats && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
           {[
-            { label: "Found today", value: stats.todayFound, sub: stats.waitingForAi ? `${stats.waitingForAi} being screened` : "screened by AI" },
+            { label: "Found today", value: stats.todayFound, sub: stats.waitingForAi ? `${stats.waitingForAi} being screened` : "across sources" },
             { label: "Sent today", value: Object.values(stats.sentToday).reduce((a, b) => a + (b ?? 0), 0), sub: capLine || "no caps set" },
             { label: "Replies today", value: stats.repliedToday, sub: `${stats.skippedToday} skipped` },
             { label: "Follow-ups due", value: stats.followUpsDue, sub: isDev ? `Apify $${stats.apifySpend.toFixed(2)} / $${stats.apifyBudget}` : "check the Follow up tab" },
@@ -348,15 +369,25 @@ export default function ProspectFeed({ isDev }: { isDev: boolean }) {
         </button>
       </div>
 
+      {q.view==="new" && <div className="flex flex-wrap gap-2 items-center mb-4">
+        <input aria-label="Search requests" placeholder="Search loaded requests" value={term} onChange={e=>setTerm(e.target.value)} className={inputCls+" min-w-0 max-w-full"}/>
+        <select aria-label="Service" value={service} onChange={e=>setService(e.target.value)} className={inputCls}>
+          <option value="">All services</option>{[...REQUESTS.map(r=>r[0]),"Other"].map(s=><option key={s}>{s}</option>)}
+        </select>
+        <select aria-label="Sort requests" value={recent?"recent":"score"} onChange={e=>setRecent(e.target.value==="recent")} className={inputCls}>
+          <option value="score">Best match first</option><option value="recent">Newest first</option>
+        </select>
+        <span className="text-xs text-slate-600">{visible.length} of {items.length} loaded</span>
+      </div>}
       {error && <p className="mb-4 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg p-3">{error}</p>}
 
       <div className="space-y-3">
-        {items.map((p) => (
+        {visible.map((p) => (
           <ProspectCard key={q.view + p.id} p={p} view={q.view} fresh={fresh.has(p.id)} isDev={isDev} onDone={done} />
         ))}
-        {loaded && !items.length && !error && (
+        {loaded && !visible.length && !error && (
           <p className="text-sm text-slate-500 bg-white border border-dashed border-slate-300 rounded-xl p-8 text-center">
-            {q.view === "new" ? "Nothing new right now. New posts appear here automatically; meanwhile, check the Playbook for manual searches." : "Nothing here yet."}
+            {q.view === "new" ? "No matches here yet. Try a different service or a wider time range." : "Nothing here yet."}
           </p>
         )}
       </div>

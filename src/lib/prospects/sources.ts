@@ -230,7 +230,7 @@ export async function fetchBluesky(queries: string[], sinceIso: string): Promise
 // ---------- Remote job boards (free feeds): contract / freelance / part-time dev roles ----------
 
 // Judged on the job title only: descriptions mention "AI" and "web" everywhere.
-const DEV_ROLE = /\b(developer|engineer|programmer|full[- ]?stack|front[- ]?end|back[- ]?end|react|next\.?js|node\.?js|python|django|ios|android|flutter|react native|wordpress|shopify|webflow)\b/i;
+const DEV_ROLE = /\b(go\s*high\s*level|ghl|automation specialist|seo specialist|web designer|chatbot|developer|engineer|programmer|full[- ]?stack|front[- ]?end|back[- ]?end|react|next\.?js|node\.?js|python|django|ios|android|flutter|react native|wordpress|shopify|webflow)\b/i;
 const NOT_DEV = /\b(trainer|annotat\w*|rater|transcri\w*|reviewer|tutor|writer|evaluator|labell?er|tester|data entry|support|sales|recruit\w*)\b/i;
 const NON_FULL_TIME = /\b(contract|contractor|freelanc\w*|part[- ]time|consult\w*|project[- ]based|hourly)\b/i;
 const clip = (t: string | null, n: number) => (t && t.length > n ? `${t.slice(0, n)}…` : t);

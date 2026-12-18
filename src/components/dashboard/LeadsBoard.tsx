@@ -2,6 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { Plus, Search, Mail, Phone, Globe, CalendarClock, DollarSign, Inbox, Trophy, Flame, Trash2, ChevronLeft, ChevronRight, CreditCard, Copy, Check, MessageCircle } from "lucide-react";
+import { PLATFORM_LABEL, PLATFORMS, type Platform } from "@/lib/prospects/types";
 import { LEAD_STATUSES, LEAD_SOURCES, LEAD_SOURCE_LABEL as SOURCE_LABEL, type Lead, type LeadStatus } from "@/lib/leadTypes";
 import { updateLead, addLead, deleteLead, createLeadPaymentLink } from "@/app/dashboard/dev/leads/actions";
 import type { LeadPayment } from "@/lib/razorpay";
@@ -123,6 +124,22 @@ function PaymentPanel({ lead }: { lead: Lead }) {
   );
 }
 
+function sourceOf(l:Lead){
+  const platform=l.meta?.platform as Platform;
+  if(l.source==="social" && PLATFORMS.includes(platform))return PLATFORM_LABEL[platform];
+  return SOURCE_LABEL[l.source]??l.source;
+}
+
+function boardOf(l:Lead){
+  if(l.meta?.platform!=="jobboard")return "";
+  const board=String(l.meta?.community??"").split(" · ")[0];
+  if(board)return board;
+  try{
+    const host = new URL(String(l.meta?.url)).hostname.replace(/^www\./,"");
+    return ({"remotive.com":"Remotive","weworkremotely.com":"We Work Remotely","remoteok.com":"RemoteOK"} as Record<string,string>)[host]??host;
+  }catch{return ""}
+}
+
 function LeadRow({ lead }: { lead: Lead }) {
   const [expanded, setExpanded] = useState(false);
   const due = lead.next_follow_up && OPEN.includes(lead.status) && lead.next_follow_up <= today();
@@ -136,7 +153,7 @@ function LeadRow({ lead }: { lead: Lead }) {
           <div className="min-w-0">
             <p className="font-semibold text-sm truncate">{title}{lead.service ? ` · ${lead.service}` : ""}</p>
             <p className="text-xs text-slate-600 truncate">
-              {SOURCE_LABEL[lead.source] ?? lead.source} {[lead.meta?.utm_source,lead.meta?.utm_campaign].filter(v=>typeof v==="string"&&v).join(" · ")}
+              {sourceOf(lead)} {[boardOf(lead),lead.meta?.utm_source,lead.meta?.utm_campaign].filter(v=>typeof v==="string"&&v).join(" · ")}
               {lead.company && lead.name ? ` · ${lead.name}` : ""}
               {lead.email ? ` · ${lead.email}` : ""}
             </p>
@@ -157,6 +174,8 @@ function LeadRow({ lead }: { lead: Lead }) {
           <div className="flex flex-wrap gap-4 text-sm">
             {lead.email && <a href={`mailto:${lead.email}`} className="flex items-center gap-1.5 text-slate-600 hover:text-slate-900"><Mail className="w-4 h-4" />{lead.email}</a>}
             {lead.phone && <a href={`tel:${lead.phone}`} className="flex items-center gap-1.5 text-slate-600 hover:text-slate-900"><Phone className="w-4 h-4" />{lead.phone}</a>}
+            {lead.source==="social" && typeof lead.meta?.url==="string" && /^https?:\/\//i.test(lead.meta.url) &&
+              <a href={lead.meta.url} target="_blank" rel="noopener noreferrer" className="text-sm underline font-semibold">Original post · {sourceOf(lead)}</a>}
             {lead.website && <a href={lead.website.startsWith("http") ? lead.website : `https://${lead.website}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-slate-600 hover:text-slate-900"><Globe className="w-4 h-4" />{lead.website}</a>}
             {lead.budget && <span className="flex items-center gap-1.5 text-slate-600"><DollarSign className="w-4 h-4" />Budget: {lead.budget}</span>}
           </div>
@@ -245,6 +264,7 @@ function AddLeadForm({ onDone }: { onDone: () => void }) {
 
 export default function LeadsBoard({ leads, loadError }: { leads: Lead[]; loadError: string | null }) {
   const [filter, setFilter] = useState<"all" | "due" | LeadStatus>("all");
+  const [source,setSource]=useState("");
   const [query, setQuery] = useState("");
   const [adding, setAdding] = useState(false);
   const [page, setPage] = useState(1);
@@ -264,9 +284,10 @@ export default function LeadsBoard({ leads, loadError }: { leads: Lead[]; loadEr
   }, [leads, t]);
 
   const q = query.trim().toLowerCase();
-  const filtered = leads
+  const bySource=leads.filter(l=>!source||sourceOf(l)===source);
+  const filtered = bySource
     .filter((l) => (filter === "all" ? true : filter === "due" ? isDue(l) : l.status === filter))
-    .filter((l) => !q || [l.name, l.company, l.email, l.phone, l.website, l.service, l.notes, l.source, SOURCE_LABEL[l.source], String(l.meta?.utm_source??""), String(l.meta?.utm_campaign??"")].some((v) => v?.toLowerCase().includes(q)));
+    .filter((l) => !q || [l.name, l.company, l.email, l.phone, l.website, l.service, l.notes, l.source, sourceOf(l), boardOf(l), SOURCE_LABEL[l.source], String(l.meta?.utm_source??""), String(l.meta?.utm_campaign??"")].some((v) => v?.toLowerCase().includes(q)));
   const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const current = Math.min(page, pages);
   const shown = filtered.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
@@ -310,6 +331,14 @@ export default function LeadsBoard({ leads, loadError }: { leads: Lead[]; loadEr
 
         {adding && <AddLeadForm onDone={() => setAdding(false)} />}
 
+        <label className="flex flex-wrap gap-3 mb-4 items-center text-sm font-medium">Inquiry source
+          <select aria-label="Inquiry source" className="rounded-lg bg-white border border-slate-300 p-2" value={source} onChange={e=>{setSource(e.target.value);setPage(1)}}>
+            <option value="">All sources ({leads.length})</option>
+            {Array.from(new Set(["Hacker News","Bluesky","Job board","LinkedIn",...leads.map(sourceOf)])).sort().map(label=>
+              <option value={label} key={label}>{label} ({leads.filter(l=>sourceOf(l)===label).length})</option>)}
+          </select>
+          <span className="text-slate-500 font-normal">Social requests appear here after you mark a reply.</span>
+        </label>
         <div className="relative mb-4">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input value={query} onChange={(e) => { setQuery(e.target.value); setPage(1); }} placeholder="Search contact, service, source or campaign…" className={`${inputCls} pl-9`} />
@@ -317,7 +346,7 @@ export default function LeadsBoard({ leads, loadError }: { leads: Lead[]; loadEr
 
         <div className="flex gap-2 mb-6 flex-wrap">
           {(["all", "due", ...LEAD_STATUSES] as const).map((f) => {
-            const count = f === "all" ? leads.length : f === "due" ? stats.due : leads.filter((l) => l.status === f).length;
+            const count = f === "all" ? bySource.length : f === "due" ? bySource.filter(isDue).length : bySource.filter((l) => l.status === f).length;
             const label = f === "all" ? "All" : f === "due" ? "Follow-up due" : STATUS_META[f].label;
             return (
               <button

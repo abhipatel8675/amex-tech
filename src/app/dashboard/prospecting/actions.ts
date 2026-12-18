@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { currentUser } from "@/lib/access";
 import { leadsDb } from "@/lib/leads";
+import { initialReview } from "@/lib/prospects/intent";
 import { classifyProspect, aiConfigured } from "@/lib/prospects/ai";
 import { loadSettings, apifySpendThisMonth, tick } from "@/lib/prospects/engine";
 import { PLATFORMS, AUTO_SOURCES, mergeSettings, pacificDay, platformFromUrl, type Platform, type Prospect, type ProspectSettings } from "@/lib/prospects/types";
@@ -59,9 +60,10 @@ export async function listProspects(q: FeedQuery): Promise<{ items: Prospect[]; 
   let query = db.from("prospects").select("*").limit(150);
   if (q.platform !== "all" && PLATFORMS.includes(q.platform)) query = query.eq("platform", q.platform);
   if (q.view === "new") {
-    query = query.eq("status", "new").gte("score", Math.max(0, q.minScore || 0));
+    query = query.eq("status", "new");
+    if (q.minScore > 0) query = query.gte("score", q.minScore);
     if (q.maxAgeHours > 0) query = query.gte("created_at", new Date(Date.now() - q.maxAgeHours * 3600000).toISOString());
-    query = query.order("created_at", { ascending: false });
+    query = query.order("score",{ascending:false,nullsFirst:false}).order("created_at", { ascending: false });
   } else if (q.view === "followup") {
     query = query.eq("status", "sent").lte("follow_up_at", today).order("follow_up_at", { ascending: true });
   } else if (q.view === "sent") {
@@ -158,7 +160,7 @@ export async function markReplied(id: string, note: string | null): Promise<{ er
         message: clean([p.title, p.body].filter(Boolean).join("\n\n"), 5000),
         notes: clean([`${p.platform} post: ${p.url}`, p.author_url ? `Profile: ${p.author_url}` : null, `Replied (marked by ${user.email})`, note].filter(Boolean).join("\n"), 5000),
         next_follow_up: pacificDay(),
-        meta: { prospect_id: p.id, platform: p.platform, url: p.url, author_url: p.author_url },
+        meta: { prospect_id: p.id, platform: p.platform, community: p.community, url: p.url, author_url: p.author_url },
       })
       .select("id")
       .single();
@@ -215,6 +217,7 @@ export async function addManualProspect(formData: FormData): Promise<{ error?: s
       {
         platform,
         origin: "manual",
+        ...initialReview(clean(formData.get("title"),300),body,platform),
         url,
         author: clean(formData.get("author"), 160),
         author_url: clean(formData.get("author_url"), 1000),

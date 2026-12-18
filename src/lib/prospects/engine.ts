@@ -1,3 +1,4 @@
+import { analyzeRequest, initialReview, SEARCHES } from "./intent";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { mergeSettings, pacificDay, AUTO_SOURCES, type AutoSource, type Prospect, type ProspectSettings, type ScheduledSource } from "./types";
 import { classifyProspect, aiConfigured } from "./ai";
@@ -14,7 +15,9 @@ const lower = (p: RawPost) => `${p.title ?? ""}\n${p.body ?? ""}`.toLowerCase();
 export function passesKeywords(p: RawPost, s: ProspectSettings): boolean {
   const text = lower(p);
   if (s.exclude.some((k) => k && text.includes(k.toLowerCase()))) return false;
-  return s.keywords.some((k) => k && text.includes(k.toLowerCase()));
+  const match = analyzeRequest(text);
+  if (match.blocked || (p.platform==="bluesky" && !match.explicit && !aiConfigured())) return false;
+  return match.explicit || s.keywords.some((k) => k && text.includes(k.toLowerCase()));
 }
 
 // Inserts new posts, skipping URLs already stored. Returns how many were new.
@@ -23,7 +26,7 @@ export async function storePosts(db: SupabaseClient, posts: RawPost[], s: Prospe
   const cutoff = Date.now() - maxAgeHours * 3600000;
   const seen = new Set<string>();
   const keep = posts.filter((p) => {
-    if (seen.has(p.url)) return false;
+    if (!/^https?:\/\//i.test(p.url) || seen.has(p.url)) return false;
     seen.add(p.url);
     if (p.posted_at && new Date(p.posted_at).getTime() < cutoff) return false;
     return skipKeywords || passesKeywords(p, s);
@@ -32,7 +35,7 @@ export async function storePosts(db: SupabaseClient, posts: RawPost[], s: Prospe
   const { data, error } = await db
     .from("prospects")
     // Without an AI key, show posts unscored rather than holding them for screening.
-    .upsert(keep.map((p) => ({ ...p, origin: "auto", status: aiConfigured() ? "pending_ai" : "new" })), { onConflict: "url", ignoreDuplicates: true })
+    .upsert(keep.map((p) => ({ ...p, ...initialReview(p.title,p.body,p.platform), origin: "auto", status: aiConfigured() ? "pending_ai" : "new" })), { onConflict: "url", ignoreDuplicates: true })
     .select("id");
   if (error) throw new Error(error.message);
   return data?.length ?? 0;
@@ -123,8 +126,8 @@ export async function tick(db: SupabaseClient, deadline: number): Promise<{ runs
         await logRun(db, { source, found: posts.length, kept });
         runs.push({ source, result: posts.length+" → "+kept+" new" });
       } else if (source === "bluesky") {
-        const since = new Date((last || Date.now() - 86400000) - 60000).toISOString();
-        const posts = await fetchBluesky(s.bluesky.queries, since);
+        const since = new Date(Date.now() - 24 * 3600000).toISOString();
+        const posts = await fetchBluesky(Array.from(new Set([...s.bluesky.queries, ...SEARCHES])), since);
         const kept = await storePosts(db, posts, s);
         await logRun(db, { source, found: posts.length, kept });
         runs.push({ source, result: `${posts.length} → ${kept} new` });
@@ -187,7 +190,7 @@ export async function classifyPending(db: SupabaseClient, s: ProspectSettings, d
           const c = await classifyProspect(p, s, timeout);
           // Hand-added posts always reach the feed; the AI only drafts for them.
           const status = p.origin === "manual" || c.ai.is_buyer ? "new" : "filtered";
-          await db.from("prospects").update({ ai: c.ai, score: c.score, draft: c.draft, status, ai_attempts: p.ai_attempts + 1 }).eq("id", p.id);
+          await db.from("prospects").update({ ai: c.ai, score: c.score, draft: c.draft ?? (c.ai.is_buyer ? p.draft : null), status, ai_attempts: p.ai_attempts + 1 }).eq("id", p.id);
           done++;
         } catch (err) {
           const attempts = p.ai_attempts + 1;

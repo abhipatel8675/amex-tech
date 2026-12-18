@@ -84,7 +84,7 @@ export default function ProspectSettingsForm({ settings: s, keys }: { settings: 
             <input type="checkbox" name="bsky_enabled" defaultChecked={s.bluesky.enabled} /> Bluesky <span className="text-xs font-normal text-slate-500">(free)</span>
           </h2>
           <Field label="Check every (minutes)"><input name="bsky_every" type="number" min={3} defaultValue={s.bluesky.everyMin} className={inputCls} /></Field>
-          <Field label="Exact phrases to search (one per line)"><textarea name="bsky_queries" rows={4} defaultValue={s.bluesky.queries.join("\n")} className={inputCls} /></Field>
+          <Field label="Additional phrases (one per line). Standard website, app, GoHighLevel, store, AI and SEO searches also run."><textarea name="bsky_queries" rows={4} defaultValue={s.bluesky.queries.join("\n")} className={inputCls} /></Field>
         </section>
 
         <section className={card}>

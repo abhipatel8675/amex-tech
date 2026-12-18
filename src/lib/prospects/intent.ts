@@ -1,0 +1,31 @@
+export const REQUESTS = [
+  ["GoHighLevel", /\b(go\s*high\s*level|ghl)\b/i, "I’d start by tracing one new inquiry from the form to a booked call. Do you need help setting up GoHighLevel or fixing a step that already exists?"],
+  ["Online store", /\b(shopify|woocommerce|e-?commerce|online store)\b/i, "I’d check the steps between choosing a product and paying on a phone. Are you setting up a new store or changing an existing one?"],
+  ["Apps", /\b(mobile apps?|ios|android|flutter|react native|app developers?)\b/i, "I’d start with one task someone should be able to finish on their phone. What’s the most important thing the first version needs to do?"],
+  ["AI and automation", /\b(ai agents?|chatbots?|ai assistants?|automation|zapier|n8n|crm)\b/i, "I’d start with one task your team repeats and let someone check the result before it goes out. Which step takes up the most time today?"],
+  ["Marketing", /\b(seo|google ads|meta ads|facebook ads|email marketing|digital marketing|local search)\b/i, "I’d start by checking which visits actually turn into calls or quote requests. Which service would you most like to get more inquiries for?"],
+  ["Websites", /\b(web ?sites?|web (?:design\w*|dev\w*)|wordpress|webflow|wix|landing pages?|site redesign)\b/i, "I’d start with the page your customers see first and make the next step easy on a phone. Do you want more calls, bookings or quote requests?"],
+  ["Software", /\b(developers?|engineers?|programmers?|full[- ]?stack|software|web apps?|saas|react|next\.js|python|mvp)\b/i, "I’d break the work into a small first version you can try before adding more. Which part needs to work first?"]
+] as const;
+
+export const SEARCHES = ["GoHighLevel", "GHL expert", "need a website", "looking for a web designer", "need a Shopify developer", "looking for an SEO expert", "need an AI agent", "need a chatbot", "looking for a mobile app developer"];
+const ask = /\b(?:looking (?:for|to hire)|seeking|hiring|hire|recommend(?:ations?)?|in search of|anyone know|can someone|wanted|request for proposals|seeking freelancer|need(?:s)? (?:an? |someone |help |to hire |to build |to fix ))\b/i;
+const seller = /\b(?:for hire|hire me|available for (?:work|hire|projects)|looking for (?:a )?(?:job|work|clients)|seeking work|my portfolio|i (?:build|offer|sell|design)|we (?:offer|sell)|do (?:you|i) need|are you looking for|you need|don.t need|doesn.t need|maybe we need|need a website (?:to|where|that|for your)|looking for (?:my|our) next|looking for a new job|no agencies|no longer (?:hiring|looking)|position filled|role filled|unpaid|equity.only|no budget|not hiring)\b/i;
+export function analyzeRequest(text: string, listing=false) {
+  const service = REQUESTS.find(([,pattern])=>pattern.test(text));
+  const blocked = seller.test(text);
+  const explicit = !!service && !blocked && (listing || text.split(/[.!?\n]/).some(line=>{
+    const cue=line.match(ask);
+    if (cue && service[1].test(line.slice(cue.index, (cue.index??0)+90))) return true;
+    return service[1].test(line) && /\b(?:needed|wanted|contractor|freelance|paid gig)\b/i.test(line);
+  }));
+  const price = text.match(/(?:[$€£]\s?\d[\d,.]*[kK]?|\b\d[\d,.]*\s?(?:USD|EUR|GBP)\b)/)?.[0];
+  const urgent = /\b(asap|urgent|this week|immediately|today)\b/i.test(text);
+  const score = explicit ? 6+Number(!!price)*2+Number(urgent)+Number(/\b(paid|contract|freelance|budget)\b/i.test(text)) : 0;
+  return {service:service?.[0]??"Other", blocked, explicit, score, price, urgent, draft:explicit?service?.[2]:undefined};
+}
+
+export function initialReview(title:string|null, body:string|null, platform:string) {
+  const r=analyzeRequest([title,body].join("\n"),platform==="jobboard");
+  return r.explicit ? {score:r.score, draft:r.draft, ai:{category:r.service, reason:"Matched a project request. Confirm scope and availability in the original post.", urgency:r.urgent?"high":"medium"}} : {score:0};
+}
