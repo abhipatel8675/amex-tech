@@ -13,7 +13,7 @@ for(const [input,service] of [
  const r=analyzeRequest(input);
  assert.equal(r.service,service);assert(r.explicit,input);assert(r.draft.endsWith("?"));
 }
-for(const input of ["For hire: I build websites","Do I need a website?","We don't need a website","Need a website for your local business? I design websites","Looking for a job as a web developer","I need to finish my website","We need a developer, unpaid","I need a website where I can post photos","No longer hiring a web developer"]){
+for(const input of ["The website should let us edit if needed","For hire: I build websites","Do I need a website?","We don't need a website","Need a website for your local business? I design websites","Looking for a job as a web developer","I need to finish my website","We need a developer, unpaid","I need a website where I can post photos","No longer hiring a web developer"]){
  assert.equal(analyzeRequest(input).explicit,false,input);
 }
 assert(analyzeRequest("Hiring web developer, paid $500 this week").score>analyzeRequest("Hiring web developer").score);

@@ -17,7 +17,11 @@ export function analyzeRequest(text: string, listing=false) {
   const explicit = !!service && !blocked && (listing || text.split(/[.!?\n]/).some(line=>{
     const cue=line.match(ask);
     if (cue && service[1].test(line.slice(cue.index, (cue.index??0)+90))) return true;
-    return service[1].test(line) && /\b(?:needed|wanted|contractor|freelance|paid gig)\b/i.test(line);
+    const hit = line.match(service[1]);
+    if (!hit) return false;
+    const after = line.slice((hit.index??0)+hit[0].length);
+    return /^\s+(?:(?:developer|expert|specialist|designer|help|contractor)\s+)?(?:needed|wanted)\b/i.test(after) ||
+      /^\s*(?:\[?hiring\]?|seeking freelancer|paid gig)\b/i.test(line);
   }));
   const price = text.match(/(?:[$€£]\s?\d[\d,.]*[kK]?|\b\d[\d,.]*\s?(?:USD|EUR|GBP)\b)/)?.[0];
   const urgent = /\b(asap|urgent|this week|immediately|today)\b/i.test(text);
