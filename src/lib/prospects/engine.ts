@@ -211,7 +211,7 @@ async function housekeep(db: SupabaseClient) {
   const today = pacificDay();
   const threeDaysAgo = new Date(Date.now() - 3 * 86400000).toISOString();
   // Unanswered posts go cold fast.
-  const expired = await db.from("prospects").update({ status: "expired" }).eq("status", "new").lt("created_at", threeDaysAgo).select("id");
+  const expired = await db.from("prospects").update({ status: "expired" }).eq("status", "new").or("community.is.null,community.neq.Team shortlist").lt("created_at", threeDaysAgo).select("id");
   // Sent + already followed up once + follow-up date passed without a reply → lost.
   const lost = await db
     .from("prospects")

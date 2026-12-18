@@ -43,6 +43,7 @@ export const PROSPECT_STATUSES = ["pending_ai", "filtered", "new", "sent", "repl
 export type ProspectStatus = (typeof PROSPECT_STATUSES)[number];
 
 export type ProspectAi = {
+  audience?: import("./shortlist").Audience;
   is_buyer?: boolean;
   need?: string;
   category?: string;

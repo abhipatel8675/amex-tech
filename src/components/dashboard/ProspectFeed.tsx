@@ -3,16 +3,18 @@
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { ExternalLink, Copy, Check, Send, SkipForward, RefreshCw, MessageSquareReply, Clock, Volume2, VolumeX, Sparkles, UserRound, Undo2, Ban } from "lucide-react";
 import { analyzeRequest, REQUESTS } from "@/lib/prospects/intent";
+import { audiences, audienceFor } from "@/lib/prospects/shortlist";
 import { dmStarter } from "@/lib/salesDrafts";
 import { PLATFORM_LABEL, PLATFORM_COLOR, PLATFORMS, type Platform, type Prospect } from "@/lib/prospects/types";
 import {
-  listProspects, markSent, markFollowedUp, markReplied, setProspectStatus, saveDraft, redraft,
+  importShortlist, listProspects, markSent, markFollowedUp, markReplied, setProspectStatus, saveDraft, redraft,
   type FeedQuery, type FeedStats, type FeedView,
 } from "@/app/dashboard/prospecting/actions";
 
 const POLL_MS = 15000;
 const VIEWS: { id: FeedView; label: string }[] = [
   { id: "new", label: "New posts" },
+  { id: "shortlist", label: "Team shortlist" },
   { id: "followup", label: "Follow up due" },
   { id: "sent", label: "Sent" },
   { id: "replied", label: "Replied" },
@@ -116,6 +118,7 @@ function ProspectCard({ p, view, fresh, onDone, isDev }: { p: Prospect; view: Fe
         {fresh && <span className="font-bold text-[#7A5807] bg-[#B8860B]/15 px-2 py-0.5 rounded-full">NEW</span>}
         <span className="font-semibold px-2 py-0.5 rounded-full text-white" style={{ background: color }}>{PLATFORM_LABEL[p.platform]}</span>
         <strong className="text-slate-800">{match.service}</strong>
+        <span className="rounded-full bg-indigo-50 px-2 py-1 text-indigo-800" title="Check eligibility in the original post">{p.ai?.audience ?? audienceFor(text)}</span>
         {p.community && <span>{p.community}</span>}
         {p.author && (
           <span className="flex items-center gap-1">
@@ -170,9 +173,9 @@ function ProspectCard({ p, view, fresh, onDone, isDev }: { p: Prospect; view: Fe
             {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />} {copied ? "Copied, now paste & send" : "Copy + open post"}
           </button>
         )}
-        {view !== "new" && view !== "followup" && (
+        { (
           <a href={p.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-sm text-slate-700 border border-slate-200 px-3 py-2 rounded-lg hover:bg-slate-50">
-            <ExternalLink className="w-4 h-4" /> Open post
+            <ExternalLink className="w-4 h-4" /> {p.platform==="linkedin"?"Open LinkedIn post":"Open post"}
           </a>
         )}
         {view === "new" && (
@@ -220,6 +223,10 @@ function ProspectCard({ p, view, fresh, onDone, isDev }: { p: Prospect; view: Fe
 
 export default function ProspectFeed({ isDev }: { isDev: boolean }) {
   const [q, setQ] = useState<FeedQuery>({ view: "new", platform: "all", maxAgeHours: 24, minScore: 0 });
+  const [audience,setAudience]=useState("");
+  const [batch,setBatch]=useState("");
+  const [saving,save]=useTransition();
+  const [notice,setNotice]=useState("");
   const [service,setService] = useState("");
   const [term,setTerm] = useState("");
   const [recent,setRecent] = useState(false);
@@ -232,9 +239,16 @@ export default function ProspectFeed({ isDev }: { isDev: boolean }) {
   const [loaded, setLoaded] = useState(false);
   const known = useRef<Set<string> | null>(null);
   const qRef = useRef(q);
+  useEffect(()=>{
+    const openList=()=>{if(window.location.hash==="#shortlist") setQ(prev=>({...prev,view:"shortlist",platform:"all"}));};
+    openList();
+    window.addEventListener("hashchange",openList);
+    return ()=>window.removeEventListener("hashchange",openList);
+  },[]);
 
   const load = useCallback(async (resetKnown = false) => {
     try {
+      const requestedView = qRef.current.view;
       const r = await listProspects(qRef.current);
       if (resetKnown || !known.current) {
         known.current = new Set(r.items.map((i) => i.id));
@@ -246,6 +260,7 @@ export default function ProspectFeed({ isDev }: { isDev: boolean }) {
           if (readPref("prospect-sound", "off") === "on") beep();
         }
       }
+      if (qRef.current.view !== requestedView) return;
       setItems(r.items);
       setStats(r.stats);
       setSound(readPref("prospect-sound", "off") === "on");
@@ -278,11 +293,13 @@ export default function ProspectFeed({ isDev }: { isDev: boolean }) {
     void load();
   };
 
-  const visible = q.view!=="new" ? items : items.filter(p=>{
+  const visible = q.view!=="new" && q.view!=="shortlist" ? items : items.filter(p=>{
     const text = [p.title,p.body,p.ai?.need,p.author,p.community].join(" ");
+    const who=p.ai?.audience ?? audienceFor([p.title,p.body].join(" "));
+    if (audience && who!==audience && !(who==="Both" && ["Individual","Agency"].includes(audience))) return false;
     return (!service || analyzeRequest([p.title,p.body].join("\n")).service===service) && text.toLowerCase().includes(term.trim().toLowerCase());
   });
-  if (recent && q.view==="new") visible.sort((a,b)=>Date.parse(b.posted_at??b.created_at)-Date.parse(a.posted_at??a.created_at));
+  if (recent && (q.view==="new"||q.view==="shortlist")) visible.sort((a,b)=>Date.parse(b.posted_at??b.created_at)-Date.parse(a.posted_at??a.created_at));
   const capLine = stats
     ? (["reddit", "x", "linkedin", "hn", "bluesky", "jobboard"] as Platform[])
         .filter((p) => stats.caps[p])
@@ -306,15 +323,15 @@ export default function ProspectFeed({ isDev }: { isDev: boolean }) {
         </button>
       </div>
 
-      <section className="mb-5 bg-slate-950 text-white p-5 rounded-2xl">
-        <h2 className="font-semibold">Find LinkedIn requests manually</h2>
+      <details className="mb-5 bg-slate-950 text-white p-4 rounded-2xl">
+        <summary className="font-semibold cursor-pointer">Search LinkedIn or save a request</summary>
         <p className="text-sm text-slate-300 mt-1 mb-3">Search recent posts in LinkedIn. Save a relevant public link and request text here for scoring and a suggested reply.</p>
         <div className="flex flex-wrap gap-2 text-sm">
           {["web developer","GoHighLevel","app developer","Shopify","AI chatbot"].map(skill=>
             <a key={skill} target="_blank" rel="noreferrer" className="px-3 py-2 bg-white/10 rounded-lg hover:bg-white/20" href={"https://www.linkedin.com/search/results/content/?"+new URLSearchParams({keywords:'("looking for" OR "need" OR "hiring") "'+skill+'"',sortBy:'"date_posted"'})}>{skill} ↗</a>)}
           <a href="/dashboard/sales/add" className="px-3 py-2 bg-amber-300 text-slate-900 rounded-lg font-semibold">+ Save a request</a>
         </div>
-      </section>
+      </details>
       {stats && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
           {[
@@ -338,7 +355,7 @@ export default function ProspectFeed({ isDev }: { isDev: boolean }) {
             key={v.id}
             role="tab"
             aria-selected={q.view === v.id}
-            onClick={() => { setFresh(new Set()); setQ({ ...q, view: v.id }); }}
+            onClick={() => { setFresh(new Set()); setQ({ ...q, view: v.id, platform:"all" }); setTerm(""); setService(""); setAudience(""); }}
             className={`px-3 py-2 text-sm whitespace-nowrap border-b-2 ${q.view === v.id ? "border-[#B8860B] text-slate-900 font-medium" : "border-transparent text-slate-500"}`}
           >
             {v.label}
@@ -369,7 +386,25 @@ export default function ProspectFeed({ isDev }: { isDev: boolean }) {
         </button>
       </div>
 
-      {q.view==="new" && <div className="flex flex-wrap gap-2 items-center mb-4">
+      {q.view==="shortlist" && <div className="mb-4 p-4 border rounded-xl border-indigo-100 bg-indigo-50 text-sm text-indigo-950">
+        <strong>Team shortlist</strong> · Confirm deadlines and location on the original post. Mark a request sent only after contacting the buyer.
+        <details className="mt-2">
+          <summary className="cursor-pointer font-semibold">Import reviewed LinkedIn posts</summary>
+          <p className="my-2">One per line, up to 25. Separate each field with |. Use Individual, Agency, Both or Check post.</p>
+          <textarea aria-label="Reviewed LinkedIn posts" placeholder="LinkedIn post URL | Who can apply | Title | Summary | Suggested reply" value={batch} onChange={e=>setBatch(e.target.value)} rows={4} className={inputCls+" w-full"}/>
+          <button className="bg-indigo-900 rounded-lg px-3 py-2 text-white disabled:opacity-50" disabled={saving||!batch.trim()} onClick={()=>save(async()=>{
+            const r=await importShortlist(batch);
+            if(r.error){setNotice(r.error);return;}
+            setNotice("Added "+r.count+" requests. Existing links were left unchanged.");
+            setBatch("");setQ({...q,platform:"all"});setAudience("");setService("");setTerm("");
+          })}>{saving?"Saving…":"Add to shortlist"}</button>
+          <p role="status">{notice}</p>
+        </details>
+      </div>}
+      {(q.view==="new" || q.view==="shortlist") && <div className="flex flex-wrap gap-2 items-center mb-4">
+        <select aria-label="Who can apply" className={inputCls} value={audience} onChange={e=>setAudience(e.target.value)}>
+          <option value="">Who can apply</option>{audiences.map(a=><option key={a}>{a}</option>)}
+        </select>
         <input aria-label="Search requests" placeholder="Search loaded requests" value={term} onChange={e=>setTerm(e.target.value)} className={inputCls+" min-w-0 max-w-full"}/>
         <select aria-label="Service" value={service} onChange={e=>setService(e.target.value)} className={inputCls}>
           <option value="">All services</option>{[...REQUESTS.map(r=>r[0]),"Other"].map(s=><option key={s}>{s}</option>)}
@@ -383,7 +418,7 @@ export default function ProspectFeed({ isDev }: { isDev: boolean }) {
 
       <div className="space-y-3">
         {visible.map((p) => (
-          <ProspectCard key={q.view + p.id} p={p} view={q.view} fresh={fresh.has(p.id)} isDev={isDev} onDone={done} />
+          <ProspectCard key={q.view + p.id} p={p} view={q.view==="shortlist"?"new":q.view} fresh={fresh.has(p.id)} isDev={isDev} onDone={done} />
         ))}
         {loaded && !visible.length && !error && (
           <p className="text-sm text-slate-500 bg-white border border-dashed border-slate-300 rounded-xl p-8 text-center">

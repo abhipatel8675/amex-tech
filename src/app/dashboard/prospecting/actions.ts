@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { currentUser } from "@/lib/access";
 import { leadsDb } from "@/lib/leads";
+import { parseShortlist } from "@/lib/prospects/shortlist";
 import { initialReview } from "@/lib/prospects/intent";
 import { classifyProspect, aiConfigured } from "@/lib/prospects/ai";
 import { loadSettings, apifySpendThisMonth, tick } from "@/lib/prospects/engine";
@@ -25,7 +26,7 @@ async function requireDevRole() {
 
 const clean = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
 
-export type FeedView = "new" | "followup" | "sent" | "replied" | "skipped";
+export type FeedView = "shortlist" | "new" | "followup" | "sent" | "replied" | "skipped";
 
 export type FeedQuery = { view: FeedView; platform: Platform | "all"; maxAgeHours: number; minScore: number };
 
@@ -59,7 +60,9 @@ export async function listProspects(q: FeedQuery): Promise<{ items: Prospect[]; 
 
   let query = db.from("prospects").select("*").limit(150);
   if (q.platform !== "all" && PLATFORMS.includes(q.platform)) query = query.eq("platform", q.platform);
-  if (q.view === "new") {
+  if (q.view === "shortlist") {
+    query = query.eq("community","Team shortlist").in("status",["new","expired"]).order("created_at",{ascending:false});
+  } else if (q.view === "new") {
     query = query.eq("status", "new");
     if (q.minScore > 0) query = query.gte("score", q.minScore);
     if (q.maxAgeHours > 0) query = query.gte("created_at", new Date(Date.now() - q.maxAgeHours * 3600000).toISOString());
@@ -282,5 +285,21 @@ export async function runProspectTickNow(): Promise<{ summary?: string; error?: 
     return { summary: [...(parts.length ? parts : ["No source was due (or keys are missing)."]), `AI screened: ${r.classified}`].join(" · ") };
   } catch (err) {
     return { error: err instanceof Error ? err.message : String(err) };
+  }
+}
+
+
+export async function importShortlist(raw:string) {
+  const {db}=await requireTeam();
+  try {
+    const rows = parseShortlist(raw).map(({who,...r})=>({
+      ...r, platform:"linkedin", origin:"manual", status:"new", community:"Team shortlist",
+      ai:{ audience:who }, score:initialReview(r.title,r.body,"linkedin").score
+    }));
+    const {data,error}=await db.from("prospects").upsert(rows,{onConflict:"url",ignoreDuplicates:true}).select("id");
+    if(error) return {error:"Could not save requests. Check the connection and retry."};
+    return {count:data.length};
+  } catch(e) {
+    return {error:e instanceof Error ? e.message : "Check the request format."};
   }
 }
