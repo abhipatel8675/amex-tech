@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { ExternalLink, Copy, Check, Send, SkipForward, RefreshCw, MessageSquareReply, Clock, Volume2, VolumeX, Sparkles, UserRound, Undo2, Ban } from "lucide-react";
 import { analyzeRequest, REQUESTS } from "@/lib/prospects/intent";
 import { audiences, audienceFor } from "@/lib/prospects/shortlist";
-import { proposal } from "@/lib/prospects/proposal";
+import { proposal, type PortfolioEntry } from "@/lib/prospects/proposal";
 import { dmStarter } from "@/lib/salesDrafts";
 import { PLATFORM_LABEL, PLATFORM_COLOR, PLATFORMS, type Platform, type Prospect } from "@/lib/prospects/types";
 import {
@@ -71,7 +71,7 @@ function ScorePill({ score }: { score: number | null }) {
   );
 }
 
-function ProspectCard({ p, view, fresh, onDone, isDev, published }: { published: string[]; p: Prospect; view: FeedView; fresh: boolean; onDone: (msg?: string) => void; isDev: boolean }) {
+function ProspectCard({ p, view, fresh, onDone, isDev, published }: { published: PortfolioEntry[]; p: Prospect; view: FeedView; fresh: boolean; onDone: (msg?: string) => void; isDev: boolean }) {
   const text = [p.title,p.body].join("\n");
   const match = analyzeRequest(text,p.platform==="jobboard");
   const starter = match.blocked || p.ai?.is_buyer===false ? "" : match.draft || dmStarter(text);
@@ -245,7 +245,7 @@ function ProspectCard({ p, view, fresh, onDone, isDev, published }: { published:
   );
 }
 
-export default function ProspectFeed({ isDev, published }: { isDev: boolean; published: string[] }) {
+export default function ProspectFeed({ isDev, published }: { isDev: boolean; published: PortfolioEntry[] }) {
   const [q, setQ] = useState<FeedQuery>({ view: "new", platform: "all", maxAgeHours: 24, minScore: 0 });
   const [audience,setAudience]=useState("");
   const [batch,setBatch]=useState("");

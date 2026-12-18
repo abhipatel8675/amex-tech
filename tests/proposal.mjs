@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import {proposal} from "../src/lib/prospects/proposal.ts";
-const published = ["wavv-ghl-integration","buttercream-bus","whartoncarpetcleaning","aquamarise","dialogix","ultra-windows","fine-eat-ap"];
+const published = ["wavv-ghl-integration","buttercream-bus","whartoncarpetcleaning","aquamarise","dialogix","ultra-windows","fine-eat-ap","wolfe-property","tiancheng-development-group"].map(slug=>({slug,title:slug,shortDesc:"",category:"",tags:[]}));
 for (const [text,slug] of [
+  ["real estate website","tiancheng-development-group"],
+  ["property investment calculator","wolfe-property"],
+  ["real estate CRM","wavv-ghl-integration"],
   ["custom CRM for business operations","wavv-ghl-integration"],
   ["food manufacturing website","buttercream-bus"],
   ["Need a plumbing website","whartoncarpetcleaning"],
@@ -22,3 +25,8 @@ assert.equal(proposal("food manufacturing ERP",published),undefined);
 assert.equal(proposal("need a plumber",published),undefined);
 assert.equal(proposal("no agencies custom CRM",published),undefined);
 console.log("Proposal cases passed");
+const sample=[{slug:"example",title:"Sample",tags:["Veterinary"],category:"Web",shortDesc:"A veterinary clinic website with pet appointments."}];
+assert.equal(proposal("Need a veterinary website", sample).name,"Sample");
+assert.equal(proposal("Need a veterinary mobile app",sample),undefined);
+assert.equal(proposal("Need a tourism website",sample),undefined);
+assert.equal(proposal("Need a veterinary website",[{...sample[0],slug:"../invalid"}]),undefined);

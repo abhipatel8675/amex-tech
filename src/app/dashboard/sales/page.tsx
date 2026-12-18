@@ -1,3 +1,4 @@
+import { portfolioIndex } from "@/lib/prospects/proposal";
 export const dynamic = "force-dynamic";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
@@ -11,6 +12,6 @@ export default async function SalesFeedPage() {
   const user = await currentUser();
   if (!user) redirect("/login");
   if (user.role === "client") redirect("/dashboard/client");
-  const published = (await getProjects()).map(project => project.slug);
+  const published = portfolioIndex(await getProjects());
   return <ProspectFeed published={published} isDev={user.role === "dev"} />;
 }
