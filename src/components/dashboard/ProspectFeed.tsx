@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { ExternalLink, Copy, Check, Send, SkipForward, RefreshCw, MessageSquareReply, Clock, Volume2, VolumeX, Sparkles, UserRound, Undo2, Ban } from "lucide-react";
 import { analyzeRequest, REQUESTS } from "@/lib/prospects/intent";
 import { audiences, audienceFor } from "@/lib/prospects/shortlist";
-import { proposal, type PortfolioEntry } from "@/lib/prospects/proposal";
+import { pitch, type PortfolioEntry } from "@/lib/prospects/proposal";
 import { dmStarter } from "@/lib/salesDrafts";
 import { PLATFORM_LABEL, PLATFORM_COLOR, PLATFORMS, type Platform, type Prospect } from "@/lib/prospects/types";
 import {
@@ -77,10 +77,10 @@ function ProspectCard({ p, view, fresh, onDone, isDev, published }: { published:
   const starter = match.blocked || p.ai?.is_buyer===false ? "" : match.draft || dmStarter(text);
   const suggested = view === "new" && !match.blocked && p.ai?.is_buyer !== false &&
     (match.explicit || p.ai?.is_buyer || p.community === "Team shortlist")
-    ? proposal(text, published) : undefined;
+    ? pitch(text, published) : undefined;
   const [subject, setSubject] = useState(suggested?.subject ?? "");
   const [subjectCopied, setSubjectCopied] = useState(false);
-  const generated = !p.draft || p.draft === starter || /which process takes the most manual work today/i.test(p.draft);
+  const generated = (p.community === "Team shortlist" && !p.draft?.includes("/portfolio/")) || !p.draft || p.draft === starter || /which process takes the most manual work today/i.test(p.draft);
   const [draft, setDraft] = useState(view === "followup" ? "Is this project still open? I can share a short outline of the first step if that would help." : (generated && suggested ? suggested.body : p.draft || starter));
   const [expanded, setExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -107,7 +107,7 @@ function ProspectCard({ p, view, fresh, onDone, isDev, published }: { published:
       return;
     }
     window.open(p.url, "_blank", "noopener,noreferrer");
-    if (view === "new" && draft !== (p.draft ?? "")) {
+    if (view === "new" && draft !== (p.draft ?? "") && !(p.draft && suggested?.body === draft)) {
       try {
         const result = await saveDraft(p.id, draft);
         if (result.error) setErr(result.error);
@@ -159,7 +159,7 @@ function ProspectCard({ p, view, fresh, onDone, isDev, published }: { published:
         <div className="mt-4">
           {suggested && <div className="mb-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm">
             <div className="flex flex-wrap items-center gap-3">
-              <a href={suggested.url} target="_blank" rel="noopener noreferrer" className="font-medium text-[#72500b] underline">View work · {suggested.name}</a>
+              {suggested.url ? <a href={suggested.url} target="_blank" rel="noopener noreferrer" className="font-medium text-[#72500b] underline">View work · {suggested.name}</a> : <span>Review fit · No verified case study matched</span>}
               {draft !== suggested.body && <button type="button" onClick={() => setDraft(suggested.body)} className="underline">Use suggested reply</button>}
               {p.draft && draft !== p.draft && <button type="button" onClick={() => setDraft(p.draft!)} className="underline">Restore saved draft</button>}
             </div>
@@ -179,7 +179,7 @@ function ProspectCard({ p, view, fresh, onDone, isDev, published }: { published:
           </label>
           {view === "followup" && p.draft && <p className="my-2 text-xs text-slate-500">Original message · {p.draft}</p>}
           {view === "new" && starter && draft === starter && <p className="mt-2 text-xs text-amber-800">Suggested reply · check the original post and personalize this before responding.</p>}
-          <textarea maxLength={2000} id={`d-${p.id}`} value={draft} onChange={(e) => setDraft(e.target.value)} rows={4} className={`${inputCls} w-full mt-1`} placeholder={p.status === "new" && !p.draft ? "No draft yet. Write one or click Redraft." : ""} />
+          <textarea maxLength={2000} id={`d-${p.id}`} value={draft} onChange={(e) => setDraft(e.target.value)} rows={suggested ? 7 : 4} className={`${inputCls} w-full mt-1`} placeholder={p.status === "new" && !p.draft ? "No draft yet. Write one or click Redraft." : ""} />
         </div>
       )}
       {view !== "new" && view !== "followup" && p.draft && <p className="mt-3 text-xs text-slate-500 whitespace-pre-wrap border-l-2 border-slate-200 pl-3">{p.draft}</p>}
@@ -199,7 +199,7 @@ function ProspectCard({ p, view, fresh, onDone, isDev, published }: { published:
         )}
         { (
           <a href={p.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-sm text-slate-700 border border-slate-200 px-3 py-2 rounded-lg hover:bg-slate-50">
-            <ExternalLink className="w-4 h-4" /> {p.platform==="linkedin"?"Open LinkedIn post":"Open post"}
+            <ExternalLink className="w-4 h-4" /> {p.platform==="linkedin"?"Open LinkedIn post":p.platform==="jobboard"?"Open job on "+(p.community?.split(" · ")[0] || "original site"):"Open post"}
           </a>
         )}
         {view === "new" && (
@@ -251,6 +251,7 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
   const [batch,setBatch]=useState("");
   const [saving,save]=useTransition();
   const [notice,setNotice]=useState("");
+  const [jobSource,setJobSource] = useState("");
   const [service,setService] = useState("");
   const [term,setTerm] = useState("");
   const [recent,setRecent] = useState(false);
@@ -319,6 +320,7 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
 
   const visible = q.view!=="new" && q.view!=="shortlist" ? items : items.filter(p=>{
     const text = [p.title,p.body,p.ai?.need,p.author,p.community].join(" ");
+    if (q.platform==="jobboard" && jobSource && p.community?.split(" · ")[0]!==jobSource) return false;
     const who=p.ai?.audience ?? audienceFor([p.title,p.body].join(" "));
     if (audience && who!==audience && !(who==="Both" && ["Individual","Agency"].includes(audience))) return false;
     return (!service || analyzeRequest([p.title,p.body].join("\n")).service===service) && text.toLowerCase().includes(term.trim().toLowerCase());
@@ -391,8 +393,12 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
       <div className="flex flex-wrap gap-2 mb-4">
         <select value={q.platform} onChange={(e) => setQ({ ...q, platform: e.target.value as FeedQuery["platform"] })} className={inputCls} aria-label="Platform">
           <option value="all">All platforms</option>
-          {PLATFORMS.map((p) => <option key={p} value={p}>{PLATFORM_LABEL[p]}</option>)}
+          {PLATFORMS.map((p) => <option key={p} value={p}>{PLATFORM_LABEL[p]}{["craigslist","slack","facebook","discord","nextdoor","indiehackers","other"].includes(p) ? " · saved only" : ""}</option>)}
         </select>
+        {q.platform==="jobboard" && <select aria-label="Job source" className={inputCls} value={jobSource} onChange={e=>setJobSource(e.target.value)}>
+          <option value="">All job boards</option>
+          {["WordPress Jobs","Jobicy","Himalayas","Remotive","We Work Remotely","RemoteOK"].map(name=><option key={name}>{name}</option>)}
+        </select>}
         {q.view === "new" && (
           <>
             <select value={q.maxAgeHours} onChange={(e) => setQ({ ...q, maxAgeHours: Number(e.target.value) })} className={inputCls} aria-label="Age">
@@ -438,6 +444,16 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
         </select>
         <span className="text-xs text-slate-600">{visible.length} of {items.length} loaded</span>
       </div>}
+      {q.platform==="craigslist" && <aside className="mb-4 rounded-xl border border-slate-200 bg-white p-4 text-sm">
+        <strong>Craigslist · saved links only</strong>
+        <p className="my-2">This filter shows saved links. For new matches, use Craigslist’s own search alerts.</p>
+        {q.view==="new" && new Date().toISOString().slice(0,10)<"2026-12-26" && <div className="my-3">
+          <p className="mb-2 font-medium">Links reviewed December 18 · Confirm availability on Craigslist</p>
+          <div className="flex flex-wrap gap-3">{[["Interactive website","https://www.craigslist.org/view/d/fishkill-creative-web-designer-wanted/wHQmAZoSmbXuAkUE1ueL5C"],["Album artwork","https://www.craigslist.org/view/d/albany-wanted-experienced-and-creative/95z9Z5LRgB8DLDjhHFkQy3"],["Poster layout","https://www.craigslist.org/view/d/los-angeles-need-graphic-designer-to/2S1zBRrRyMmxYpGLEuCwF9"],["Automation engineering","https://www.craigslist.org/view/d/tustin-automation-python-ai-integration/epAQbgYv2Cx8Tb2Jn8GxTx"],["Vector illustration","https://www.craigslist.org/view/d/miami-graphic-designer-needed-vectorize/p8h8fv51MHThUZwwpe8oRJ"],["Zoho CRM","https://www.craigslist.org/view/d/edmond-remote-part-time-zoho-crm/748NJkbY8gcvg95b1m9u3E"]].map(([label,url])=>
+            <a key={url} href={url} target="_blank" rel="noopener noreferrer" className="rounded-lg border px-3 py-2 text-indigo-800">{label} ↗</a>)}</div>
+        </div>}
+        <a className="underline" href="https://www.craigslist.org/about/help/account/features/alerts" target="_blank" rel="noopener noreferrer">Set up alerts on Craigslist ↗</a>
+      </aside>}
       {error && <p className="mb-4 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg p-3">{error}</p>}
 
       <div className="space-y-3">
@@ -446,7 +462,7 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
         ))}
         {loaded && !visible.length && !error && (
           <p className="text-sm text-slate-500 bg-white border border-dashed border-slate-300 rounded-xl p-8 text-center">
-            {q.view === "new" ? "No matches here yet. Try a different service or a wider time range." : "Nothing here yet."}
+            {q.platform === "craigslist" ? "No saved Craigslist records match these filters." : q.view === "new" ? "No matches here yet. Try a different service or a wider time range." : "Nothing here yet."}
           </p>
         )}
       </div>

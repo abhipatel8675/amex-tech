@@ -19,7 +19,7 @@ export default async function SourcesHub(){
     reddit:["Reddit",redditConfigured(),"Commercial approval and OAuth credentials required. Check community rules before replying."],
     bluesky:["Bluesky",true,"Search public posts for requests for help."],
     hn:["Hacker News",true,"Find public hiring and project discussions."],
-    jobs:["Job boards",true,"Review listings for contract opportunities."],
+    jobs:["Job boards",true,"WordPress Jobs, Jobicy, Himalayas, We Work Remotely, Remotive and RemoteOK."],
     linkedin:["LinkedIn",apifyConfigured(),"Check provider permissions before enabling. You can also save public links manually."]
   } as const;
   const runs=await Promise.all(AUTO_SOURCES.map(async source=>{
@@ -33,7 +33,6 @@ export default async function SourcesHub(){
     ["Inquiries","Follow up","Check website forms, bookings and email replies. Search by campaign.","/dashboard/dev/leads"]
   ]:[
     ["Buyer requests","Find a request","Check the original post and whether it is still open.",feed],
-    ["Add request","Save an opportunity","Use a public project link and a short description.","/dashboard/sales/add"],
     ["Playbook","Prepare a reply","Check the team guidance before replying on the original platform.","/dashboard/sales/playbook"]
   ];
   return <main className="max-w-6xl mx-auto px-4 sm:px-7 py-8 space-y-7">

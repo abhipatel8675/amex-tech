@@ -227,10 +227,10 @@ export async function fetchBluesky(queries: string[], sinceIso: string): Promise
   }).filter((p): p is RawPost => p !== null && Boolean(p.body));
 }
 
-// ---------- Remote job boards (free feeds): contract / freelance / part-time dev roles ----------
+// ---------- Remote job boards (free feeds): contract / freelance / part-time roles ----------
 
 // Judged on the job title only: descriptions mention "AI" and "web" everywhere.
-const DEV_ROLE = /\b(go\s*high\s*level|ghl|automation specialist|seo specialist|web designer|chatbot|developer|engineer|programmer|full[- ]?stack|front[- ]?end|back[- ]?end|react|next\.?js|node\.?js|python|django|ios|android|flutter|react native|wordpress|shopify|webflow)\b/i;
+const DEV_ROLE = /\b(graphic design\w*|brand designer|logo designer|ui\/ux|ux\/ui|ux designer|product designer|digital designer|paid (?:media|social|search)|media buyer|ppc|seo|aeo|geo specialist|google ads|meta ads|facebook ads|email marketing|marketing automation|performance marketing|digital marketing|crm|ai agents?|n8n|software engineer|ai engineer|go\s*high\s*level|ghl|automation specialist|seo specialist|web designer|chatbot|developer|programmer|full[- ]?stack|front[- ]?end|back[- ]?end|react|next\.?js|node\.?js|python|django|ios|android|flutter|react native|wordpress|shopify|webflow)\b/i;
 const NOT_DEV = /\b(trainer|annotat\w*|rater|transcri\w*|reviewer|tutor|writer|evaluator|labell?er|tester|data entry|support|sales|recruit\w*)\b/i;
 const NON_FULL_TIME = /\b(contract|contractor|freelanc\w*|part[- ]time|consult\w*|project[- ]based|hourly)\b/i;
 const clip = (t: string | null, n: number) => (t && t.length > n ? `${t.slice(0, n)}…` : t);
@@ -241,7 +241,7 @@ function rssField(item: string, tag: string) {
 }
 
 async function remotive(): Promise<RawPost[]> {
-  const res = await fetch("https://remotive.com/api/remote-jobs?category=software-dev&limit=100", { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(15000) });
+  const res = await fetch("https://remotive.com/api/remote-jobs?limit=200", { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(15000) });
   if (!res.ok) throw new Error(`Remotive ${res.status}`);
   const jobs = ((await res.json()).jobs ?? []) as Record<string, unknown>[];
   return jobs
@@ -260,11 +260,11 @@ async function remotive(): Promise<RawPost[]> {
 }
 
 async function weWorkRemotely(): Promise<RawPost[]> {
-  const feeds = ["remote-full-stack-programming-jobs", "remote-front-end-programming-jobs", "remote-back-end-programming-jobs"];
+  const feeds = ["remote-jobs"];
   const out: RawPost[] = [];
   for (const f of feeds) {
-    const res = await fetch(`https://weworkremotely.com/categories/${f}.rss`, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(15000) });
-    if (!res.ok) continue;
+    const res = await fetch(`https://weworkremotely.com/${f}.rss`, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(15000) });
+    if (!res.ok) throw Error("We Work Remotely "+res.status);
     const xml = await res.text();
     for (const item of xml.match(/<item>[\s\S]*?<\/item>/g) ?? []) {
       const type = rssField(item, "type") ?? "";
@@ -311,11 +311,64 @@ async function remoteOk(): Promise<RawPost[]> {
     }));
 }
 
+function validSource(value: unknown, host:string) {
+  if(typeof value!=="string")return false;
+  try {
+    const u=new URL(value);
+    return u.protocol==="https:" && (u.hostname===host||u.hostname==="www."+host) && !u.username && !u.password && u.pathname.length>1;
+  } catch { return false; }
+}
+
+async function feed(url:string) {
+  const response=await fetch(url,{headers:{"User-Agent":"AmexTechnology/1.0 (+https://amextechnology.com)"},signal:AbortSignal.timeout(12000)});
+  if(!response.ok) throw Error(new URL(url).hostname+" "+response.status);
+  return response;
+}
+
+export async function wordpressJobs():Promise<RawPost[]> {
+  const xml=await (await feed("https://jobs.wordpress.net/feed/")).text();
+  const jobs:RawPost[]=[];
+  for (const item of xml.match(/<item>[\s\S]*?<\/item>/g)??[]) {
+    const title=stripHtml(rssField(item,"title")??"").replace(/&#038;/g,"&");
+    const url=rssField(item,"link");
+    const posted_at=toIso(rssField(item,"pubDate"));
+    const description=stripHtml(rssField(item,"description")??"");
+    if(!url||!validSource(url,"jobs.wordpress.net")||!posted_at||!title||/full[- ]time|unpaid|volunteer/i.test(title+" "+description))continue;
+    if(!NON_FULL_TIME.test(title+" "+description)&&!/\b(project|audit|redesign|one.off|fix|customi[sz]e|migration)\b/i.test(title+" "+description))continue;
+    jobs.push({platform:"jobboard",url,external_id:"wp:"+url,author:null,author_url:null,title,body:clip(description,1500),posted_at,community:"WordPress Jobs"});
+  }
+  return jobs;
+}
+
+export async function publicContracts(source:"Jobicy"|"Himalayas"):Promise<RawPost[]> {
+  const isJ=source==="Jobicy";
+  const endpoint=isJ?"https://jobicy.com/api/v2/remote-jobs?type=contract,part-time&count=100":"https://himalayas.app/jobs/api/search?employment_type=Contractor&limit=20&sort=recent";
+  const data=await (await feed(endpoint)).json();
+  if(!Array.isArray(data.jobs))throw Error(source+" feed unavailable");
+  const out:RawPost[]=[];
+  for(const j of data.jobs){
+    const title=str(isJ?j.jobTitle:j.title);
+    const url=str(isJ?j.url:j.applicationLink);
+    const posted_at=toIso(j.pubDate);
+    const expires=toIso(j.expiryDate);
+    const type=String(isJ?j.jobType:j.employmentType);
+    if(!title||!url||!validSource(url,isJ?"jobicy.com":"himalayas.app")||!posted_at||!NON_FULL_TIME.test(type)||/full[- ]time/i.test(type))continue;
+    if(expires&&Date.parse(expires)<Date.now())continue;
+    const location=isJ?str(j.jobGeo):Array.isArray(j.locationRestrictions)?j.locationRestrictions.join(", "):null;
+    out.push({platform:"jobboard",url,external_id:source+":"+(j.id??j.guid??url),author:str(j.companyName),author_url:null,
+      title:title+" ("+type+")",body:clip(stripHtml(String(j.jobExcerpt||j.excerpt||j.description||"")),1500),
+      posted_at,community:source+(location?" · "+location:"")});
+  }
+  return out;
+}
 export async function fetchJobBoards(): Promise<RawPost[]> {
-  const results = await Promise.allSettled([remotive(), weWorkRemotely(), remoteOk()]);
-  const ok = results.filter((r): r is PromiseFulfilledResult<RawPost[]> => r.status === "fulfilled");
-  if (!ok.length) throw (results[0] as PromiseRejectedResult).reason;
-  return ok.flatMap((r) => r.value).filter((p) => DEV_ROLE.test(p.title ?? "") && !NOT_DEV.test(p.title ?? ""));
+  const results=await Promise.allSettled([remotive(),weWorkRemotely(),remoteOk(),wordpressJobs(),publicContracts("Jobicy"),publicContracts("Himalayas")]);
+  const hosts=["remotive.com","weworkremotely.com","remoteok.com","jobs.wordpress.net","jobicy.com","himalayas.app"];
+  if(results.every(r=>r.status==="rejected"))throw Error("Job feeds unavailable");
+  return results.flatMap((r,i)=>{
+    if(r.status==="rejected"){ console.warn("Feed unavailable",hosts[i]);return []; }
+    return r.value.filter(p=>validSource(p.url,hosts[i])&&p.posted_at&&DEV_ROLE.test(p.title??"")&&!NOT_DEV.test(p.title??"")&&!/\b(full[- ]time|unpaid|volunteer|internship|civil engineer|business developer|real estate developer)\b/i.test(p.title??""));
+  });
 }
 
 // The official connector requires an explicit provider choice and a billing limit in X.

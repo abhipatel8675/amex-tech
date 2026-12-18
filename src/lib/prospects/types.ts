@@ -93,7 +93,7 @@ export type ProspectSettings = {
   reddit: ScheduledSource & { subreddits: string[]; search: string };
   hn: ScheduledSource;
   bluesky: ScheduledSource & { queries: string[] };
-  // RemoteOK, Remotive and We Work Remotely: contract / freelance / part-time dev roles only.
+  // Project, contract and part-time feeds across Amex services.
   jobs: ScheduledSource;
   x: ScheduledSource & { actor: string; query: string; maxItems: number; pricePerItem: number };
   linkedin: ScheduledSource & { actor: string; queries: string[]; maxPosts: number; pricePerItem: number };
@@ -198,7 +198,7 @@ export function platformFromUrl(url: string): Platform {
   if (host.endsWith("linkedin.com")) return "linkedin";
   if (host === "news.ycombinator.com") return "hn";
   if (host === "bsky.app") return "bluesky";
-  if (["remoteok.com", "remotive.com", "weworkremotely.com", "wellfound.com"].some((h) => host.endsWith(h))) return "jobboard";
+  if (["jobs.wordpress.net", "jobicy.com", "himalayas.app", "remoteok.com", "remotive.com", "weworkremotely.com", "wellfound.com"].some((h) => host.endsWith(h))) return "jobboard";
   if (host.endsWith("craigslist.org")) return "craigslist";
   if (host.endsWith("facebook.com") || host === "fb.com") return "facebook";
   if (host.endsWith("discord.com") || host.endsWith("discord.gg")) return "discord";

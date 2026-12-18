@@ -3,6 +3,7 @@ type Case = [RegExp, string, string, string, string, string];
 const cases: Case[] = [
   [/\b(portal|calculator|investment dashboard)\b/i, "wolfe-property", "Wolfe Property Portal", "A property calculator your clients can use", "Our Wolfe Property Portal combines a private client area with a property investment calculator.", "Would you like a sketch showing how clients could compare two properties?"],
   [/\b(real[ -]estate|proptech|realtors?|property|properties)\b/i, "tiancheng-development-group", "TianCheng Development Group", "A property page that leads to an inquiry", "For TianCheng Development Group, we built a real estate website showcasing their development work.", "Would it help to see a property page with photos, key details and a viewing request together?"],
+  [/\b(seo|aeo|geo expert|search visibility)\b/i, "we-are-tag-group", "The TAG Group", "A search visibility check", "We helped The TAG Group correct a Google result that showed a bare address instead of the page title.", "Would a sample audit separating search clicks from AI citations help?"],
   [/\b(food|bakery|restaurant|catering|beverage|foodservice)\b/i, "buttercream-bus", "Buttercream Bus", "A simpler way to order from your website", "For Buttercream Bus, a mobile bakery, we built a site where customers can find the truck and pre-order.", "Would a quick sketch of the ordering page help?"],
   [/\b(recipe|kitchen|meal planning)\b/i, "fine-eat-ap", "Fina Eat", "From ingredients to a shopping list", "Our Fina Eat project turns ingredients into recipes and shopping lists.", "Would a sketch of the first three screens help?"],
   [/\b(booking|appointments?|clickfunnels)\b/i, "divine-reach", "Divine Reach", "Getting bookings onto customers’ calendars", "For Divine Reach, we traced why confirmed bookings were missing from calendars and designed a one-click fix.", "Would a quick check of your booking flow help?"],
@@ -40,6 +41,7 @@ export function proposal(text: string, rows: PortfolioEntry[]) {
       default: return true;
     }
   });
+  if (/\b(flutter|android|ios)\b/i.test(text) && /\b(repair|fix|crash\w*|debug\w*)\b/i.test(text)) return;
   const alternative = related(text, rows);
   if (!fit) return alternative;
   // Prefer a new industry-specific project over a general service example.
@@ -115,4 +117,26 @@ function related(text:string, rows: PortfolioEntry[]) {
   const subject="An example for your "+service+" project";
   const ask="Would "+offer+" for your project be useful?";
   return {name,url,subject,proof,ask,body:"Hi, I’m with Amex Technology. Your "+service+" request reminded me of this project.\n\n"+proof+"\n"+url+"\n\n"+ask};
+}
+
+// Provide a useful first step even when there is no case study to cite.
+const outlines: [RegExp,string,string,string][] = [
+  [/\b(flutter|app repair|app crashes)\b/i, "Tracking down the app failure", "I’d reproduce the failure on a test account, compare the app and server logs, then add a regression test before releasing the fix.", "Could you share the affected app version?"],
+  [/\b(google ads|meta ads|paid search|paid social|ppc)\b/i, "Measuring paid campaigns by qualified leads", "I’d separate search and social leads, then trace each one through to a booking or sale. That shows where to move budget even when a cheaper click looks tempting.", "Would a one-page sample report help?"],
+  [/\b(b2b|client acquisition|digital marketing)\b/i, "A small test for qualified leads", "I’d test one customer segment with a single offer and track which conversations become qualified opportunities.", "Would you like to see the qualification criteria I’d start with?"],
+  [/\b(graphic design\w*|brand identity|illustrator|ui\/ux)\b/i,"Two directions for your design brief","I’d start with two visual directions using the same brief, then test the stronger one at phone and desktop sizes before producing the full set.","Would a quick outline of the first design review help?"],
+  [/\b(angular|software developer)\b/i,"A first milestone for your software project","I’d take one user workflow and deliver it with tests and a short handover so your team can review the code early.","Would a sample milestone plan help?"],
+  [/\b(website|web design|wordpress)\b/i,"A first page for your website","I’d sketch the main page around the action you want visitors to take and test it on a phone before building the rest.","Would you like a sample page outline?"],
+];
+export function pitch(text:string, rows:PortfolioEntry[]) {
+  if (/\b(no links|no pitches|no agencies|no dms?|do not contact|position filled|no longer hiring|not looking for)\b/i.test(text)) return;
+  const project=proposal(text,rows);
+  if(project)return project;
+  const outline=outlines.find(([re])=>re.test(text));
+  if(!outline)return;
+  const [,subject,idea,ask]=outline;
+  const deadline=/\b(registration|deadline|bids close)\b/i.test(text);
+  return {subject,name:"",url:"",body:deadline
+    ? "Hi, is registration still open for your project? "+idea+" I can share a short approach if you’re still accepting proposals."
+    : "Hi, I’m with Amex Technology. "+idea+"\n\n"+ask};
 }

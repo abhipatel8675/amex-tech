@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LayoutDashboard, Users, Mail, Package, LogOut, Radar, BookOpen, PlusCircle, Settings, Menu, X, ContactRound, ChartNoAxesCombined } from "lucide-react";
+import { LayoutDashboard, Users, Mail, Package, LogOut, Radar, BookOpen, Settings, Menu, X, ContactRound, ChartNoAxesCombined } from "lucide-react";
 import Logo from "@/components/ui/Logo";
 import { createClient } from "@/lib/supabase/client";
 
@@ -11,7 +11,6 @@ const salesMenu = {
   title: "Sales",
   links: [
     { href: "/dashboard/sales", label: "Buyer requests", icon: Radar },
-    { href: "/dashboard/sales/add", label: "Add request", icon: PlusCircle },
     { href: "/dashboard/sales/sources", label: "Lead sources", icon: ContactRound },
     { href: "/dashboard/sales/playbook", label: "Playbook", icon: BookOpen },
   ],

@@ -21,7 +21,7 @@ export function passesKeywords(p: RawPost, s: ProspectSettings): boolean {
 }
 
 // Inserts new posts, skipping URLs already stored. Returns how many were new.
-// Job-board posts are already filtered to contract dev roles, so they skip the keyword gate.
+// Job-board posts are already filtered to project and contract roles, so they skip the keyword gate.
 export async function storePosts(db: SupabaseClient, posts: RawPost[], s: ProspectSettings, maxAgeHours = 48, skipKeywords = false): Promise<number> {
   const cutoff = Date.now() - maxAgeHours * 3600000;
   const seen = new Set<string>();
