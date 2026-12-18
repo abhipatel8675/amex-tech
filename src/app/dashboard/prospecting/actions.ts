@@ -345,8 +345,7 @@ export async function sendBuyerEmail(id:string,version:string,recipient:string,m
   if(lock.error||!lock.data)return {error:"Another teammate or edit changed this request. Refresh before continuing."};
   const uncertain={error:"Email outcome needs review. Check the shared mailbox before retrying."};
   try {
-    const info=await transport.sendMail({from:{address:mailbox,name:senderName(mode)},to:{address:recipient,name:""},subject:claim.subject,text:body.trim(),disableFileAccess:true,disableUrlAccess:true});
-    if(!info.accepted.some(a=>String(a).toLowerCase()===recipient))return uncertain;
+    if(!await deliverCompanyMail(transport,recipient,claim.subject,body.trim()))return uncertain;
   }catch(e){
     if(!definiteFailure(e))return uncertain;
     const release=await db.from("prospects").update({buyer_email:null}).eq("id",id).eq("buyer_email->>token",claim.token);
@@ -360,4 +359,28 @@ export async function buyerMailOptions(){
   const {user}=await requireTeam();
   const gmail=user.role==="dev"?(process.env.BUYER_PERSONAL_GMAIL || (/@gmail\.com$/i.test(user.email)?user.email:"")):"";
   return {gmail,company:!!buyerTransport()};
+}
+
+async function deliverCompanyMail(transport:NonNullable<ReturnType<typeof buyerTransport>>,recipient:string,subject:string,text:string){
+  const info=await transport.sendMail({
+    from:{address:mailbox,name:senderName("company")},to:{address:recipient,name:""},
+    subject,text,disableFileAccess:true,disableUrlAccess:true
+  });
+  return info.accepted.some(a=>String(a).toLowerCase()===recipient.toLowerCase());
+}
+
+// No request data or caller-supplied recipient is accepted by the diagnostic.
+export async function testOwnerMailbox(){
+  const {user}=await requireDevRole();
+  const transport=buyerTransport();
+  if(!transport)return "Company sender is not configured.";
+  const ref=crypto.randomUUID().slice(0,8);
+  try{
+    const ok=await deliverCompanyMail(transport,user.email,"Amex Buyer Requests delivery test "+ref,
+      "This is the company mailbox test you requested. No buyer was contacted. Please check the From address and inbox placement.");
+    if(ok)return "Zoho accepted the owner test. Check your inbox for "+ref+".";
+  }catch(e){
+    if(definiteFailure(e))return "Zoho rejected the test. Check the sender and mailbox settings.";
+  }
+  return "Check your inbox for "+ref+" before retrying. Zoho did not confirm acceptance.";
 }

@@ -71,3 +71,13 @@ assert.ok((await send()).error);
 assert.equal(calls,3);
 assert.equal(row.status,"new");
 console.log("Simulated concurrent send, rejection, timeout and retry checks passed");
+await assert.rejects(actions.testOwnerMailbox(),/Unauthorized/);
+let ownerCalls=0;
+const ownerMock={...mock,currentUser:async()=>({email:"owner@studio.test",role:"dev"}),createTransport:()=>({async sendMail(m){
+ ownerCalls++;assert.equal(m.to.address,"owner@studio.test");assert.equal(m.from.address,mail.mailbox);
+ assert.ok(!m.text.includes(recipient));return {accepted:[m.to.address]};
+}})};
+const ownerActions={};
+new Function("exports","require","process",js)(ownerActions,()=>ownerMock,{env});
+assert.match(await ownerActions.testOwnerMailbox(recipient),/Zoho accepted/);
+assert.equal(ownerCalls,1);

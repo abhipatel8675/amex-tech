@@ -10,7 +10,7 @@ import { pitch, type PortfolioEntry } from "@/lib/prospects/proposal";
 import { dmStarter } from "@/lib/salesDrafts";
 import { PLATFORM_LABEL, PLATFORM_COLOR, PLATFORMS, type Platform, type Prospect } from "@/lib/prospects/types";
 import {
-  importShortlist, listProspects, markSent, markFollowedUp, markReplied, setProspectStatus, saveDraft, redraft,
+  testOwnerMailbox, importShortlist, listProspects, markSent, markFollowedUp, markReplied, setProspectStatus, saveDraft, redraft,
   type FeedQuery, type FeedStats, type FeedView,
 } from "@/app/dashboard/prospecting/actions";
 
@@ -253,6 +253,21 @@ function ProspectCard({ p, view, fresh, onDone, isDev, published }: { published:
   );
 }
 
+function OwnerTest(){
+  const [pending,start]=useTransition();
+  const [result,setResult]=useState("");
+  return <details className="mb-4 text-sm text-slate-700">
+    <summary className="cursor-pointer">Test company email</summary>
+    <p className="my-2">Send one fixed test to your signed-in owner account only. No buyer details are included.</p>
+    <button className="rounded-lg border px-3 py-2 disabled:opacity-50" disabled={pending||!!result}
+      onClick={()=>start(async()=>{
+        try{setResult(await testOwnerMailbox());}
+        catch{setResult("Could not verify the test. Check your inbox before retrying.");}
+      })}>{pending?"Sending…":"Send one test to myself"}</button>
+    <p role="status">{result}</p>
+  </details>;
+}
+
 export default function ProspectFeed({ isDev, published }: { isDev: boolean; published: PortfolioEntry[] }) {
   const [q, setQ] = useState<FeedQuery>({ view: "new", platform: "all", maxAgeHours: 24, minScore: 0 });
   const [audience,setAudience]=useState("");
@@ -347,7 +362,7 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
       <div className="flex flex-wrap items-end justify-between gap-3 mb-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Buyer requests</h1>
-          <p className="text-sm text-slate-500">Worldwide · Review the original request and send your reply on the source platform. This page never sends messages.</p>
+          <p className="text-sm text-slate-500">Worldwide · Review the original post. Where email is invited, review the draft and sender before sending.</p>
         </div>
         <button
           onClick={() => { const next = !sound; setSound(next); writePref("prospect-sound", next ? "on" : "off"); if (next) beep(); }}
@@ -358,6 +373,7 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
         </button>
       </div>
 
+      {isDev && <OwnerTest/>}
       <details className="mb-5 bg-slate-950 text-white p-4 rounded-2xl">
         <summary className="font-semibold cursor-pointer">Search LinkedIn or save a request</summary>
         <p className="text-sm text-slate-300 mt-1 mb-3">Search recent posts in LinkedIn. Save a relevant public link and request text here for scoring and a suggested reply.</p>
