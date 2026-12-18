@@ -46,3 +46,8 @@ for(const text of ["Flutter app debugging","need a CRM","SEO","graphic design","
 assert.match(buyerReply("Flutter app debugging",published,true).body,/reproduce.*test/);
 assert.match(buyerReply("custom CRM for business operations",published,false).body,/wavv-ghl/);
 assert.equal(buyerReply("website position filled",published,false),undefined);
+const repair=buyerReply("Flutter app repair. Fix crashes, login and booking problems using Node.js",published,true);
+assert.match(repair.body,/login and booking/);
+assert.match(repair.body,/Node.js/);
+assert.match(buyerReply("E-commerce website with interactive 3D",published,true).body,/rotate/);
+assert.equal(new Set(["B2B digital marketing","Google Ads and paid social agency bids","Google Ads and Meta Ads"].map(t=>buyerReply(t,published,false).body)).size,3);
