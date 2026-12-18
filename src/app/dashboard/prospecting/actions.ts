@@ -309,8 +309,9 @@ export async function importShortlist(raw:string) {
 }
 
 function buyerTransport(){
-  const user=process.env.ZOHO_USER?.trim().toLowerCase();
-  const pass=process.env.ZOHO_APP_PASSWORD;
+  const dedicated=process.env.BUYER_ZOHO_APP_PASSWORD;
+  const user=dedicated?mailbox:process.env.ZOHO_USER?.trim().toLowerCase();
+  const pass=dedicated||process.env.ZOHO_APP_PASSWORD;
   if(!pass || user!==mailbox)return;
   return nodemailer.createTransport({host:"smtppro.zoho.in",port:465,secure:true,auth:{user,pass},connectionTimeout:8000,greetingTimeout:8000,socketTimeout:15000});
 }
@@ -353,7 +354,8 @@ export async function sendBuyerEmail(id:string,version:string,recipient:string,m
   return finished.error||!finished.data?{error:"Zoho accepted the message, but tracking failed. Do not resend."}:{};
 }
 
-export async function personalMailbox(){
-  const {user}=await requireDevRole();
-  return process.env.BUYER_PERSONAL_GMAIL || (/@gmail\.com$/i.test(user.email)?user.email:"");
+export async function buyerMailOptions(){
+  const {user}=await requireTeam();
+  const gmail=user.role==="dev"?(process.env.BUYER_PERSONAL_GMAIL || (/@gmail\.com$/i.test(user.email)?user.email:"")):"";
+  return {gmail,company:!!buyerTransport()};
 }

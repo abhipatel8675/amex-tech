@@ -19,3 +19,5 @@ for(const input of ["The website should let us edit if needed","For hire: I buil
 assert(analyzeRequest("Hiring web developer, paid $500 this week").score>analyzeRequest("Hiring web developer").score);
 assert.equal(initialReview("GHL setup",null,"jobboard").score,6);
 console.log("Buyer classification, exclusions, ranking and drafts passed");
+assert.ok(analyzeRequest("I'm a freelance designer. Is anyone looking for a freelancer to help with WordPress? Email me at studio@company.test").blocked);
+assert.ok(!analyzeRequest("I am looking for a freelance designer to build a WordPress website").blocked);

@@ -328,6 +328,7 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
 
   const visible = q.view!=="new" && q.view!=="shortlist" ? items : items.filter(p=>{
     const text = [p.title,p.body,p.ai?.need,p.author,p.community].join(" ");
+    if(q.view==="new" && /\bis anyone looking for (?:a |an )?(?:freelancer|designer|developer)\b/i.test(p.body??""))return false;
     if (q.platform==="jobboard" && jobSource && p.community?.split(" · ")[0]!==jobSource) return false;
     const who=p.ai?.audience ?? audienceFor([p.title,p.body].join(" "));
     if (audience && who!==audience && !(who==="Both" && ["Individual","Agency"].includes(audience))) return false;
