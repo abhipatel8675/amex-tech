@@ -451,8 +451,6 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
       </div>
 
       <div id="requests" className="flex flex-wrap gap-2 mb-4">
-        <a href="#craigslist" onClick={()=>{setArea("all");setService("");setAudience("");setTerm("");setQ({...q,platform:"craigslist",view:"new",maxAgeHours:0,minScore:0});}} className={inputCls}>Craigslist</a>
-        <a href="#freelancer" className={inputCls}>Freelancer.com</a>
         <select value={freelancer?"freelancer":q.platform} onChange={(e) => {
           if(e.target.value==="freelancer"){window.location.hash="freelancer";return;}
           leaveFreelancer();
