@@ -93,7 +93,7 @@ export default function ProspectSettingsForm({ settings: s, keys }: { settings: 
 
         <section className={card}>
           <h2 className="font-semibold text-slate-900 flex items-center gap-2">
-            <input type="checkbox" name="jobs_enabled" defaultChecked={s.jobs.enabled} /> Remote job boards <span className="text-xs font-normal text-slate-500">(WordPress Jobs, Jobicy, Himalayas, RemoteOK, Remotive and We Work Remotely · projects, contract and part-time work)</span>
+            <input type="checkbox" name="jobs_enabled" defaultChecked={s.jobs.enabled} /> Remote job boards <span className="text-xs font-normal text-slate-500">(Selected Ashby, Lever and Greenhouse employers, WordPress Jobs, Jobicy, Himalayas, RemoteOK, Remotive and We Work Remotely · projects, contract and part-time work)</span>
           </h2>
           <Field label="Check every (minutes)"><input name="jobs_every" type="number" min={15} defaultValue={s.jobs.everyMin} className={inputCls} /></Field>
         </section>

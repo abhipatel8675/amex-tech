@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { ExternalLink, Copy, Check, Send, SkipForward, RefreshCw, MessageSquareReply, Clock, Volume2, VolumeX, Sparkles, UserRound, Undo2, Ban } from "lucide-react";
 import { analyzeRequest, REQUESTS } from "@/lib/prospects/intent";
 import { audiences, audienceFor } from "@/lib/prospects/shortlist";
-import { pitch, type PortfolioEntry } from "@/lib/prospects/proposal";
+import { buyerReply, type PortfolioEntry } from "@/lib/prospects/proposal";
 import { dmStarter } from "@/lib/salesDrafts";
 import { PLATFORM_LABEL, PLATFORM_COLOR, PLATFORMS, type Platform, type Prospect } from "@/lib/prospects/types";
 import {
@@ -30,9 +30,9 @@ const inputCls = "bg-white border border-slate-200 rounded-lg px-3 py-2 text-sm 
 
 function ago(iso: string | null) {
   if (!iso) return "";
-  const m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+  const m = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 60000));
   if (m < 60) return `${m} min ago`;
-  const h = Math.round(m / 60);
+  const h = Math.floor(m / 60);
   return h < 48 ? `${h}h ago` : `${Math.round(h / 24)}d ago`;
 }
 
@@ -81,13 +81,11 @@ function ProspectCard({ p, view, fresh, onDone, isDev, published }: { published:
   const match = analyzeRequest(brief,p.platform==="jobboard");
   const starter = match.blocked || p.ai?.is_buyer===false ? "" : match.draft || dmStarter(text);
   const recipient=p.status==="new"&&!p.sent_at&&!match.blocked&&p.ai?.is_buyer!==false?invitation(text):undefined;
-  const base = view === "new" && !match.blocked && p.ai?.is_buyer !== false &&
-    (match.explicit || p.ai?.is_buyer || p.community === "Team shortlist")
-    ? pitch(brief, published) : undefined;
-  const suggested=base && mode==="individual"?{...base,url:"",body:"Hi, I’m Abhi Patel. "+((base.url && base.body.split("\n").pop())||match.draft||base.body.split("\n").pop()||"")}:base;
+  const suggested = view === "new" && !match.blocked && p.ai?.is_buyer !== false
+    ? buyerReply(brief,published,mode==="individual") : undefined;
   const [subject, setSubject] = useState(suggested?.subject ?? "");
   const [subjectCopied, setSubjectCopied] = useState(false);
-  const generated = (p.community === "Team shortlist" && !p.draft?.includes("/portfolio/")) || !p.draft || p.draft === starter || /which process takes the most manual work today/i.test(p.draft);
+  const generated = p.community === "Team shortlist" || p.origin==="auto" && !p.sent_at && (p.draft?.length??0)<180 || !p.draft || p.draft === starter || /could you share the affected app version|which process takes the most manual work today/i.test(p.draft);
   const [draft, setDraft] = useState(view === "followup" ? "Is this project still open? I can share a short outline of the first step if that would help." : ((generated || (mode==="individual" && /amex technology/i.test(p.draft??""))) && suggested ? suggested.body : p.draft?.replace(/I[’\x27]m with Amex Technology/gi,"I’m Abhi Patel from Amex Technology") || starter));
   const [expanded, setExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -145,8 +143,8 @@ function ProspectCard({ p, view, fresh, onDone, isDev, published }: { published:
           const name=window.prompt("Contact name for this post",p.author??"")?.trim();
           if(name && name!==p.author)run(()=>saveBuyerName(p.id,p.updated_at,name),"Contact name saved");
         }}>{p.author?"Edit name":"Add name"}</button>
-        <span>· {ago(p.posted_at ?? p.created_at)}</span>
-        {p.origin === "manual" && <span className="px-2 py-0.5 rounded-full bg-slate-100">added by hand</span>}
+        <span title={p.posted_at ?? p.created_at}>· {p.posted_at ? "Posted "+ago(p.posted_at) : "Post date unknown · Saved "+ago(p.created_at)}</span>
+        {p.origin === "manual" && <span className="px-2 py-0.5 rounded-full bg-slate-100">{p.community==="Team shortlist"?"Shortlist import":"Saved link"}</span>}
         <span className="ml-auto"><ScorePill score={p.score} /></span>
       </header>
 
@@ -171,7 +169,7 @@ function ProspectCard({ p, view, fresh, onDone, isDev, published }: { published:
         <div className="mt-4">
           {suggested && <div className="mb-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm">
             <div className="flex flex-wrap items-center gap-3">
-              {suggested.url ? <a href={suggested.url} target="_blank" rel="noopener noreferrer" className="font-medium text-[#72500b] underline">View work · {suggested.name}</a> : <span>Review fit · No verified case study matched</span>}
+              {suggested.url ? <a href={suggested.url} target="_blank" rel="noopener noreferrer" className="font-medium text-[#72500b] underline">View work · {suggested.name}</a> : <span>{mode==="individual"?"Personal reply · Abhi Patel":"Review fit · No verified case study matched"}</span>}
               {draft !== suggested.body && <button type="button" onClick={() => setDraft(suggested.body)} className="underline">Use suggested reply</button>}
               {p.draft && draft !== p.draft && <button type="button" onClick={() => setDraft(p.draft!)} className="underline">Restore saved draft</button>}
             </div>
@@ -226,7 +224,7 @@ function ProspectCard({ p, view, fresh, onDone, isDev, published }: { published:
             </button>
             <button
               disabled={pending}
-              onClick={() => start(async () => { setErr(null); const r = await redraft(p.id); if (r.error) setErr(r.error); else setDraft(r.draft ?? ""); })}
+              onClick={() => start(async () => { setErr(null); if(suggested){setDraft(suggested.body);setSubject(suggested.subject);return;} const r = await redraft(p.id); if (r.error) setErr(r.error); else setDraft(r.draft ?? ""); })}
               className="flex items-center gap-1.5 text-sm text-slate-500 px-3 py-2 rounded-lg hover:bg-slate-50 disabled:opacity-50"
             >
               <RefreshCw className={`w-4 h-4 ${pending ? "animate-spin" : ""}`} /> Redraft
@@ -284,7 +282,7 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
   const [service,setService] = useState("");
   const [history,setHistory]=useState("");
   const [term,setTerm] = useState("");
-  const [recent,setRecent] = useState(false);
+  const recent=q.recent!==false;
   const [items, setItems] = useState<Prospect[]>([]);
   const [stats, setStats] = useState<FeedStats | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -357,7 +355,7 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
     if (audience && who!==audience && !(who==="Both" && ["Individual","Agency"].includes(audience))) return false;
     return (!service || analyzeRequest([p.title,p.body].join("\n")).service===service) && text.toLowerCase().includes(term.trim().toLowerCase());
   });
-  if (recent && (q.view==="new"||q.view==="shortlist")) visible.sort((a,b)=>Date.parse(b.posted_at??b.created_at)-Date.parse(a.posted_at??a.created_at));
+  if (recent && (q.view==="new"||q.view==="shortlist")) visible.sort((a,b)=>(b.posted_at?Date.parse(b.posted_at):0)-(a.posted_at?Date.parse(a.posted_at):0)||Date.parse(b.created_at)-Date.parse(a.created_at));
   const capLine = stats
     ? (["reddit", "x", "linkedin", "hn", "bluesky", "jobboard"] as Platform[])
         .filter((p) => stats.caps[p])
@@ -386,8 +384,8 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
         <summary className="font-semibold cursor-pointer">Search LinkedIn or save a request</summary>
         <p className="text-sm text-slate-300 mt-1 mb-3">Search recent posts in LinkedIn. Save a relevant public link and request text here for scoring and a suggested reply.</p>
         <div className="flex flex-wrap gap-2 text-sm">
-          {["web developer","GoHighLevel","app developer","Shopify","AI chatbot"].map(skill=>
-            <a key={skill} target="_blank" rel="noreferrer" className="px-3 py-2 bg-white/10 rounded-lg hover:bg-white/20" href={"https://www.linkedin.com/search/results/content/?"+new URLSearchParams({keywords:'("looking for" OR "need" OR "hiring") "'+skill+'"',sortBy:'"date_posted"'})}>{skill} ↗</a>)}
+          {["web developer","website developer","app developer","mobile app","GoHighLevel","Shopify","AI chatbot","AI agent","software developer","graphic designer","SEO","Google Ads","Meta Ads","email marketing","AEO","GEO expert"].map(skill=>
+            <a key={skill} target="_blank" rel="noreferrer" className="px-3 py-2 bg-white/10 rounded-lg hover:bg-white/20" href={"https://www.linkedin.com/search/results/content/?"+new URLSearchParams({keywords:'("looking for" OR "need" OR "hiring" OR "seeking" OR "recommend") "'+skill+'"',sortBy:'"date_posted"'})}>{skill} ↗</a>)}
           <a href="/dashboard/sales/add" className="px-3 py-2 bg-amber-300 text-slate-900 rounded-lg font-semibold">+ Save a request</a>
         </div>
       </details>
@@ -438,12 +436,12 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
         </select>
         {q.platform==="jobboard" && <select aria-label="Job source" className={inputCls} value={jobSource} onChange={e=>setJobSource(e.target.value)}>
           <option value="">All job boards</option>
-          {["WordPress Jobs","Jobicy","Himalayas","Remotive","We Work Remotely","RemoteOK"].map(name=><option key={name}>{name}</option>)}
+          {["Ashby","Lever","Greenhouse","WordPress Jobs","Jobicy","Himalayas","Remotive","We Work Remotely","RemoteOK"].map(name=><option key={name}>{name}</option>)}
         </select>}
         {q.view === "new" && (
           <>
             <select value={q.maxAgeHours} onChange={(e) => setQ({ ...q, maxAgeHours: Number(e.target.value) })} className={inputCls} aria-label="Age">
-              {AGES.map((a) => <option key={a.h} value={a.h}>Last {a.label}</option>)}
+              <option value={0}>All dates including unknown</option>{AGES.map((a) => <option key={a.h} value={a.h}>Posted in last {a.label}</option>)}
             </select>
             <select value={q.minScore} onChange={(e) => setQ({ ...q, minScore: Number(e.target.value) })} className={inputCls} aria-label="Minimum score">
               <option value={0}>Any score</option>
@@ -480,7 +478,7 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
         <select aria-label="Service" value={service} onChange={e=>setService(e.target.value)} className={inputCls}>
           <option value="">All services</option>{[...REQUESTS.map(r=>r[0]),"Other"].map(s=><option key={s}>{s}</option>)}
         </select>
-        <select aria-label="Sort requests" value={recent?"recent":"score"} onChange={e=>setRecent(e.target.value==="recent")} className={inputCls}>
+        <select aria-label="Sort requests" value={recent?"recent":"score"} onChange={e=>setQ({...q,recent:e.target.value==="recent"})} className={inputCls}>
           <option value="score">Best match first</option><option value="recent">Newest first</option>
         </select>
         <span className="text-xs text-slate-600">{visible.length} of {items.length} loaded</span>

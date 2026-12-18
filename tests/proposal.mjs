@@ -36,3 +36,13 @@ assert.match(pitch("custom CRM for business operations",published).body,/wavv-gh
 assert.equal(pitch("Flutter app repair for booking crashes",published).url,"");
 assert.match(pitch("Google Ads and paid social registration",published).body,/registration still open/);
 assert.equal(pitch("Google Ads no pitches",published),undefined);
+import {buyerReply} from "../src/lib/prospects/proposal.ts";
+for(const text of ["Flutter app debugging","need a CRM","SEO","graphic design","mobile app","GoHighLevel","email marketing","food website","Shopify","AI chatbot","React contract","Google Ads"]){
+ const reply=buyerReply(text,published,true);
+ assert.ok(reply.body.split(/\s+/).length>=45,text);
+ assert.doesNotMatch(reply.body,/amex|https:/i);
+ assert.match(reply.body,/Abhi Patel/);
+}
+assert.match(buyerReply("Flutter app debugging",published,true).body,/reproduce.*test/);
+assert.match(buyerReply("custom CRM for business operations",published,false).body,/wavv-ghl/);
+assert.equal(buyerReply("website position filled",published,false),undefined);

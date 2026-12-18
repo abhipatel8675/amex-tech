@@ -190,7 +190,7 @@ export function normalizeApifyItem(platform: "x" | "linkedin", o: Record<string,
     author_url: str(pick(o, ["author.url", "author.linkedinUrl", "author.profileUrl", "authorProfileUrl"])) ?? (platform === "x" && handle ? `https://x.com/${handle}` : null),
     title: null,
     body,
-    posted_at: toIso(pick(o, ["createdAt", "postedAt.date", "postedAt.timestamp", "postedAt", "postedDate", "date", "timestamp"])),
+    posted_at: toIso(pick(o, ["postedAt.timestamp", "postedAt.date", "createdAt", "postedAt", "postedDate", "date", "timestamp"])),
     community: null,
   };
 }
@@ -230,7 +230,7 @@ export async function fetchBluesky(queries: string[], sinceIso: string): Promise
 // ---------- Remote job boards (free feeds): contract / freelance / part-time roles ----------
 
 // Judged on the job title only: descriptions mention "AI" and "web" everywhere.
-const DEV_ROLE = /\b(graphic design\w*|brand designer|logo designer|ui\/ux|ux\/ui|ux designer|product designer|digital designer|paid (?:media|social|search)|media buyer|ppc|seo|aeo|geo specialist|google ads|meta ads|facebook ads|email marketing|marketing automation|performance marketing|digital marketing|crm|ai agents?|n8n|software engineer|ai engineer|go\s*high\s*level|ghl|automation specialist|seo specialist|web designer|chatbot|developer|programmer|full[- ]?stack|front[- ]?end|back[- ]?end|react|next\.?js|node\.?js|python|django|ios|android|flutter|react native|wordpress|shopify|webflow)\b/i;
+const DEV_ROLE = /\b(visual designer|motion design\w*|experience designer|social media|programmatic|ui designer|graphic design\w*|brand designer|logo designer|ui\/ux|ux\/ui|ux designer|product designer|digital designer|paid (?:media|social|search)|media buyer|ppc|seo|aeo|geo specialist|google ads|meta ads|facebook ads|email marketing|marketing automation|performance marketing|digital marketing|crm|ai agents?|n8n|software engineer|ai engineer|go\s*high\s*level|ghl|automation specialist|seo specialist|web designer|chatbot|developer|programmer|full[- ]?stack|front[- ]?end|back[- ]?end|react|next\.?js|node\.?js|python|django|ios|android|flutter|react native|wordpress|shopify|webflow)\b/i;
 const NOT_DEV = /\b(trainer|annotat\w*|rater|transcri\w*|reviewer|tutor|writer|evaluator|labell?er|tester|data entry|support|sales|recruit\w*)\b/i;
 const NON_FULL_TIME = /\b(contract|contractor|freelanc\w*|part[- ]time|consult\w*|project[- ]based|hourly)\b/i;
 const clip = (t: string | null, n: number) => (t && t.length > n ? `${t.slice(0, n)}…` : t);
@@ -362,11 +362,12 @@ export async function publicContracts(source:"Jobicy"|"Himalayas"):Promise<RawPo
   return out;
 }
 export async function fetchJobBoards(): Promise<RawPost[]> {
-  const results=await Promise.allSettled([remotive(),weWorkRemotely(),remoteOk(),wordpressJobs(),publicContracts("Jobicy"),publicContracts("Himalayas")]);
+  const results=await Promise.allSettled([remotive(),weWorkRemotely(),remoteOk(),wordpressJobs(),publicContracts("Jobicy"),publicContracts("Himalayas"),fetchEmployerBoards()]);
   const hosts=["remotive.com","weworkremotely.com","remoteok.com","jobs.wordpress.net","jobicy.com","himalayas.app"];
   if(results.every(r=>r.status==="rejected"))throw Error("Job feeds unavailable");
   return results.flatMap((r,i)=>{
-    if(r.status==="rejected"){ console.warn("Feed unavailable",hosts[i]);return []; }
+    if(r.status==="rejected"){ console.warn("Feed unavailable",hosts[i]??"employer boards");return []; }
+    if(i===hosts.length)return r.value;
     return r.value.filter(p=>validSource(p.url,hosts[i])&&p.posted_at&&DEV_ROLE.test(p.title??"")&&!NOT_DEV.test(p.title??"")&&!/\b(full[- ]time|unpaid|volunteer|internship|civil engineer|business developer|real estate developer)\b/i.test(p.title??""));
   });
 }
@@ -399,4 +400,44 @@ export async function fetchRecentX(s: ProspectSettings["x"], last: number): Prom
     return [{platform:"x" as const,external_id:post.id,url:"https://x.com/"+(author||"i")+"/status/"+post.id,
       author,author_url:author?"https://x.com/"+author:null,body:post.text,title:null,posted_at:post.created_at,community:null}];
   });
+}
+
+const employers = [
+  ["Ashby","replit","Replit","jobs.ashbyhq.com"],
+  ["Lever","netomi","Netomi","jobs.lever.co"],
+  ["Lever","applydigital","Apply Digital","jobs.lever.co"],
+  ["Greenhouse","dept","DEPT","job-boards.greenhouse.io"],
+  ["Greenhouse","monks","Monks","monks.com"],
+  ["Greenhouse","akqa","AKQA","akqa.com"],
+  ["Greenhouse","vaynermedia","VaynerMedia","vaynermedia.com"],
+] as const;
+
+export async function fetchEmployerBoards():Promise<RawPost[]> {
+  const batches=await Promise.allSettled(employers.map(async ([site,slug,author,host])=>{
+    const endpoint=site==="Lever"?"https://api.lever.co/v0/postings/"+slug+"?mode=json":
+      site==="Ashby"?"https://api.ashbyhq.com/posting-api/job-board/"+slug:
+      "https://boards-api.greenhouse.io/v1/boards/"+slug+"/jobs";
+    const data=await (await feed(endpoint)).json();
+    const jobs=site==="Lever"?data:data.jobs;
+    if(!Array.isArray(jobs))throw Error("Invalid employer feed");
+    const rows:RawPost[]=[];
+    for(const job of jobs){
+      if(!job||job.isListed===false)continue;
+      const title=str(job.title??job.text);
+      const url=str(job.absolute_url??job.hostedUrl??job.jobUrl);
+      const posted_at=toIso(job.first_published??job.publishedAt??job.createdAt);
+      const deadline=toIso(job.application_deadline);
+      if(!title||!url||!posted_at||Date.parse(posted_at)>Date.now()||!validSource(url,host)||(deadline&&Date.parse(deadline)<=Date.now()))continue;
+      const type=str(job.categories?.commitment??job.employmentType)??"";
+      const label=title+" "+type;
+      if(!/\b(contract(?:or)?|freelanc\w*|part[- ]?time|temporary|fixed[- ]term)\b/i.test(label)||/full[- ]?time|unpaid|internship|volunteer|contract manager|contracts? specialist/i.test(label))continue;
+      if(!DEV_ROLE.test(title)||NOT_DEV.test(title))continue;
+      const location=str(job.location?.name??job.categories?.location??job.location);
+      const body=[author,type,location,str(job.descriptionPlain)].filter(Boolean).join(" · ");
+      rows.push({platform:"jobboard",url,external_id:site+":"+slug+":"+(job.id??url),author,author_url:null,title,body:clip(body,1500),posted_at,community:site+" · "+author});
+    }
+    return rows;
+  }));
+  if(batches.every(batch=>batch.status==="rejected"))throw Error("Employer feeds unavailable");
+  return batches.flatMap(batch=>batch.status==="fulfilled"?batch.value:[]);
 }

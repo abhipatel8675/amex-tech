@@ -19,7 +19,7 @@ export default async function SourcesHub(){
     reddit:["Reddit",redditConfigured(),"Commercial approval and OAuth credentials required. Check community rules before replying."],
     bluesky:["Bluesky",true,"Search public posts for requests for help."],
     hn:["Hacker News",true,"Find public hiring and project discussions."],
-    jobs:["Job boards",true,"WordPress Jobs, Jobicy, Himalayas, We Work Remotely, Remotive and RemoteOK."],
+    jobs:["Job boards",true,"Selected Ashby, Lever and Greenhouse employers, WordPress Jobs, Jobicy, Himalayas, We Work Remotely, Remotive and RemoteOK."],
     linkedin:["LinkedIn",apifyConfigured(),"Check provider permissions before enabling. You can also save public links manually."]
   } as const;
   const runs=await Promise.all(AUTO_SOURCES.map(async source=>{
@@ -28,6 +28,7 @@ export default async function SourcesHub(){
     return data;
   }));
   const actions=admin?[
+    ["SAM.gov","Federal contract opportunities","Open the official search. Automatic import requires an API key.","https://sam.gov/opportunities"],
     ["Cold leads","Find businesses","Daily US home services research. Check the public contact and fit.","/dashboard/dev/cold-leads?f=research"],
     ["Review emails","Approve a batch","Read up to 10 messages together. Only approved drafts can be scheduled.","/dashboard/dev/queue?tab=drafts"],
     ["Inquiries","Follow up","Check website forms, bookings and email replies. Search by campaign.","/dashboard/dev/leads"]

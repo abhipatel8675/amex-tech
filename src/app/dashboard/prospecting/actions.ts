@@ -31,7 +31,7 @@ const clean = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? 
 
 export type FeedView = "history" | "shortlist" | "new" | "followup" | "sent" | "replied" | "skipped";
 
-export type FeedQuery = { search?:string; view: FeedView; platform: Platform | "all"; maxAgeHours: number; minScore: number };
+export type FeedQuery = { recent?:boolean; search?:string; view: FeedView; platform: Platform | "all"; maxAgeHours: number; minScore: number };
 
 export type FeedStats = {
   todayFound: number;
@@ -71,8 +71,8 @@ export async function listProspects(q: FeedQuery): Promise<{ items: Prospect[]; 
   } else if (q.view === "new") {
     query = query.eq("status", "new");
     if (q.minScore > 0) query = query.gte("score", q.minScore);
-    if (q.maxAgeHours > 0) query = query.gte("created_at", new Date(Date.now() - q.maxAgeHours * 3600000).toISOString());
-    query = query.order("score",{ascending:false,nullsFirst:false}).order("created_at", { ascending: false });
+    if (q.maxAgeHours > 0) query = query.gte("posted_at", new Date(Date.now() - q.maxAgeHours * 3600000).toISOString());
+    query = query.order(q.recent===false?"score":"posted_at",{ascending:false,nullsFirst:false}).order("created_at", { ascending: false });
   } else if (q.view === "followup") {
     query = query.eq("status", "sent").lte("follow_up_at", today).order("follow_up_at", { ascending: true });
   } else if (q.view === "sent") {
