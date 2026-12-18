@@ -1,4 +1,6 @@
 "use client";
+import BuyerEmail from "./BuyerEmail";
+import {invitation,voiceFor} from "@/lib/prospects/buyerMail";
 
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { ExternalLink, Copy, Check, Send, SkipForward, RefreshCw, MessageSquareReply, Clock, Volume2, VolumeX, Sparkles, UserRound, Undo2, Ban } from "lucide-react";
@@ -73,15 +75,19 @@ function ScorePill({ score }: { score: number | null }) {
 
 function ProspectCard({ p, view, fresh, onDone, isDev, published }: { published: PortfolioEntry[]; p: Prospect; view: FeedView; fresh: boolean; onDone: (msg?: string) => void; isDev: boolean }) {
   const text = [p.title,p.body].join("\n");
-  const match = analyzeRequest(text,p.platform==="jobboard");
+  const mode=voiceFor(text,p.ai?.audience??audienceFor(text));
+  const brief=mode==="individual"?text.replace(/\bno agencies\b/gi,""):text;
+  const match = analyzeRequest(brief,p.platform==="jobboard");
   const starter = match.blocked || p.ai?.is_buyer===false ? "" : match.draft || dmStarter(text);
-  const suggested = view === "new" && !match.blocked && p.ai?.is_buyer !== false &&
+  const recipient=p.status==="new"&&!p.sent_at&&!match.blocked&&p.ai?.is_buyer!==false?invitation(text):undefined;
+  const base = view === "new" && !match.blocked && p.ai?.is_buyer !== false &&
     (match.explicit || p.ai?.is_buyer || p.community === "Team shortlist")
-    ? pitch(text, published) : undefined;
+    ? pitch(brief, published) : undefined;
+  const suggested=base && mode==="individual"?{...base,url:"",body:"Hi, I’m Abhi Patel. "+((base.url && base.body.split("\n").pop())||match.draft||base.body.split("\n").pop()||"")}:base;
   const [subject, setSubject] = useState(suggested?.subject ?? "");
   const [subjectCopied, setSubjectCopied] = useState(false);
   const generated = (p.community === "Team shortlist" && !p.draft?.includes("/portfolio/")) || !p.draft || p.draft === starter || /which process takes the most manual work today/i.test(p.draft);
-  const [draft, setDraft] = useState(view === "followup" ? "Is this project still open? I can share a short outline of the first step if that would help." : (generated && suggested ? suggested.body : p.draft || starter));
+  const [draft, setDraft] = useState(view === "followup" ? "Is this project still open? I can share a short outline of the first step if that would help." : ((generated || (mode==="individual" && /amex technology/i.test(p.draft??""))) && suggested ? suggested.body : p.draft?.replace(/I[’\x27]m with Amex Technology/gi,"I’m Abhi Patel from Amex Technology") || starter));
   const [expanded, setExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
   const [note, setNote] = useState("");
@@ -191,8 +197,10 @@ function ProspectCard({ p, view, fresh, onDone, isDev, published }: { published:
 
       {err && <p className="mt-2 text-sm text-red-600">{err}</p>}
 
+      {p.buyer_email && <p className="mt-2 text-sm">{p.buyer_email.state==="sending"?"Sending or awaiting verification. Check the shared mailbox before any further contact.":"Emailed"} · {p.buyer_email.to} · {p.buyer_email.subject}</p>}
       <footer className="mt-4 flex flex-wrap gap-2">
-        {(view === "new" || view === "followup") && (
+        {view==="new" && recipient && !p.buyer_email && <BuyerEmail isDev={isDev} id={p.id} version={p.updated_at} recipient={recipient} mode={mode} subject={subject.trim()||p.title?.replace(/[\r\n]+/g," ").slice(0,115)||"Your project request"} draft={draft} done={onDone}/>}
+        {((view === "new" && !p.buyer_email) || view === "followup") && (
           <button disabled={pending || !draft.trim()} onClick={copyAndOpen} className="flex items-center gap-1.5 text-sm font-semibold text-white px-3.5 py-2 rounded-lg" style={{ background: "linear-gradient(135deg, #B8860B, #9C7208)" }}>
             {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />} {copied ? "Copied, now paste & send" : "Copy + open post"}
           </button>
@@ -202,7 +210,7 @@ function ProspectCard({ p, view, fresh, onDone, isDev, published }: { published:
             <ExternalLink className="w-4 h-4" /> {p.platform==="linkedin"?"Open LinkedIn post":p.platform==="jobboard"?"Open job on "+(p.community?.split(" · ")[0] || "original site"):"Open post"}
           </a>
         )}
-        {view === "new" && (
+        {view === "new" && !p.buyer_email && (
           <>
             <button disabled={pending || !draft.trim()} onClick={() => run(() => markSent(p.id, draft), "Marked as sent")} className="flex items-center gap-1.5 text-sm text-slate-700 border border-slate-200 px-3 py-2 rounded-lg hover:bg-slate-50 disabled:opacity-50">
               <Send className="w-4 h-4" /> I sent this

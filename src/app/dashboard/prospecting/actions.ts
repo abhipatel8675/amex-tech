@@ -3,8 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { currentUser } from "@/lib/access";
 import { leadsDb } from "@/lib/leads";
-import { parseShortlist } from "@/lib/prospects/shortlist";
-import { initialReview } from "@/lib/prospects/intent";
+import nodemailer from "nodemailer";
+import { invitation, voiceFor, validMessage, definiteFailure, senderName, mailbox, type Voice } from "@/lib/prospects/buyerMail";
+import { parseShortlist, audienceFor } from "@/lib/prospects/shortlist";
+import { analyzeRequest, initialReview } from "@/lib/prospects/intent";
 import { classifyProspect, aiConfigured } from "@/lib/prospects/ai";
 import { loadSettings, apifySpendThisMonth, tick } from "@/lib/prospects/engine";
 import { PLATFORMS, AUTO_SOURCES, mergeSettings, pacificDay, platformFromUrl, type Platform, type Prospect, type ProspectSettings } from "@/lib/prospects/types";
@@ -134,7 +136,7 @@ export async function markSent(id: string, finalText: string | null): Promise<{ 
   const { error } = await db
     .from("prospects")
     .update({ status: "sent", sent_at: new Date().toISOString(), sent_by: user.email, follow_up_at: addDays(s.followUpDays), draft: clean(finalText, 2000) ?? p.draft })
-    .eq("id", id);
+    .eq("id", id).eq("status","new").is("buyer_email",null).select("id").single();
   return error ? { error: error.message } : {};
 }
 
@@ -149,6 +151,7 @@ export async function markFollowedUp(id: string): Promise<{ error?: string }> {
 export async function markReplied(id: string, note: string | null): Promise<{ error?: string }> {
   const { db, user } = await requireTeam();
   const p = await getProspect(db, id);
+  if(p.buyer_email?.state==="sending")return {error:"Check pending email first."};
   let leadId = p.lead_id;
   if (!leadId) {
     const { data, error } = await db
@@ -157,6 +160,7 @@ export async function markReplied(id: string, note: string | null): Promise<{ er
         source: "social",
         status: "replied",
         name: clean(p.author, 120),
+        email:p.buyer_email?.to ?? null,
         website: null,
         service: clean(p.ai?.need, 120),
         budget: clean(p.ai?.budget, 60),
@@ -181,13 +185,13 @@ export async function markReplied(id: string, note: string | null): Promise<{ er
 
 export async function setProspectStatus(id: string, status: "skipped" | "new" | "lost"): Promise<{ error?: string }> {
   const { db } = await requireTeam();
-  const { error } = await db.from("prospects").update({ status }).eq("id", id);
+  const { error } = await db.from("prospects").update({ status }).eq("id", id).or(status==="lost"?"buyer_email.is.null,buyer_email->>state.eq.accepted":"buyer_email.is.null").select("id").single();
   return error ? { error: error.message } : {};
 }
 
 export async function saveDraft(id: string, draft: string): Promise<{ error?: string }> {
   const { db } = await requireTeam();
-  const { error } = await db.from("prospects").update({ draft: clean(draft, 2000) }).eq("id", id).eq("status", "new").select("id").single();
+  const { error } = await db.from("prospects").update({ draft: clean(draft, 2000) }).eq("id", id).is("buyer_email",null).eq("status", "new").select("id").single();
   return error ? { error: error.message } : {};
 }
 
@@ -198,7 +202,7 @@ export async function redraft(id: string): Promise<{ draft?: string | null; erro
   const s = await loadSettings(db);
   try {
     const c = await classifyProspect(p, s, 40000);
-    await db.from("prospects").update({ ai: c.ai, score: c.score, draft: c.draft ?? p.draft }).eq("id", id);
+    await db.from("prospects").update({ ai: c.ai, score: c.score, draft: c.draft ?? p.draft }).eq("id", id).is("buyer_email",null).eq("status","new");
     return { draft: c.draft ?? p.draft };
   } catch (err) {
     return { error: err instanceof Error ? err.message : "AI request failed" };
@@ -302,4 +306,54 @@ export async function importShortlist(raw:string) {
   } catch(e) {
     return {error:e instanceof Error ? e.message : "Check the request format."};
   }
+}
+
+function buyerTransport(){
+  const user=process.env.ZOHO_USER?.trim().toLowerCase();
+  const pass=process.env.ZOHO_APP_PASSWORD;
+  if(!pass || user!==mailbox)return;
+  return nodemailer.createTransport({host:"smtppro.zoho.in",port:465,secure:true,auth:{user,pass},connectionTimeout:8000,greetingTimeout:8000,socketTimeout:15000});
+}
+export async function verifyBuyerMailbox(){
+  await requireDevRole();
+  const transport=buyerTransport();
+  if(!transport)return {error:"The Amex contact mailbox is not configured."};
+  try{await transport.verify();return {};}
+  catch{return {error:"Zoho login failed. Check the contact mailbox settings."};}
+}
+export async function sendBuyerEmail(id:string,version:string,recipient:string,mode:Voice,subject:string,body:string):Promise<{error?:string}>{
+  const {db,user}=await requireTeam();
+  if(mode!=="company"||!validMessage(subject,body,mode))return {error:"Review the company subject and message."};
+  const p=await getProspect(db,id);
+  const text=[p.title,p.body].join("\n");
+  if(!recipient||invitation(text)!==recipient||p.ai?.is_buyer===false||analyzeRequest(text).blocked||
+    voiceFor(text,p.ai?.audience??audienceFor(text))==="individual"||p.status!=="new"||p.updated_at!==version||p.buyer_email||p.sent_at)
+    return {error:"Request unavailable for company email. Refresh and review the original."};
+  const transport=buyerTransport();
+  if(!transport)return {error:"The Amex contact mailbox is not configured."};
+  const settings=await loadSettings(db);
+  const cap=settings.dailyCaps[p.platform];
+  if(cap){
+    const {count,error}=await db.from("prospects").select("id",{count:"exact",head:true}).eq("platform",p.platform).gte("sent_at",startOfPacificDayIso());
+    if(error||count===null||count>=cap)return {error:"Platform limit reached or unavailable."};
+  }
+  const claim={token:crypto.randomUUID(),state:"sending",to:recipient,subject:subject.trim(),mode,by:user.email,at:new Date().toISOString()};
+  const lock=await db.from("prospects").update({buyer_email:claim}).eq("id",id).eq("status","new").eq("updated_at",version).is("sent_at",null).is("buyer_email",null).select("id").maybeSingle();
+  if(lock.error||!lock.data)return {error:"Another teammate or edit changed this request. Refresh before continuing."};
+  const uncertain={error:"Email outcome needs review. Check the shared mailbox before retrying."};
+  try {
+    const info=await transport.sendMail({from:{address:mailbox,name:senderName(mode)},to:{address:recipient,name:""},subject:claim.subject,text:body.trim(),disableFileAccess:true,disableUrlAccess:true});
+    if(!info.accepted.some(a=>String(a).toLowerCase()===recipient))return uncertain;
+  }catch(e){
+    if(!definiteFailure(e))return uncertain;
+    const release=await db.from("prospects").update({buyer_email:null}).eq("id",id).eq("buyer_email->>token",claim.token);
+    return release.error?uncertain:{error:"Email rejected. Refresh the request and review the address."};
+  }
+  const finished=await db.from("prospects").update({buyer_email:{...claim,state:"accepted"},status:"sent",sent_at:new Date().toISOString(),sent_by:user.email,follow_up_at:addDays(settings.followUpDays),draft:body.trim()}).eq("id",id).eq("buyer_email->>token",claim.token).select("id").single();
+  return finished.error||!finished.data?{error:"Zoho accepted the message, but tracking failed. Do not resend."}:{};
+}
+
+export async function personalMailbox(){
+  const {user}=await requireDevRole();
+  return process.env.BUYER_PERSONAL_GMAIL || (/@gmail\.com$/i.test(user.email)?user.email:"");
 }

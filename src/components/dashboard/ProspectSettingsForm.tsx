@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { Save, Play, CheckCircle2, XCircle } from "lucide-react";
-import { saveProspectSettings, runProspectTickNow } from "@/app/dashboard/prospecting/actions";
+import { verifyBuyerMailbox, saveProspectSettings, runProspectTickNow } from "@/app/dashboard/prospecting/actions";
 import { PLATFORM_LABEL, type Platform, type ProspectSettings } from "@/lib/prospects/types";
 
 const inputCls = "w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-[#B8860B]/50";
@@ -59,6 +59,10 @@ export default function ProspectSettingsForm({ settings: s, keys }: { settings: 
         </button>
       </section>
 
+      <button type="button" disabled={pending} className="rounded-lg border p-2" onClick={()=>start(async()=>{
+        const result=await verifyBuyerMailbox();
+        setMsg(result.error?{ok:false,text:result.error}:{ok:true,text:"Zoho verified the Amex contact mailbox. No email sent."});
+      })}>Verify company mailbox</button>
       <form
         action={(fd) => start(async () => { const r = await saveProspectSettings(fd); setMsg(r.error ? { ok: false, text: r.error } : { ok: true, text: "Saved." }); })}
         className="space-y-5"

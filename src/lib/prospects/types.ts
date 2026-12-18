@@ -54,6 +54,7 @@ export type ProspectAi = {
 };
 
 export type Prospect = {
+  buyer_email?: {state:"sending"|"accepted"; to:string; subject:string} | null;
   id: string;
   created_at: string;
   updated_at: string;

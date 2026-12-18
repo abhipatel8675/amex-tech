@@ -58,7 +58,7 @@ export function proposal(text: string, rows: PortfolioEntry[]) {
     next = "For your CRM, I’d put the owner, next task and due date on each customer record. Would you like a mockup using one of your workflows?";
   }
   const url = "https://amextechnology.com/portfolio/" + slug;
-  return {name, url, subject, proof, ask, body: "Hi, I’m with Amex Technology. " + proof + "\n" + url + "\n\n" + next};
+  return {name, url, subject, proof, ask, body: "Hi, I’m Abhi Patel from Amex Technology. " + proof + "\n" + url + "\n\n" + next};
 }
 
 export type PortfolioEntry = {
@@ -116,7 +116,7 @@ function related(text:string, rows: PortfolioEntry[]) {
   const proof=name+" — "+best.shortDesc;
   const subject="An example for your "+service+" project";
   const ask="Would "+offer+" for your project be useful?";
-  return {name,url,subject,proof,ask,body:"Hi, I’m with Amex Technology. Your "+service+" request reminded me of this project.\n\n"+proof+"\n"+url+"\n\n"+ask};
+  return {name,url,subject,proof,ask,body:"Hi, I’m Abhi Patel from Amex Technology. Your "+service+" request reminded me of this project.\n\n"+proof+"\n"+url+"\n\n"+ask};
 }
 
 // Provide a useful first step even when there is no case study to cite.
@@ -138,5 +138,5 @@ export function pitch(text:string, rows:PortfolioEntry[]) {
   const deadline=/\b(registration|deadline|bids close)\b/i.test(text);
   return {subject,name:"",url:"",body:deadline
     ? "Hi, is registration still open for your project? "+idea+" I can share a short approach if you’re still accepting proposals."
-    : "Hi, I’m with Amex Technology. "+idea+"\n\n"+ask};
+    : "Hi, I’m Abhi Patel from Amex Technology. "+idea+"\n\n"+ask};
 }
