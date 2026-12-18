@@ -103,18 +103,20 @@ export async function POST(req: NextRequest) {
     const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
     for (const c of replied) {
       if (knownIds.has(c.id) || knownEmails.has(c.email)) continue;
-      await saveLead({
+      const saved = await saveLead({
         source: "outreach",
         status: "replied",
         company: c.business,
         email: c.email,
         website: c.website,
-        service: "Website",
+        service: c.problem?.match(/^Offer: (.*?) \| Site:/)?.[1] || "Outreach",
         message: c.reply_snippet ? `Reply: ${c.reply_snippet}` : `Replied to "${c.subject}". Read the reply in the outreach inbox.`,
         next_follow_up: today,
         notes: c.problem ? `Cold email was about: ${c.problem}` : null,
         meta: { outreach_id: c.id, category: c.category, city: c.city, subject: c.subject, replied_at: c.replied_at },
       });
+      if (!saved) return NextResponse.json({error:"Could not save reply"}, {status:503});
+      knownIds.add(c.id); knownEmails.add(c.email);
       added++;
     }
   }

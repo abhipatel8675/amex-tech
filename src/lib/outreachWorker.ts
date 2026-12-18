@@ -1,12 +1,14 @@
 import "server-only";
 type OutreachQueueItem = {
   id: string; business: string; email: string; subject: string; body: string;
+  kind?: string; thread?: string; offer?: string; state?: string; contact?: string; source?: string; evidence?: string;
   approved: boolean; sent?: string; skipped?: string;
 };
 
 const WORKER_URL = process.env.OUTREACH_WORKER_URL || "https://amex-outreach.ipoai.workers.dev";
 
 export type QueueState = {
+  selected_review?: boolean; followup_review?: boolean; inbox_checked_until?: string; bounced_total?: number; optouts_total?: number;
   individual_review?: boolean;
   queue: (OutreachQueueItem & { problem?: string; city?: string; category?: string; website?: string; first_name?: string })[];
   enabled: boolean;
@@ -33,6 +35,7 @@ async function callWorker<T>(path: string, body?: Record<string, unknown>): Prom
   return data as T;
 }
 
+export const setDelivery = (enabled:boolean) => callWorker<{enabled:boolean}>("/settings",{enabled});
 export const outreachQueue = (change?: Record<string, unknown>) => callWorker<QueueState>("/queue", change);
 export const aiDraft = (input: Record<string, unknown>) => callWorker<{ subject: string; body: string }>("/ai", input);
 

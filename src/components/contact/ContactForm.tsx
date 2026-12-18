@@ -149,7 +149,7 @@ function ContactFormFields({
       const details = { name: form.name.trim(), email: form.email.trim(), service: form.service, message: fullMessage };
       const [stored, notified] = await Promise.all([
         submit("/api/leads", {
-          ...details, page, company: form.company, phone: form.phone, budget: form.budget || form.size,
+          ...details, page, ...Object.fromEntries(["utm_source","utm_medium","utm_campaign"].map(k=>[k,new URLSearchParams(window.location.search).get(k)])), company: form.company, phone: form.phone, budget: form.budget || form.size,
         }, "ok").catch(() => false),
         submit("https://api.web3forms.com/submit", {
           ...details,

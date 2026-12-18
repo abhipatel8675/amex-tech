@@ -16,9 +16,9 @@ export type RawPost = {
 const str = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null);
 const UA = process.env.REDDIT_USER_AGENT || "web:amextechnology-prospects:v1.0";
 
-// ---------- Reddit (official API, app-only OAuth; free) ----------
+// ---------- Reddit (official API, commercial access required) ----------
 
-export const redditConfigured = () => Boolean(process.env.REDDIT_CLIENT_ID && process.env.REDDIT_CLIENT_SECRET);
+export const redditConfigured = () => Boolean(process.env.REDDIT_COMMERCIAL_APPROVED === "true" && process.env.REDDIT_CLIENT_ID && process.env.REDDIT_CLIENT_SECRET);
 
 async function redditToken(): Promise<string> {
   const basic = Buffer.from(`${process.env.REDDIT_CLIENT_ID}:${process.env.REDDIT_CLIENT_SECRET}`).toString("base64");
@@ -316,4 +316,34 @@ export async function fetchJobBoards(): Promise<RawPost[]> {
   const ok = results.filter((r): r is PromiseFulfilledResult<RawPost[]> => r.status === "fulfilled");
   if (!ok.length) throw (results[0] as PromiseRejectedResult).reason;
   return ok.flatMap((r) => r.value).filter((p) => DEV_ROLE.test(p.title ?? "") && !NOT_DEV.test(p.title ?? ""));
+}
+
+// The official connector requires an explicit provider choice and a billing limit in X.
+export const officialX = () => process.env.X_SEARCH_PROVIDER === "official";
+export const xConfigured = () => Boolean(process.env.X_BEARER_TOKEN?.trim());
+
+export async function fetchRecentX(s: ProspectSettings["x"], last: number): Promise<RawPost[]> {
+  if (!officialX() || !xConfigured()) throw new Error("Configure X recent search first");
+  const url = new URL("https://api.x.com/2/tweets/search/recent");
+  const now = Date.now();
+  const start = Math.max(now - 86400000, last - 60000);
+  url.search = new URLSearchParams({
+    query: s.query.replaceAll("-filter:retweets", "-is:retweet"),
+    start_time: new Date(start).toISOString(),
+    max_results: String(Math.max(10, Math.min(100, s.maxItems))),
+    "tweet.fields":"created_at,author_id",
+    expansions:"author_id", "user.fields":"username"
+  }).toString();
+  const response = await fetch(url, {headers: {Authorization:"Bearer "+process.env.X_BEARER_TOKEN},
+    redirect:"error", cache:"no-store", signal:AbortSignal.timeout(12000)});
+  if (!response.ok) throw new Error("X recent search returned "+response.status);
+  const json: {data?: {id:string;text:string;author_id:string;created_at:string}[];includes?:{users?:{id:string;username:string}[]}; errors?:unknown[]} = await response.json();
+  if (json.errors?.length && !json.data) throw new Error("Check X API access and search query");
+  return (json.data??[]).slice(0,s.maxItems).flatMap(post=>{
+    if (!/^\d+$/.test(post.id) || !post.text || !post.created_at) return [];
+    const handle = json.includes?.users?.find(u=>u.id===post.author_id)?.username;
+    const author = handle && /^\w{1,15}$/.test(handle)?handle:null;
+    return [{platform:"x" as const,external_id:post.id,url:"https://x.com/"+(author||"i")+"/status/"+post.id,
+      author,author_url:author?"https://x.com/"+author:null,body:post.text,title:null,posted_at:post.created_at,community:null}];
+  });
 }

@@ -8,6 +8,7 @@ import { loadOutreachSnapshot } from "@/lib/outreach";
 import { recentDrafts } from "@/lib/privateDrafts";
 import { currentUser } from "@/lib/access";
 import { outreachQueue, type QueueState } from "@/lib/outreachWorker";
+import BatchReview, { Delivery } from "@/components/dashboard/BatchReview";
 import QueueCard from "@/components/dashboard/QueueCard";
 
 export const metadata: Metadata = { title: "Email queue", robots: { index: false, follow: false } };
@@ -79,7 +80,9 @@ export default async function QueuePage({ searchParams }: { searchParams: Promis
       {state && (
         <>
           {!state.individual_review && <p role="alert" className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">New approvals are locked until the sender is updated. You can save drafts. Keep sending paused and review older approvals before restarting.</p>}
-          {!state.enabled && <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">Sending is paused. Review any existing approvals before resuming.</div>}
+          {count("drafts")+count("waiting")>=400 && <p role="alert" className="mb-4 bg-amber-50 p-3 rounded-xl">Daily research has reached the 400-message capacity. Clear space by reviewing and removing unsuitable drafts.</p>}
+          <Delivery enabled={state.enabled} waiting={count("waiting")}/>
+          <p className="text-xs mb-4 text-slate-600">Inbox checked {state.inbox_checked_until?new Date(state.inbox_checked_until).toLocaleString("en-US",{timeZone:"America/Los_Angeles"})+" Pacific":"—"} · {state.bounced_total??"—"} bounces · {state.optouts_total??"—"} opt-outs</p>
           <dl className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
             {[
               { label: "Sent today", value: `${state.sent_today} / ${state.daily_limit}`, href: "/dashboard/dev/queue?tab=sent" },
@@ -107,7 +110,7 @@ export default async function QueuePage({ searchParams }: { searchParams: Promis
               <Inbox className="w-10 h-10 text-slate-300 mx-auto mb-3" />
               <p className="text-slate-600 text-sm">{tab === "drafts" ? "No drafts to review. Start from Cold leads." : tab === "waiting" ? "Nothing approved is waiting." : tab === "skipped" ? "Nothing skipped." : "Nothing sent from this queue yet."}</p>
             </div>
-          ) : (
+          ) : tab==="drafts" && state.selected_review ? <BatchReview drafts={shown} enabled={state.enabled}/> : (
             <ul className="bg-white border border-slate-200 rounded-2xl divide-y divide-slate-100">
               {shown.map((q) => <QueueCard key={q.id + tab} item={q} tab={tab} canApprove={state.individual_review === true} />)}
             </ul>

@@ -28,7 +28,7 @@ function Field({ label, children, hint }: { label: string; children: React.React
   );
 }
 
-export default function ProspectSettingsForm({ settings: s, keys }: { settings: ProspectSettings; keys: { reddit: boolean; apify: boolean; nvidia: boolean; cron: boolean; sales: string[] } }) {
+export default function ProspectSettingsForm({ settings: s, keys }: { settings: ProspectSettings; keys: { officialX:boolean; x:boolean; reddit: boolean; apify: boolean; nvidia: boolean; cron: boolean; sales: string[] } }) {
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
 
@@ -42,8 +42,9 @@ export default function ProspectSettingsForm({ settings: s, keys }: { settings: 
       <section className={card}>
         <h2 className="font-semibold text-slate-900">Setup checklist (Vercel environment variables)</h2>
         <ul className="space-y-1.5">
-          <Key ok={keys.reddit} label="Reddit" hint="add REDDIT_CLIENT_ID and REDDIT_CLIENT_SECRET (reddit.com/prefs/apps → script app)" />
-          <Key ok={keys.apify} label="Apify (X + LinkedIn)" hint="add APIFY_TOKEN, and set a $15 monthly limit in Apify → Settings → Usage" />
+          <Key ok={keys.reddit} label="Reddit" hint="requires a commercial agreement, REDDIT_COMMERCIAL_APPROVED=true and OAuth client ID and secret" />
+          {keys.officialX && <Key ok={keys.x} label="X recent search" hint="add X_BEARER_TOKEN and configure spending limits in X" />}
+          <Key ok={keys.apify} label={keys.officialX?"Apify (LinkedIn)":"Apify (X + LinkedIn)"} hint="add APIFY_TOKEN, and set a $15 monthly limit in Apify → Settings → Usage" />
           <Key ok={keys.nvidia} label="Nemotron AI" hint="add NVIDIA_API_KEY (same key as FirmsLedger)" />
           <Key ok={keys.cron} label="Scheduler secret" hint="CRON_SECRET is missing" />
           <Key ok={keys.sales.length > 0} label={`Sales logins${keys.sales.length ? `: ${keys.sales.join(", ")}` : ""}`} hint="add SALES_EMAILS (comma-separated)" />
@@ -64,7 +65,7 @@ export default function ProspectSettingsForm({ settings: s, keys }: { settings: 
       >
         <section className={card}>
           <h2 className="font-semibold text-slate-900 flex items-center gap-2">
-            <input type="checkbox" name="reddit_enabled" defaultChecked={s.reddit.enabled} /> Reddit <span className="text-xs font-normal text-slate-500">(free)</span>
+            <input type="checkbox" name="reddit_enabled" defaultChecked={s.reddit.enabled} /> Reddit <span className="text-xs font-normal text-slate-500">(commercial access required)</span>
           </h2>
           <Field label="Check every (minutes)"><input name="reddit_every" type="number" min={2} defaultValue={s.reddit.everyMin} className={inputCls} /></Field>
           <Field label="Subreddits (one per line)"><textarea name="reddit_subs" rows={6} defaultValue={s.reddit.subreddits.join("\n")} className={inputCls} /></Field>
@@ -95,7 +96,7 @@ export default function ProspectSettingsForm({ settings: s, keys }: { settings: 
 
         <section className={card}>
           <h2 className="font-semibold text-slate-900 flex items-center gap-2">
-            <input type="checkbox" name="x_enabled" defaultChecked={s.x.enabled} /> X <span className="text-xs font-normal text-slate-500">(Apify, about ${s.x.pricePerItem}/tweet, {s.x.hoursPT[0]}:00–{s.x.hoursPT[1]}:00 PT)</span>
+            <input type="checkbox" name="x_enabled" defaultChecked={s.x.enabled} /> X <span className="text-xs font-normal text-slate-500">{keys.officialX?"Official API · spending controlled in X":"Apify · budget below"}</span>
           </h2>
           <div className="grid sm:grid-cols-2 gap-3">
             <Field label="Check every (minutes)"><input name="x_every" type="number" min={15} defaultValue={s.x.everyMin} className={inputCls} /></Field>
@@ -125,7 +126,7 @@ export default function ProspectSettingsForm({ settings: s, keys }: { settings: 
         <section className={card}>
           <h2 className="font-semibold text-slate-900">Budget and limits</h2>
           <div className="grid sm:grid-cols-2 gap-3">
-            <Field label="Monthly Apify budget (USD)" hint="X and LinkedIn pause when reached. Reddit and HN keep running."><input name="budget" type="number" step="1" min={0} defaultValue={s.monthlyBudgetUsd} className={inputCls} /></Field>
+            <Field label="Monthly Apify budget (USD)" hint="Applies only to Apify runs. Set a separate spending limit for the official X API."><input name="budget" type="number" step="1" min={0} defaultValue={s.monthlyBudgetUsd} className={inputCls} /></Field>
             <Field label="Follow up after (days)"><input name="follow_up_days" type="number" min={1} defaultValue={s.followUpDays} className={inputCls} /></Field>
           </div>
           <p className="text-xs text-slate-500">Daily sending limits per platform (0 = no limit)</p>

@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { mergeSettings, pacificDay, AUTO_SOURCES, type AutoSource, type Prospect, type ProspectSettings, type ScheduledSource } from "./types";
 import { classifyProspect, aiConfigured } from "./ai";
-import { fetchReddit, fetchHn, fetchBluesky, fetchJobBoards, redditConfigured, apifyConfigured, apifyInput, startApifyRun, collectApifyRun, normalizeApifyItem, type RawPost } from "./sources";
+import { fetchRecentX, officialX, xConfigured, fetchReddit, fetchHn, fetchBluesky, fetchJobBoards, redditConfigured, apifyConfigured, apifyInput, startApifyRun, collectApifyRun, normalizeApifyItem, type RawPost } from "./sources";
 
 export async function loadSettings(db: SupabaseClient): Promise<ProspectSettings> {
   const { data } = await db.from("prospect_settings").select("data").eq("id", 1).maybeSingle();
@@ -116,6 +116,12 @@ export async function tick(db: SupabaseClient, deadline: number): Promise<{ runs
         const kept = await storePosts(db, posts, s);
         await logRun(db, { source, found: posts.length, kept });
         runs.push({ source, result: `${posts.length} → ${kept} new` });
+      } else if (source === "x" && officialX()) {
+        if (!xConfigured()) continue;
+        const posts = await fetchRecentX(s.x, last);
+        const kept = await storePosts(db, posts, s);
+        await logRun(db, { source, found: posts.length, kept });
+        runs.push({ source, result: posts.length+" → "+kept+" new" });
       } else if (source === "bluesky") {
         const since = new Date((last || Date.now() - 86400000) - 60000).toISOString();
         const posts = await fetchBluesky(s.bluesky.queries, since);

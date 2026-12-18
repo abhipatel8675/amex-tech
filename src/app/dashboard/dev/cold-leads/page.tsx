@@ -12,6 +12,7 @@ import ColdLeadActions from "@/components/dashboard/ColdLeadActions";
 export const metadata: Metadata = { title: "Cold leads", robots: { index: false, follow: false } };
 
 const FILTERS = [
+  { key: "research", label: "Daily research", match: (l: ColdLead) => l.id.startsWith("finder-") },
   { key: "waiting", label: "Not emailed yet", match: (l: ColdLead) => l.status === "new" },
   { key: "queue", label: "In the queue", match: (l: ColdLead) => l.status.startsWith("queue_") },
   { key: "emailed", label: "Emailed", match: (l: ColdLead) => ["contacted", "followed_up", "done"].includes(l.status) },
@@ -59,7 +60,8 @@ export default async function ColdLeadsPage({ searchParams }: { searchParams: Pr
   }
   const filter = FILTERS.find((x) => x.key === f) ?? FILTERS[0];
   const needle = q.trim().toLowerCase();
-  const list = leads.filter(filter.match).filter((l) => !needle || [l.business, l.email, l.city, l.category, l.website].some((v) => v?.toLowerCase().includes(needle)));
+  const subset = leads.filter(filter.match);
+  const list = (filter.key==="research"?subset.reverse():subset).filter((l) => !needle || [l.business, l.email, l.city, l.category, l.website, l.notes, l.source].some((v) => v?.toLowerCase().includes(needle)));
   const pages = Math.max(1, Math.ceil(list.length / PAGE));
   const page = Math.min(pages, Math.max(1, Number(p) || 1));
   const shown = list.slice((page - 1) * PAGE, page * PAGE);
@@ -70,7 +72,7 @@ export default async function ColdLeadsPage({ searchParams }: { searchParams: Pr
       <div className="flex flex-wrap items-end justify-between gap-3 mb-6">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold">Cold leads</h1>
-          <p className="text-sm text-slate-600 mt-1">Check each website before drafting. New messages wait for your review.</p>
+          <p className="text-sm text-slate-600 mt-1">Daily research adds up to 50 US home service prospects. Check each match in Review emails.</p>
         </div>
         <Link href="/dashboard/dev/queue" className="text-sm font-semibold text-[#7A5807] border border-[#B8860B]/40 rounded-lg px-3 py-2 hover:bg-[#B8860B]/10">Open queue</Link>
       </div>

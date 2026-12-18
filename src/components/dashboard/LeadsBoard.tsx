@@ -136,7 +136,7 @@ function LeadRow({ lead }: { lead: Lead }) {
           <div className="min-w-0">
             <p className="font-semibold text-sm truncate">{title}{lead.service ? ` · ${lead.service}` : ""}</p>
             <p className="text-xs text-slate-600 truncate">
-              {SOURCE_LABEL[lead.source] ?? lead.source}
+              {SOURCE_LABEL[lead.source] ?? lead.source} {[lead.meta?.utm_source,lead.meta?.utm_campaign].filter(v=>typeof v==="string"&&v).join(" · ")}
               {lead.company && lead.name ? ` · ${lead.name}` : ""}
               {lead.email ? ` · ${lead.email}` : ""}
             </p>
@@ -266,7 +266,7 @@ export default function LeadsBoard({ leads, loadError }: { leads: Lead[]; loadEr
   const q = query.trim().toLowerCase();
   const filtered = leads
     .filter((l) => (filter === "all" ? true : filter === "due" ? isDue(l) : l.status === filter))
-    .filter((l) => !q || [l.name, l.company, l.email, l.phone, l.website, l.service, l.notes].some((v) => v?.toLowerCase().includes(q)));
+    .filter((l) => !q || [l.name, l.company, l.email, l.phone, l.website, l.service, l.notes, l.source, SOURCE_LABEL[l.source], String(l.meta?.utm_source??""), String(l.meta?.utm_campaign??"")].some((v) => v?.toLowerCase().includes(q)));
   const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const current = Math.min(page, pages);
   const shown = filtered.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
@@ -312,7 +312,7 @@ export default function LeadsBoard({ leads, loadError }: { leads: Lead[]; loadEr
 
         <div className="relative mb-4">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-          <input value={query} onChange={(e) => { setQuery(e.target.value); setPage(1); }} placeholder="Search name, business, email, notes…" className={`${inputCls} pl-9`} />
+          <input value={query} onChange={(e) => { setQuery(e.target.value); setPage(1); }} placeholder="Search contact, service, source or campaign…" className={`${inputCls} pl-9`} />
         </div>
 
         <div className="flex gap-2 mb-6 flex-wrap">

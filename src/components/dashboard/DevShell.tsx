@@ -11,14 +11,15 @@ const GROUPS = {
   dev: [
     { title: "Workspace", links: [
       { href: "/dashboard/dev", label: "Overview", icon: LayoutDashboard },
-      { href: "/dashboard/dev/leads", label: "Leads", icon: Users },
+      { href: "/dashboard/dev/leads", label: "Inquiries", icon: Users },
       { href: "/dashboard/dev/orders", label: "Orders", icon: Package },
     ] },
     { title: "Outbound sales", links: [
-      { href: "/dashboard/dev/prospecting", label: "Prospecting", icon: Radar },
+      { href: "/dashboard/dev/sources", label: "Lead sources", icon: BookOpen },
+      { href: "/dashboard/dev/prospecting", label: "Social prospects", icon: Radar },
       { href: "/dashboard/dev/cold-leads", label: "Cold leads", icon: ContactRound },
-      { href: "/dashboard/dev/queue", label: "Email queue", icon: Mail },
-      { href: "/dashboard/dev/outreach", label: "Outreach", icon: ChartNoAxesCombined },
+      { href: "/dashboard/dev/queue", label: "Review emails", icon: Mail },
+      { href: "/dashboard/dev/outreach", label: "Outreach results", icon: ChartNoAxesCombined },
     ] },
     { title: "Settings", links: [
       { href: "/dashboard/dev/prospecting/settings", label: "Prospect settings", icon: Settings },
@@ -26,7 +27,8 @@ const GROUPS = {
   ],
   sales: [
     { title: "Sales workspace", links: [
-      { href: "/dashboard/sales", label: "Prospecting", icon: Radar },
+      { href: "/dashboard/sales/sources", label: "Lead sources", icon: BookOpen },
+      { href: "/dashboard/sales", label: "Social prospects", icon: Radar },
       { href: "/dashboard/sales/add", label: "Quick add", icon: PlusCircle },
       { href: "/dashboard/sales/playbook", label: "Playbook", icon: BookOpen },
     ] },

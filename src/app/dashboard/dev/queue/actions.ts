@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/access";
-import { aiDraft, outreachQueue } from "@/lib/outreachWorker";
+import { aiDraft, outreachQueue, setDelivery } from "@/lib/outreachWorker";
 
 async function requireDev() {
   const user = await currentUser();
@@ -48,4 +48,30 @@ export async function aiRewrite(input: { business: string; first_name: string; p
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : String(e) };
   }
+}
+
+export async function approveSelected(items: {id:string; email:string; subject:string; body:string; kind?:string; thread?:string}[]) {
+  await requireDev();
+  if (!Array.isArray(items) || !items.length || items.length>10) return "Choose one to ten drafts.";
+  try {
+    if (!(await outreachQueue()).selected_review) return "Batch approval unavailable.";
+    const state = await outreachQueue({reviewed_items:items});
+    revalidatePath("/dashboard/dev/queue");
+    return items.length+" approved. "+(state.enabled?"Scheduled sending is on.":"Sending remains paused.");
+  } catch {return "Could not confirm approval. Review the refreshed recipients and waiting list before retrying."}
+}
+
+export async function changeSending(enabled:boolean){
+  await requireDev();
+  if(typeof enabled!=="boolean") throw new Error("Invalid setting");
+  try {
+    if(enabled){
+      const state=await outreachQueue();
+      if(!state.selected_review||!state.followup_review||!state.queue.some(q=>q.approved&&!q.sent&&!q.skipped))
+        return "Review the waiting list before enabling delivery.";
+    }
+    const result=await setDelivery(enabled);
+    revalidatePath("/dashboard/dev/queue");
+    return result.enabled?"Scheduled sending enabled.":"Sending paused.";
+  } catch {return "Could not confirm delivery settings. Check the sender connection and business address."}
 }

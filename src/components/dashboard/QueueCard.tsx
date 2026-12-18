@@ -38,9 +38,9 @@ function Status({ item }: { item: Item }) {
   return <span className={`text-xs font-medium rounded-full px-2.5 py-1 whitespace-nowrap ${tone}`}>{text}</span>;
 }
 
-export default function QueueCard({ item, tab, canApprove }: { item: Item; tab: string; canApprove: boolean }) {
+export default function QueueCard({ item, tab, canApprove, expanded=false }: { expanded?:boolean; item: Item; tab: string; canApprove: boolean }) {
   const [approved, setApproved] = useState(canApprove && item.approved);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(expanded);
   const [subject, setSubject] = useState(item.subject);
   const [body, setBody] = useState(item.body);
   const [note, setNote] = useState("");
@@ -78,7 +78,7 @@ export default function QueueCard({ item, tab, canApprove }: { item: Item; tab: 
 
       {open && (
         <div className="px-4 pb-4">
-          {item.problem && <p className="text-xs text-slate-500 mb-2">Problem found on their site: {problemText(item.problem)}{item.website ? ` · ${item.website}` : ""}</p>}
+          {item.problem && <p className="text-xs text-slate-500 mb-2">Research notes · {problemText(item.problem)}{item.website ? ` · ${item.website}` : ""}</p>}
           {!editable ? (
             <p className="whitespace-pre-wrap break-words rounded-lg bg-slate-50 p-3 text-[13px] text-slate-800">{item.body}</p>
           ) : (

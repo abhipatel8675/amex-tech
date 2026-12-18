@@ -31,8 +31,8 @@ export async function POST(req: NextRequest) {
   if (typeof body.name !== "string" || !body.name.trim() || typeof body.message !== "string" || !body.message.trim() || email.length > 200)
     return NextResponse.json({ error: "Missing contact details." }, { status: 400 });
   const saved = await saveLead({
-    meta: { form_page: body.page === "/" ? "/" : "/contact" },
-    source: "contact_form",
+    meta: { ...Object.fromEntries(["utm_source","utm_medium","utm_campaign"].map(k=>[k,typeof body[k]==="string"?body[k].replace(/[^a-zA-Z0-9_. -]/g,"").slice(0,80):""])), form_page: body.page === "/" ? "/" : "/contact" },
+    source: body.page === "/" ? "contact_section" : "contact_form",
     name: body.name as string,
     email,
     phone: body.phone as string,
