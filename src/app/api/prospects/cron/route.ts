@@ -1,3 +1,4 @@
+import {freelancerFeed} from "@/lib/prospects/freelancerCache";
 import { NextResponse, type NextRequest } from "next/server";
 import { leadsDb } from "@/lib/leads";
 import { tick } from "@/lib/prospects/engine";
@@ -16,7 +17,7 @@ export async function GET(req: NextRequest) {
 
   const started = Date.now();
   try {
-    const result = await tick(db, started + 50000);
+    const [result] = await Promise.all([tick(db, started + 50000),freelancerFeed().catch(()=>console.error("Freelancer unavailable"))]);
     return NextResponse.json({ ok: true, ms: Date.now() - started, ...result });
   } catch (err) {
     console.error("prospects cron:", err);

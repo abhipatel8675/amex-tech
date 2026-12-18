@@ -420,3 +420,9 @@ export async function refreshPublicJobs(){
     return "Job board refresh failed. Check the source connections.";
   }
 }
+
+export async function liveFreelancer(){
+  await requireTeam();
+  const {freelancerFeed}=await import("@/lib/prospects/freelancerCache");
+  return freelancerFeed();
+}

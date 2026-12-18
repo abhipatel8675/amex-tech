@@ -59,6 +59,10 @@ export default async function SourcesHub(){
           {run&&<p className="text-xs text-slate-600">{new Date(run.created_at).toLocaleString("en-US",{timeZone:"America/Los_Angeles"})} PT · {run.status} · {run.kept??0} saved</p>}
         </article>
       })}<article className="rounded-2xl bg-white p-5 border border-slate-200">
+          <h3 className="font-semibold">Freelancer.com · Active projects</h3>
+          <p className="my-3 text-sm">Worldwide service searches every 15 minutes. Review proposals here and place bids on Freelancer.</p>
+          <Link className="underline" href="/dashboard/sales#freelancer">View projects</Link>
+        </article><article className="rounded-2xl bg-white p-5 border border-slate-200">
           <h3 className="font-semibold">Craigslist · Saved links</h3>
           <p className="my-3 text-sm">Open current local searches and track team bookmarks. No automatic imports.</p>
           <Link className="underline" href="/dashboard/sales#craigslist">Open Craigslist list</Link>

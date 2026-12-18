@@ -1,5 +1,6 @@
 "use client";
 import { inArea } from "@/lib/prospects/craigslist";
+import FreelancerProjects from "./FreelancerProjects";
 import BuyerEmail from "./BuyerEmail";
 import {invitation,voiceFor} from "@/lib/prospects/buyerMail";
 
@@ -386,6 +387,7 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
         </button>
       </div>
 
+      <FreelancerProjects/>
       {isDev && <OwnerTest/>}
       {isDev && q.view==="new" && (q.platform==="jobboard"||q.platform==="all") && <button className="mb-3 text-sm underline" disabled={saving} onClick={()=>save(async()=>{
         const result=await refreshPublicJobs();
@@ -440,7 +442,7 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
         ))}
       </div>
 
-      <div className="flex flex-wrap gap-2 mb-4">
+      <div id="requests" className="flex flex-wrap gap-2 mb-4">
         <a href="#craigslist" onClick={()=>{setArea("all");setService("");setAudience("");setTerm("");setQ({...q,platform:"craigslist",view:"new",maxAgeHours:0,minScore:0});}} className={inputCls}>Craigslist</a>
         <select value={q.platform} onChange={(e) => {
           const platform=e.target.value as FeedQuery["platform"];
