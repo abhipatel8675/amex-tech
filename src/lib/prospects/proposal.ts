@@ -105,6 +105,8 @@ function related(text:string, rows: PortfolioEntry[]) {
     if (!pattern.test(summary)) continue;
     if (service==="website" && !/\b(website|wordpress|web design|landing page|webflow|wix|site|storefront)\b/i.test(summary)) continue;
     if (service==="app" && /\b(mobile|ios|android)\b/i.test(text) && !/\b(mobile|ios|android|flutter|react native)\b/i.test(summary)) continue;
+    if (service==="website" && !/\b(website|wordpress|web design|landing page|webflow|wix|storefront)\b/i.test(labels+" "+shortDesc)) continue;
+    if (service==="website" && /security audit|admin permission/i.test(text) && !/security|permission/i.test(summary))continue;
     const important=terms(labels);
     const matches=[...terms(summary)].filter(w=>wants.has(w));
     const score=matches.reduce((sum,w)=>sum+(important.has(w)?3:1),0);
@@ -144,6 +146,9 @@ export function pitch(text:string, rows:PortfolioEntry[]) {
 // Keep the proposed work independent of the case study so both voices get a full reply.
 type Approach = [RegExp,string,string,string];
 const approaches: Approach[] = [
+  [/security audit|admin permission/i,"Reviewing WordPress access","I’d first review the current roles and recent account changes with you. I’d document any unexpected access, agree on the intended permissions and test changes on a staging copy. The handover would include a before-and-after access list and a checklist for future reviews.","Do you have a list of who should have administrator access?"],
+  [/software engineer|java developer|python developer|full[- ]stack|frontend/i,"A first change your team can review","I’d start with a small change from your backlog, trace how the feature works today and agree on a test that shows the expected result. I’d send a focused code change with tests and a short walkthrough so your team can review it in context.","Which part of the application would I work on first?"],
+
   [/\b3d\b(?=[\s\S]*(?:product|shopping|store|commerce|payment))|(?:commerce|shopping|store)[\s\S]*\b3d\b/i,"A 3D product preview that works on phones","I’d prototype one product so shoppers can rotate it, choose an option and carry that exact choice through checkout. I’d test payment on a phone and include a lightweight image fallback for slower connections. That lets you see how the experience feels before producing the rest of the catalog.","Do you already have a 3D model for the first product?"],
   [/\bangular\b/i,"A first Angular change for your team","I’d start with a small change in an existing Angular screen and trace how it gets and saves data. I’d add tests for the expected result and an unsuccessful save, then share a focused change your team can review against its coding standards.","Which Angular version and testing tools does the team use?"],
   [/\b(?:aeo|geo expert|ai answers)\b/i,"Measuring search traffic and AI visibility","I’d start with a set of questions customers ask and record which pages appear in search results and AI answers. I’d revise one page, then compare clicks and inquiries against its starting numbers. I’d track AI mentions separately so they don’t get counted as visits.","Which product or service should the comparison focus on?"],

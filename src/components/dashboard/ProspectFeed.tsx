@@ -355,6 +355,7 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
   const visible = q.view!=="new" && q.view!=="shortlist" ? items.filter(p=>q.platform!=="jobboard"||!jobSource||p.community?.split(" · ")[0]===jobSource) : items.filter(p=>{
     if(q.platform==="craigslist"&&!inArea(p.community??"",area))return false;
     const text = [p.title,p.body,p.ai?.need,p.author,p.community].join(" ");
+    if(q.view==="new" && p.platform==="bluesky" && p.origin==="auto" && analyzeRequest([p.title,p.body].join(" ")).blocked)return false;
     if(q.view==="new" && /\bis anyone looking for (?:a |an )?(?:freelancer|designer|developer)\b/i.test(p.body??""))return false;
     if (q.platform==="jobboard" && jobSource && p.community?.split(" · ")[0]!==jobSource) return false;
     const who=p.ai?.audience ?? audienceFor([p.title,p.body].join(" "));

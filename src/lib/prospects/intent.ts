@@ -1,5 +1,5 @@
 export const REQUESTS = [
-  ["Graphic design", /\b(graphic design\w*|visual designer|motion designer|ui\/ux|ux designer|brand designer|logo designer|illustrator|brand identity)\b/i, "Which designs do you need first, and do you already have brand guidelines?"],
+  ["Graphic design", /\b(graphic design\w*|visual designer|motion design\w*|ui\/ux|ux designer|brand designer|logo designer|illustrator|brand identity)\b/i, "Which designs do you need first, and do you already have brand guidelines?"],
   ["GoHighLevel", /\b(go\s*high\s*level|ghl)\b/i, "I’d start by tracing one new inquiry from the form to a booked call. Do you need help setting up GoHighLevel or fixing a step that already exists?"],
   ["Online store", /\b(shopify|woocommerce|e-?commerce|online store)\b/i, "I’d check the steps between choosing a product and paying on a phone. Are you setting up a new store or changing an existing one?"],
   ["Apps", /\b(mobile apps?|an app|ios|android|flutter|react native|app developers?)\b/i, "I’d start with one task someone should be able to finish on their phone. What’s the most important thing the first version needs to do?"],
@@ -20,7 +20,7 @@ const ask = /\b(?:looking (?:for|to hire)|seeking|hiring|hire|recommend(?:ations
 const seller = /\b(?:is anyone looking for (?:a |an )?(?:freelancer|designer|developer)|i(?:['’]m| am) (?:a |an )?freelance [^.?!\n]{1,65}[.?!]\s*(?:is anyone|anyone looking|i can)|for hire|hire me|available for (?:work|hire|projects)|looking for (?:a )?(?:job|work|clients)|seeking work|my portfolio|i (?:build|offer|sell|design)|we (?:offer|sell)|do (?:you|i) need|are you looking for|you need|don.t need|doesn.t need|maybe we need|need a website (?:to|where|that|for your)|looking for (?:my|our) next|looking for a new job|no agencies|no longer (?:hiring|looking)|position filled|role filled|unpaid|equity.only|no budget|not hiring)\b/i;
 export function analyzeRequest(text: string, listing=false) {
   const service = REQUESTS.find(([,pattern])=>pattern.test(text));
-  const blocked = seller.test(text);
+  const blocked = seller.test(text) || (!listing && /\b(?:when did you last need|how much does it cost to hire|book your free|use coupon code|price.beat promise|need a therapist|need a new website moments|website to stare at|need a website or want to learn|they need a mobile app|we can build your|save \d+ percent)\b|(?:^|\s)#ad\b/i.test(text));
   const explicit = !!service && !blocked && (listing || text.split(/[.!?\n]/).some(line=>{
     const cue=line.match(ask);
     if (cue && service[1].test(line.slice(cue.index, (cue.index??0)+90))) return true;

@@ -27,3 +27,4 @@ for(const title of ["Freelance Visual Designer","Contract Programmatic Director"
  assert.equal(typeof row.ai,"object");
  assert.ok(row.ai);
 }
+for(const s of ["When did you last need a website change?","Need a WordPress theme? Use coupon code FLASH","Need a website? Book your free session"])assert.equal(analyzeRequest(s).blocked,true);
