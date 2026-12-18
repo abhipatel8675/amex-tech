@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/access";
 import { leadsDb } from "@/lib/leads";
 import { loadSettings } from "@/lib/prospects/engine";
-import { apifyConfigured, redditConfigured, xConfigured, officialX } from "@/lib/prospects/sources";
+import { verifyApify, apifyEnabled, apifyConfigured, redditConfigured, xConfigured, officialX } from "@/lib/prospects/sources";
 import { AUTO_SOURCES } from "@/lib/prospects/types";
 
 export default async function SourcesHub(){
@@ -49,9 +49,10 @@ export default async function SourcesHub(){
     <section><div className="flex flex-wrap items-baseline gap-4 mb-3"><h2 className="text-xl font-bold">Social searches</h2>
       <Link href={feed} className="underline text-sm">Open feed</Link>
       {admin&&<Link href="/dashboard/dev/prospecting/settings" className="underline text-sm">Manage searches</Link>}</div>
+      {admin&&<p className="mb-3 text-sm">Apify · {await verifyApify()}</p>}
       <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3">{AUTO_SOURCES.map((key,i)=>{
         const [label,ready,desc]=channels[key], run=runs[i];
-        const status=!settings?"Unavailable":!settings[key].enabled?"Off":!ready?"Setup needed":!run?"Awaiting first run":run.status==="failed"?"Check connection":run.status==="running"?"Running":"Last run recorded";
+        const status=!settings?"Unavailable":!settings[key].enabled?"Off":!ready?"Setup needed":(key==="linkedin"||(key==="x"&&!officialX()))&&!apifyEnabled(key)?"Paused · approval required":!run?"Awaiting first run":run.status==="failed"?"Check connection":run.status==="running"?"Running":"Last run recorded";
         return <article className="rounded-2xl bg-white p-5 border border-slate-200" key={key}>
           <div className="flex flex-wrap justify-between gap-2"><h3 className="font-semibold">{label}</h3><span className="bg-slate-100 rounded-full px-2 py-1 text-xs">{status}</span></div>
           <p className="text-sm text-slate-600 my-3">{desc}</p>

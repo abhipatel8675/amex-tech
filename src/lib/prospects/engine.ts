@@ -2,7 +2,7 @@ import { analyzeRequest, initialReview, SEARCHES } from "./intent";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { mergeSettings, pacificDay, AUTO_SOURCES, type AutoSource, type Prospect, type ProspectSettings, type ScheduledSource } from "./types";
 import { classifyProspect, aiConfigured } from "./ai";
-import { fetchRecentX, officialX, xConfigured, fetchReddit, fetchHn, fetchBluesky, fetchJobBoards, redditConfigured, apifyConfigured, apifyInput, startApifyRun, collectApifyRun, normalizeApifyItem, type RawPost } from "./sources";
+import { fetchRecentX, officialX, xConfigured, fetchReddit, fetchHn, fetchBluesky, fetchJobBoards, redditConfigured, apifyEnabled, apifyInput, startApifyRun, collectApifyRun, normalizeApifyItem, type RawPost } from "./sources";
 
 export async function loadSettings(db: SupabaseClient): Promise<ProspectSettings> {
   const { data } = await db.from("prospect_settings").select("data").eq("id", 1).maybeSingle();
@@ -86,6 +86,7 @@ export async function tick(db: SupabaseClient, deadline: number): Promise<{ runs
   const { data: running } = await db.from("prospect_runs").select("*").eq("status", "running").limit(10);
   for (const r of running ?? []) {
     const source = r.source as "x" | "linkedin";
+    if(!apifyEnabled(source))continue;
     try {
       const state = await collectApifyRun(r.apify_run_id);
       if (state.status === "running") {
@@ -143,14 +144,14 @@ export async function tick(db: SupabaseClient, deadline: number): Promise<{ runs
         await logRun(db, { source, found: posts.length, kept });
         runs.push({ source, result: `${posts.length} → ${kept} new` });
       } else {
-        if (!apifyConfigured()) continue;
+        if (!apifyEnabled(source)) continue;
         if (spend >= s.monthlyBudgetUsd) {
           runs.push({ source, result: `paused: $${spend.toFixed(2)} of $${s.monthlyBudgetUsd} budget used` });
           continue;
         }
         // Only one Apify run per source at a time.
         if ((running ?? []).some((r) => r.source === source && r.status === "running")) continue;
-        const runId = await startApifyRun(s[source].actor, apifyInput(source, s));
+        const runId = await startApifyRun(source,s[source].actor, apifyInput(source, s));
         await logRun(db, { source, status: "running", apify_run_id: runId });
         runs.push({ source, result: "started" });
       }
