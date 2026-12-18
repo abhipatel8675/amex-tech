@@ -40,7 +40,7 @@ import {buyerReply} from "../src/lib/prospects/proposal.ts";
 for(const text of ["Flutter app debugging","need a CRM","SEO","graphic design","mobile app","GoHighLevel","email marketing","food website","Shopify","AI chatbot","React contract","Google Ads"]){
  const reply=buyerReply(text,published,true);
  assert.ok(reply.body.split(/\s+/).length>=45,text);
- assert.doesNotMatch(reply.body,/amex|https:/i);
+ assert.doesNotMatch(reply.body,/amex|our work/i);
  assert.match(reply.body,/Abhi Patel/);
 }
 assert.match(buyerReply("Flutter app debugging",published,true).body,/reproduce.*test/);
@@ -51,3 +51,6 @@ assert.match(repair.body,/login and booking/);
 assert.match(repair.body,/Node.js/);
 assert.match(buyerReply("E-commerce website with interactive 3D",published,true).body,/rotate/);
 assert.equal(new Set(["B2B digital marketing","Google Ads and paid social agency bids","Google Ads and Meta Ads"].map(t=>buyerReply(t,published,false).body)).size,3);
+assert.match(buyerReply("Personal website redesign",[{...sample[0],slug:"zenscroll"}],true).body,/https:\/\/www.zenscrollapp.com/);
+assert.match(buyerReply("Google Ads",published,false).body,/amextechnology.com\/portfolio/);
+assert.doesNotMatch(buyerReply("Google Ads no links",published,false).body,/https:/);

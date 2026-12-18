@@ -182,8 +182,20 @@ export function buyerReply(text:string, rows:PortfolioEntry[], individual:boolea
     approaches.find(([pattern])=>pattern.test(text))??[/./,"A first milestone for your "+topic+" work",
     "I can help with the "+topic+" work. I’d start by agreeing on one concrete result and what you’ll use to check it. I’d put together a working example, walk you through it and use your feedback to plan the remaining work and handover.",
     "What would you like to review at the first milestone?"];
-  const example=individual||repair||/\b3d\b/i.test(text)||/no links/i.test(text)?undefined:proposal(text,rows);
   const intro=individual?"Hi, I’m Abhi Patel.":"Hi, I’m Abhi Patel from Amex Technology.";
-  const proof=example?example.proof+"\n"+example.url+"\n\n":"";
-  return {subject:example?.subject??plan[1],name:example?.name??"",url:example?.url??"",body:intro+" "+proof+plan[2]+"\n\n"+plan[3]};
+  const links=!/\b(no links|no urls|without links|no external links|no portfolio|do not include links)\b/i.test(text);
+  const example=links&&!individual&&!repair&&!/\b3d\b/i.test(text)?proposal(text,rows):undefined;
+  const references:[RegExp,string,string,string][]=[
+    [/shopify|online store|e-?commerce/i,"aquamarise","Aquamarise","https://aquamarise.com"],
+    [/food|bakery|restaurant/i,"buttercream-bus","Buttercream Bus","https://thebuttercreambus.shop"],
+    [/ai agent|sales automation|chatbot/i,"dialogix","Dialogix","https://mydialogix.com"],
+    [/directory|supplier search/i,"firmsledger","FirmsLedger","https://www.firmsledger.com"],
+    [/website|web design|landing page/i,"zenscroll","ZenScroll","https://www.zenscrollapp.com"],
+  ];
+  const ref=links&&!repair&&!example?references.find(([re,slug])=>re.test(text)&&rows.some(r=>r.slug===slug)):undefined;
+  const url=example?.url??ref?.[3]??(links&&!individual&&rows.length?"https://amextechnology.com/portfolio":"");
+  const name=example?.name??ref?.[2]??(url?"Amex Technology portfolio":"");
+  const proof=example?.proof??(ref?"A related example for reference is "+name+".":"You can see a selection of our work here.");
+  const evidence=url?"\n\n"+proof+"\n"+url:"";
+  return {subject:example?.subject??plan[1],name,url,body:intro+" "+plan[2]+evidence+"\n\n"+plan[3]};
 }

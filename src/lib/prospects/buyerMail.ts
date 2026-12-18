@@ -30,7 +30,7 @@ export function emailBody(draft:string,mode:Voice){
   if (!clean) return "";
   if(mode==="individual"){
     // Leave the company's case history out of a personal application.
-    const idea=clean.includes("amextechnology.com/portfolio/")?clean.split(/amextechnology\.com\/portfolio\/[^\s]+/i).pop()!:clean;
+    const idea=clean.split(/\n\n/).filter(block=>!/amextechnology\.com\/portfolio/i.test(block)).join("\n\n");
     const personal=idea.split(/(?<=[.!?])\s+/).filter(line=>!/\b(we|our|amex\s*technology|this project|my team)\b| — /i.test(line)).join(" ").trim();
     return personal?"Hi,\n\nI’m Abhi Patel. "+personal+"\n\nAbhi Patel":"";
   }

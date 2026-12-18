@@ -1,5 +1,6 @@
 "use server";
 
+import { bookmarks } from "@/lib/prospects/craigslist";
 import { revalidatePath } from "next/cache";
 import { currentUser } from "@/lib/access";
 import { leadsDb } from "@/lib/leads";
@@ -235,7 +236,7 @@ export async function addManualProspect(formData: FormData): Promise<{ error?: s
         title: clean(formData.get("title"), 300),
         body,
         community: clean(formData.get("community"), 120),
-        posted_at: new Date().toISOString(),
+        posted_at: platform==="craigslist"?null:new Date().toISOString(),
         notes: clean([clean(formData.get("notes"), 2000), `Added by ${user.email}`].filter(Boolean).join("\n"), 2000),
         status: aiConfigured() ? "pending_ai" : "new",
       },
@@ -333,7 +334,7 @@ export async function sendBuyerEmail(id:string,version:string,recipient:string,m
   if(mode!=="company"||!validMessage(subject,body,mode))return {error:"Review the company subject and message."};
   const p=await getProspect(db,id);
   const text=[p.title,p.body].join("\n");
-  if(!recipient||invitation(text)!==recipient||p.ai?.is_buyer===false||analyzeRequest(text).blocked||
+  if(p.platform==="craigslist"||!recipient||invitation(text)!==recipient||p.ai?.is_buyer===false||analyzeRequest(text).blocked||
     voiceFor(text,p.ai?.audience??audienceFor(text))==="individual"||p.status!=="new"||p.updated_at!==version||p.buyer_email||p.sent_at)
     return {error:"Request unavailable for company email. Refresh and review the original."};
   const transport=buyerTransport();
@@ -394,4 +395,13 @@ export async function saveBuyerName(id:string,version:string,name:string){
   if(typeof name!=="string"||!name.trim()||name.length>160)return {error:"Enter a name, up to 160 characters."};
   const {error}=await db.from("prospects").update({author:name.trim()}).eq("id",id).eq("updated_at",version).select("id").single();
   return error?{error:"Request changed. Refresh before saving the name."}:{};
+}
+
+export async function importCraigslist(raw:string){
+  const {db}=await requireTeam();
+  try {
+    const rows=bookmarks(raw);
+    const {data,error}=await db.from("prospects").upsert(rows,{onConflict:"url",ignoreDuplicates:true}).select("id");
+    return error?{error:"Bookmarks could not be saved. Check the connection."}:{count:data.length};
+  } catch(e){return {error:e instanceof Error?e.message:"Check the bookmark format."};}
 }

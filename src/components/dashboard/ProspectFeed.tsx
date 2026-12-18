@@ -1,4 +1,5 @@
 "use client";
+import { inArea } from "@/lib/prospects/craigslist";
 import BuyerEmail from "./BuyerEmail";
 import {invitation,voiceFor} from "@/lib/prospects/buyerMail";
 
@@ -10,7 +11,7 @@ import { buyerReply, type PortfolioEntry } from "@/lib/prospects/proposal";
 import { dmStarter } from "@/lib/salesDrafts";
 import { PLATFORM_LABEL, PLATFORM_COLOR, PLATFORMS, type Platform, type Prospect } from "@/lib/prospects/types";
 import {
-  saveBuyerName, testOwnerMailbox, importShortlist, listProspects, markSent, markFollowedUp, markReplied, setProspectStatus, saveDraft, redraft,
+  importCraigslist, saveBuyerName, testOwnerMailbox, importShortlist, listProspects, markSent, markFollowedUp, markReplied, setProspectStatus, saveDraft, redraft,
   type FeedQuery, type FeedStats, type FeedView,
 } from "@/app/dashboard/prospecting/actions";
 
@@ -80,7 +81,7 @@ function ProspectCard({ p, view, fresh, onDone, isDev, published }: { published:
   const brief=mode==="individual"?text.replace(/\bno agencies\b/gi,""):text;
   const match = analyzeRequest(brief,p.platform==="jobboard");
   const starter = match.blocked || p.ai?.is_buyer===false ? "" : match.draft || dmStarter(text);
-  const recipient=p.status==="new"&&!p.sent_at&&!match.blocked&&p.ai?.is_buyer!==false?invitation(text):undefined;
+  const recipient=p.platform!=="craigslist"&&p.status==="new"&&!p.sent_at&&!match.blocked&&p.ai?.is_buyer!==false?invitation(text):undefined;
   const suggested = view === "new" && !match.blocked && p.ai?.is_buyer !== false
     ? buyerReply(brief,published,mode==="individual") : undefined;
   const [subject, setSubject] = useState(suggested?.subject ?? "");
@@ -211,7 +212,7 @@ function ProspectCard({ p, view, fresh, onDone, isDev, published }: { published:
         )}
         { (
           <a href={p.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-sm text-slate-700 border border-slate-200 px-3 py-2 rounded-lg hover:bg-slate-50">
-            <ExternalLink className="w-4 h-4" /> {p.platform==="linkedin"?"Open LinkedIn post":p.platform==="jobboard"?"Open job on "+(p.community?.split(" · ")[0] || "original site"):"Open post"}
+            <ExternalLink className="w-4 h-4" /> {p.platform==="craigslist"?"Open on Craigslist":p.platform==="linkedin"?"Open LinkedIn post":p.platform==="jobboard"?"Open job on "+(p.community?.split(" · ")[0] || "original site"):"Open post"}
           </a>
         )}
         {view === "new" && !p.buyer_email && (
@@ -275,6 +276,10 @@ function OwnerTest(){
 export default function ProspectFeed({ isDev, published }: { isDev: boolean; published: PortfolioEntry[] }) {
   const [q, setQ] = useState<FeedQuery>({ view: "new", platform: "all", maxAgeHours: 24, minScore: 0 });
   const [audience,setAudience]=useState("");
+  const [area,setArea]=useState("all");
+  const [city,setCity]=useState("losangeles");
+  const [clNotes,setClNotes]=useState("");
+  const [clNotice,setClNotice]=useState("");
   const [batch,setBatch]=useState("");
   const [saving,save]=useTransition();
   const [notice,setNotice]=useState("");
@@ -293,7 +298,7 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
   const known = useRef<Set<string> | null>(null);
   const qRef = useRef(q);
   useEffect(()=>{
-    const openList=()=>{if(window.location.hash==="#shortlist") setQ(prev=>({...prev,view:"shortlist",platform:"all"}));};
+    const openList=()=>{if(window.location.hash==="#craigslist")setQ(prev=>({...prev,view:"new",platform:"craigslist",maxAgeHours:0}));else if(window.location.hash==="#shortlist") setQ(prev=>({...prev,view:"shortlist",platform:"all"}));};
     openList();
     window.addEventListener("hashchange",openList);
     return ()=>window.removeEventListener("hashchange",openList);
@@ -348,6 +353,7 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
   };
 
   const visible = q.view!=="new" && q.view!=="shortlist" ? items.filter(p=>q.platform!=="jobboard"||!jobSource||p.community?.split(" · ")[0]===jobSource) : items.filter(p=>{
+    if(q.platform==="craigslist"&&!inArea(p.community??"",area))return false;
     const text = [p.title,p.body,p.ai?.need,p.author,p.community].join(" ");
     if(q.view==="new" && /\bis anyone looking for (?:a |an )?(?:freelancer|designer|developer)\b/i.test(p.body??""))return false;
     if (q.platform==="jobboard" && jobSource && p.community?.split(" · ")[0]!==jobSource) return false;
@@ -430,7 +436,13 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
       </div>
 
       <div className="flex flex-wrap gap-2 mb-4">
-        <select value={q.platform} onChange={(e) => setQ({ ...q, platform: e.target.value as FeedQuery["platform"] })} className={inputCls} aria-label="Platform">
+        <a href="#craigslist" onClick={()=>{setArea("all");setService("");setAudience("");setTerm("");setQ({...q,platform:"craigslist",view:"new",maxAgeHours:0,minScore:0});}} className={inputCls}>Craigslist</a>
+        <select value={q.platform} onChange={(e) => {
+          const platform=e.target.value as FeedQuery["platform"];
+          setArea("all");setService("");setAudience("");setTerm("");setJobSource("");setItems([]);setLoaded(false);
+          setQ({...q,platform,view:q.view==="shortlist"&&platform!=="linkedin"&&platform!=="all"?"new":q.view,
+            minScore:platform==="craigslist"?0:q.minScore,maxAgeHours:platform==="craigslist"?0:q.platform==="craigslist"?24:q.maxAgeHours});
+        }} className={inputCls} aria-label="Platform">
           <option value="all">All platforms</option>
           {PLATFORMS.map((p) => <option key={p} value={p}>{PLATFORM_LABEL[p]}{["craigslist","slack","facebook","discord","nextdoor","indiehackers","other"].includes(p) ? " · saved only" : ""}</option>)}
         </select>
@@ -484,15 +496,32 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
         <span className="text-xs text-slate-600">{visible.length} of {items.length} loaded</span>
       </div>}
       {q.platform==="craigslist" && <aside className="mb-4 rounded-xl border border-slate-200 bg-white p-4 text-sm">
-        <strong>Craigslist · saved links only</strong>
-        <p className="my-2">This filter shows saved links. For new matches, use Craigslist’s own search alerts.</p>
-        {q.view==="new" && new Date().toISOString().slice(0,10)<"2026-12-26" && <div className="my-3">
-          <p className="mb-2 font-medium">Links reviewed December 18 · Confirm availability on Craigslist</p>
-          <div className="flex flex-wrap gap-3">{[["Interactive website","https://www.craigslist.org/view/d/fishkill-creative-web-designer-wanted/wHQmAZoSmbXuAkUE1ueL5C"],["Album artwork","https://www.craigslist.org/view/d/albany-wanted-experienced-and-creative/95z9Z5LRgB8DLDjhHFkQy3"],["Poster layout","https://www.craigslist.org/view/d/los-angeles-need-graphic-designer-to/2S1zBRrRyMmxYpGLEuCwF9"],["Automation engineering","https://www.craigslist.org/view/d/tustin-automation-python-ai-integration/epAQbgYv2Cx8Tb2Jn8GxTx"],["Vector illustration","https://www.craigslist.org/view/d/miami-graphic-designer-needed-vectorize/p8h8fv51MHThUZwwpe8oRJ"],["Zoho CRM","https://www.craigslist.org/view/d/edmond-remote-part-time-zoho-crm/748NJkbY8gcvg95b1m9u3E"]].map(([label,url])=>
-            <a key={url} href={url} target="_blank" rel="noopener noreferrer" className="rounded-lg border px-3 py-2 text-indigo-800">{label} ↗</a>)}</div>
-        </div>}
-        <a className="underline" href="https://www.craigslist.org/about/help/account/features/alerts" target="_blank" rel="noopener noreferrer">Set up alerts on Craigslist ↗</a>
+        <strong>Craigslist · Team bookmarks</strong>
+        <p className="my-2">Check availability on the original listing. Live searches open on Craigslist. Saved searches can send email alerts. Refresh updates team records only.</p>
+        {(q.view==="new"||q.view==="shortlist")&&<select aria-label="Filter saved locations" className={inputCls} value={area} onChange={e=>setArea(e.target.value)}>
+          <option value="all">All locations</option><option value="la">Los Angeles area</option><option value="ca">California</option>
+        </select>}
+        <div className="my-3 flex gap-3 flex-wrap items-center">
+          <select className={inputCls} aria-label="Search Craigslist city" value={city} onChange={e=>setCity(e.target.value)}>
+            {Object.entries({losangeles:"Los Angeles",orangecounty:"Orange County",sfbay:"Bay Area",sandiego:"San Diego",sacramento:"Sacramento",newyork:"New York",chicago:"Chicago",miami:"Miami",seattle:"Seattle",austin:"Austin",boston:"Boston",atlanta:"Atlanta",denver:"Denver",dallas:"Dallas",phoenix:"Phoenix"}).map(([key,label])=><option key={key} value={key}>{label}</option>)}
+          </select>
+          {Object.entries({cpg:"Computer gigs",crg:"Creative gigs",web:"Web jobs",mar:"Marketing jobs",sof:"Software jobs"}).map(([code,label])=>
+            <a key={code} className="underline" href={"https://"+city+".craigslist.org/search/"+code+"?sort=date"} target="_blank" rel="noopener noreferrer">{label} ↗</a>)}
+          <a className="underline" href="https://www.craigslist.org/about/sites#US" target="_blank" rel="noopener noreferrer">All US cities ↗</a>
+          <a className="underline" href="https://www.craigslist.org/about/help/account/features/alerts" target="_blank" rel="noopener noreferrer">Search alerts ↗</a>
+        </div>
+        <details><summary className="cursor-pointer font-medium">Save Craigslist bookmarks</summary>
+          <p>One per line, up to 25. Include your own notes. Leave the timestamp blank if unknown.</p>
+          <textarea aria-label="Craigslist bookmarks" className={inputCls+" w-full"} rows={4} value={clNotes} onChange={e=>setClNotes(e.target.value)} placeholder="URL | City, State | Title | Team notes | Optional date and time with offset"/>
+          <button disabled={saving||!clNotes.trim()} className="bg-indigo-900 rounded-lg px-3 py-2 text-white" onClick={()=>save(async()=>{
+            const r=await importCraigslist(clNotes);
+            if(r.error){setClNotice(r.error);return;}
+            setClNotes("");setClNotice("Saved "+r.count+" new bookmarks. Existing links unchanged.");
+            setService("");setTerm("");setArea("all");setAudience("");setQ({...q,view:"new",search:"",minScore:0,maxAgeHours:0});
+          })}>Save bookmarks</button><p role="status">{clNotice}</p>
+        </details>
       </aside>}
+      {q.view==="new" && ["linkedin","x","reddit"].includes(q.platform) && <p className="mb-4 text-sm">Showing saved requests with these filters. <a className="underline" href="/dashboard/sales/sources">Check automatic search status</a> or choose All dates to include undated links.</p>}
       {error && <p className="mb-4 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg p-3">{error}</p>}
 
       <div className="space-y-3">
