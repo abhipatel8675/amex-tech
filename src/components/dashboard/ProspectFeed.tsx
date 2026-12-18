@@ -277,6 +277,11 @@ function OwnerTest(){
 export default function ProspectFeed({ isDev, published }: { isDev: boolean; published: PortfolioEntry[] }) {
   const [q, setQ] = useState<FeedQuery>({ view: "new", platform: "all", maxAgeHours: 24, minScore: 0 });
   const [audience,setAudience]=useState("");
+  const [freelancer,setFreelancer]=useState(false);
+  function leaveFreelancer(){
+    if(location.hash==="#freelancer")window.history.replaceState(null,"",location.pathname+location.search);
+    setFreelancer(false);
+  }
   const [area,setArea]=useState("all");
   const [city,setCity]=useState("losangeles");
   const [clNotes,setClNotes]=useState("");
@@ -299,7 +304,10 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
   const known = useRef<Set<string> | null>(null);
   const qRef = useRef(q);
   useEffect(()=>{
-    const openList=()=>{if(window.location.hash==="#craigslist")setQ(prev=>({...prev,view:"new",platform:"craigslist",maxAgeHours:0}));else if(window.location.hash==="#shortlist") setQ(prev=>({...prev,view:"shortlist",platform:"all"}));};
+    const openList=()=>{
+      setFreelancer(window.location.hash==="#freelancer");
+      if(window.location.hash==="#freelancer")setQ(prev=>({...prev,view:"new",platform:"all"}));
+      if(window.location.hash==="#craigslist")setQ(prev=>({...prev,view:"new",platform:"craigslist",maxAgeHours:0}));else if(window.location.hash==="#shortlist") setQ(prev=>({...prev,view:"shortlist",platform:"all"}));};
     openList();
     window.addEventListener("hashchange",openList);
     return ()=>window.removeEventListener("hashchange",openList);
@@ -387,7 +395,7 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
         </button>
       </div>
 
-      <FreelancerProjects/>
+
       {isDev && <OwnerTest/>}
       {isDev && q.view==="new" && (q.platform==="jobboard"||q.platform==="all") && <button className="mb-3 text-sm underline" disabled={saving} onClick={()=>save(async()=>{
         const result=await refreshPublicJobs();
@@ -433,7 +441,7 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
             key={v.id}
             role="tab"
             aria-selected={q.view === v.id}
-            onClick={() => { setFresh(new Set()); setItems([]);setLoaded(false);setHistory("");setQ({ ...q, search:"", view: v.id, platform:"all" }); setTerm(""); setService(""); setAudience(""); }}
+            onClick={() => { leaveFreelancer(); setFresh(new Set()); setItems([]);setLoaded(false);setHistory("");setQ({ ...q, search:"", view: v.id, platform:"all" }); setTerm(""); setService(""); setAudience(""); }}
             className={`px-3 py-2 text-sm whitespace-nowrap border-b-2 ${q.view === v.id ? "border-[#B8860B] text-slate-900 font-medium" : "border-transparent text-slate-500"}`}
           >
             {v.label}
@@ -444,15 +452,20 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
 
       <div id="requests" className="flex flex-wrap gap-2 mb-4">
         <a href="#craigslist" onClick={()=>{setArea("all");setService("");setAudience("");setTerm("");setQ({...q,platform:"craigslist",view:"new",maxAgeHours:0,minScore:0});}} className={inputCls}>Craigslist</a>
-        <select value={q.platform} onChange={(e) => {
+        <a href="#freelancer" className={inputCls}>Freelancer.com</a>
+        <select value={freelancer?"freelancer":q.platform} onChange={(e) => {
+          if(e.target.value==="freelancer"){window.location.hash="freelancer";return;}
+          leaveFreelancer();
           const platform=e.target.value as FeedQuery["platform"];
           setArea("all");setService("");setAudience("");setTerm("");setJobSource("");setItems([]);setLoaded(false);
           setQ({...q,platform,view:q.view==="shortlist"&&platform!=="linkedin"&&platform!=="all"?"new":q.view,
             minScore:platform==="craigslist"?0:q.minScore,maxAgeHours:platform==="craigslist"?0:q.platform==="craigslist"?24:q.maxAgeHours});
         }} className={inputCls} aria-label="Platform">
           <option value="all">All platforms</option>
+          <option value="freelancer">Freelancer.com · Live projects</option>
           {PLATFORMS.map((p) => <option key={p} value={p}>{PLATFORM_LABEL[p]}{["craigslist","slack","facebook","discord","nextdoor","indiehackers","other"].includes(p) ? " · saved only" : ""}</option>)}
         </select>
+        {!freelancer&&<>
         {q.platform==="jobboard" && <select aria-label="Job source" className={inputCls} value={jobSource} onChange={e=>setJobSource(e.target.value)}>
           <option value="">All job boards</option>
           {["Ashby","Lever","Greenhouse","WordPress Jobs","Jobicy","Himalayas","Remotive","We Work Remotely","RemoteOK"].map(name=><option key={name}>{name}</option>)}
@@ -471,8 +484,9 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
         )}
         <button onClick={() => load()} className="flex items-center gap-1.5 text-sm text-slate-600 border border-slate-200 bg-white px-3 py-2 rounded-lg">
           <RefreshCw className="w-4 h-4" /> Refresh
-        </button>
+        </button></>}
       </div>
+      {freelancer?<FreelancerProjects/>:<>
 
       {q.view==="shortlist" && <div className="mb-4 p-4 border rounded-xl border-indigo-100 bg-indigo-50 text-sm text-indigo-950">
         <strong>Team shortlist</strong> · Confirm deadlines and location on the original post. Mark a request sent only after contacting the buyer.
@@ -552,6 +566,7 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
         </p>
       )}
 
+      </>}
       {toast && <div className="fixed bottom-4 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-sm px-4 py-2 rounded-lg shadow-lg">{toast}</div>}
     </main>
   );

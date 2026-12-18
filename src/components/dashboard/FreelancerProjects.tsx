@@ -5,19 +5,14 @@ import {buyerReply} from "@/lib/prospects/proposal";
 import {terms} from "@/lib/prospects/freelancer";
 
 export default function FreelancerProjects(){
-  const [open,setOpen]=useState(false);
+
   const [data,setData]=useState<Awaited<ReturnType<typeof liveFreelancer>>>();
   const [failed,setFailed]=useState(false);
   const [term,setTerm]=useState("");
   const [limit,setLimit]=useState(10);
   const [copy,setCopy]=useState("");
   useEffect(()=>{
-    const sync=()=>setOpen(location.hash==="#freelancer");
-    sync();window.addEventListener("hashchange",sync);
-    return ()=>window.removeEventListener("hashchange",sync);
-  },[]);
-  useEffect(()=>{
-    if(!open)return;
+
     let cancelled=false;
     async function load(){
       try{
@@ -28,12 +23,11 @@ export default function FreelancerProjects(){
     void load();
     const timer=setInterval(load,300000);
     return ()=>{cancelled=true;clearInterval(timer);};
-  },[open]);
+  },[]);
   const rows=data?.items.filter(p=>!term||p.topics.includes(term))??[];
   return <section id="freelancer" className="mb-4 rounded-xl border border-slate-200 bg-white text-sm">
-    <a className="flex justify-between p-4 font-semibold text-slate-900" href={open?"#requests":"#freelancer"} aria-expanded={open}
-      onClick={()=>setOpen(!open)}>Freelancer.com · Latest projects <span>{open?"Close":"View projects ↗"}</span></a>
-    {open&&<div className="px-4 pb-4">
+    <a className="flex justify-between p-4 font-semibold text-slate-900" href="#requests">Freelancer.com · Latest projects <span>Close</span></a>
+    <div className="px-4 pb-4">
       <p>Worldwide · Last 24 hours · Checks every 15 minutes. Review and bid on Freelancer. Draft edits last only while this project stays open.</p>
       <select className="my-3 border p-2 rounded-lg" value={term} aria-label="Freelancer search" onChange={e=>{setTerm(e.target.value);setLimit(10);}}>
         <option value="">All searches</option>{terms.map(t=><option key={t}>{t}</option>)}
@@ -57,6 +51,6 @@ export default function FreelancerProjects(){
         </article>;
       })}
       {!failed&&rows.length>limit&&<button className="underline" onClick={()=>setLimit(limit+10)}>Show more projects</button>}
-    </div>}
+    </div>
   </section>;
 }
