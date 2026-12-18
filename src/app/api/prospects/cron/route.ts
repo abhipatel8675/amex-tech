@@ -1,4 +1,3 @@
-import { checkAlerts } from "@/lib/prospects/alerts";
 import { NextResponse, type NextRequest } from "next/server";
 import { leadsDb } from "@/lib/leads";
 import { tick } from "@/lib/prospects/engine";
@@ -17,7 +16,7 @@ export async function GET(req: NextRequest) {
 
   const started = Date.now();
   try {
-    const [result] = await Promise.all([tick(db, started + 50000), checkAlerts(db).catch(()=>console.error("Alert check unavailable"))]);
+    const result = await tick(db, started + 50000);
     return NextResponse.json({ ok: true, ms: Date.now() - started, ...result });
   } catch (err) {
     console.error("prospects cron:", err);

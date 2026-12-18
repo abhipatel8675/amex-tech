@@ -91,7 +91,6 @@ export type ScheduledSource = {
 };
 
 export type ProspectSettings = {
-  alerts: { checkedAt:string; ok:boolean; count:number; latest:string };
   reddit: ScheduledSource & { subreddits: string[]; search: string };
   hn: ScheduledSource;
   bluesky: ScheduledSource & { queries: string[] };
@@ -111,7 +110,6 @@ export type ProspectSettings = {
 };
 
 export const DEFAULT_SETTINGS: ProspectSettings = {
-  alerts:{checkedAt:"",ok:false,count:0,latest:""},
   reddit: {
     enabled: true,
     everyMin: 3,

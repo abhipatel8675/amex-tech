@@ -501,17 +501,8 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
         <span className="text-xs text-slate-600">{visible.length} of {items.length} loaded</span>
       </div>}
       {q.platform==="craigslist" && <aside className="mb-4 rounded-xl border border-slate-200 bg-white p-4 text-sm">
-        <strong>Craigslist · Search alerts and bookmarks</strong>
-        <div className="my-2 rounded-lg bg-slate-50 p-3">
-          <strong>Zoho inbox · every 2 hours</strong>
-          <p>{!stats?.alerts?.checkedAt?"Waiting for the first scheduled check.":<>
-            Last check {new Date(stats.alerts.checkedAt).toLocaleString()} · {stats.alerts.ok?
-            <>{stats.alerts.count} alert emails in the past week{stats.alerts.latest?" · Latest received "+new Date(stats.alerts.latest).toLocaleString():""}</>:
-            "Mailbox check failed. Check Zoho IMAP access."}
-          </>}</p>
-          <p>Enable email alerts once for each saved search using the connected company inbox. Open the emails for new results. The list below contains team bookmarks only.</p>
-          <a className="underline" href="https://mail.zoho.in/" target="_blank" rel="noopener noreferrer">Open Zoho Mail ↗</a>
-        </div>
+        <strong>Craigslist · Newest listings</strong>
+        <p className="my-2">Choose a city and open the latest results on Craigslist. Only saved links appear in the list below.</p>
         {(q.view==="new"||q.view==="shortlist")&&<select aria-label="Filter saved locations" className={inputCls} value={area} onChange={e=>setArea(e.target.value)}>
           <option value="all">All locations</option><option value="la">Los Angeles area</option><option value="ca">California</option>
         </select>}
@@ -522,7 +513,11 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
           {Object.entries({cpg:"Computer gigs",crg:"Creative gigs",web:"Web jobs",mar:"Marketing jobs",sof:"Software jobs"}).map(([code,label])=>
             <a key={code} className="underline" href={"https://"+city+".craigslist.org/search/"+code+"?sort=date"} target="_blank" rel="noopener noreferrer">{label} ↗</a>)}
           <a className="underline" href="https://www.craigslist.org/about/sites#US" target="_blank" rel="noopener noreferrer">All US cities ↗</a>
-          <a className="underline" href="https://www.craigslist.org/about/help/account/features/alerts" target="_blank" rel="noopener noreferrer">Search alerts ↗</a>
+
+        </div>
+        <div className="mb-4 flex flex-wrap gap-2">
+          {Object.entries({"Websites":"website|wordpress|shopify","Apps and software":"developer|software|flutter","Design":"graphic designer|logo|branding","Marketing":"SEO|PPC|marketing|advertising","Automation":"GoHighLevel|chatbot|automation"}).map(([label,query])=>
+            <a key={label} className={inputCls} href={"https://"+city+".craigslist.org/search/ggg?sort=date&query="+encodeURIComponent(query.replace("graphic designer",'"graphic designer"'))} target="_blank" rel="noopener noreferrer">{label} gigs ↗</a>)}
         </div>
         <details><summary className="cursor-pointer font-medium">Save Craigslist bookmarks</summary>
           <p>One per line, up to 25. Include your own notes. Leave the timestamp blank if unknown.</p>
