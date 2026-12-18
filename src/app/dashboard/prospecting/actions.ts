@@ -10,7 +10,8 @@ import { invitation, voiceFor, validMessage, definiteFailure, senderName, mailbo
 import { parseShortlist, audienceFor } from "@/lib/prospects/shortlist";
 import { analyzeRequest, initialReview } from "@/lib/prospects/intent";
 import { classifyProspect, aiConfigured } from "@/lib/prospects/ai";
-import { loadSettings, apifySpendThisMonth, tick } from "@/lib/prospects/engine";
+import { fetchJobBoards } from "@/lib/prospects/sources";
+import { storePosts, loadSettings, apifySpendThisMonth, tick } from "@/lib/prospects/engine";
 import { PLATFORMS, AUTO_SOURCES, mergeSettings, pacificDay, platformFromUrl, type Platform, type Prospect, type ProspectSettings } from "@/lib/prospects/types";
 
 // Server Functions are reachable by direct POST, so every one re-checks the user.
@@ -404,4 +405,18 @@ export async function importCraigslist(raw:string){
     const {data,error}=await db.from("prospects").upsert(rows,{onConflict:"url",ignoreDuplicates:true}).select("id");
     return error?{error:"Bookmarks could not be saved. Check the connection."}:{count:data.length};
   } catch(e){return {error:e instanceof Error?e.message:"Check the bookmark format."};}
+}
+
+export async function refreshPublicJobs(){
+  const {db}=await requireDevRole();
+  const settings=await loadSettings(db);
+  if(!settings.jobs.enabled)return "Enable job boards in Search settings first.";
+  try{
+    const posts=await fetchJobBoards();
+    const kept=await storePosts(db,posts,settings,72,true);
+    await db.from("prospect_runs").insert({source:"jobs",status:"done",found:posts.length,kept});
+    return "Public job boards checked. "+kept+" new records saved.";
+  }catch{
+    return "Job board refresh failed. Check the source connections.";
+  }
 }

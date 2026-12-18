@@ -22,3 +22,8 @@ console.log("Buyer classification, exclusions, ranking and drafts passed");
 assert.ok(analyzeRequest("I'm a freelance designer. Is anyone looking for a freelancer to help with WordPress? Email me at studio@company.test").blocked);
 assert.ok(!analyzeRequest("I am looking for a freelance designer to build a WordPress website").blocked);
 for(const post of ["Looking for a website developer in Lagos","Hiring an app developer in Canada","Looking for someone to build an app in Manila","Need an app built in São Paulo"])assert.ok(analyzeRequest(post).explicit,post);
+for(const title of ["Freelance Visual Designer","Contract Programmatic Director","Frontend Developer"]){
+ const row=initialReview(title,null,"jobboard");
+ assert.equal(typeof row.ai,"object");
+ assert.ok(row.ai);
+}

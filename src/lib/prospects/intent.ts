@@ -38,5 +38,5 @@ export function analyzeRequest(text: string, listing=false) {
 
 export function initialReview(title:string|null, body:string|null, platform:string) {
   const r=analyzeRequest([title,body].join("\n"),platform==="jobboard");
-  return r.explicit ? {score:r.score, draft:r.draft, ai:{category:r.service, reason:"Matched a project request. Confirm scope and availability in the original post.", urgency:r.urgent?"high":"medium"}} : {score:0};
+  return r.explicit ? {score:r.score, draft:r.draft, ai:{category:r.service, reason:"Matched a project request. Confirm scope and availability in the original post.", urgency:r.urgent?"high":"medium"}} : {score:0,ai:{},draft:null};
 }

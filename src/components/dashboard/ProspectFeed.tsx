@@ -11,7 +11,7 @@ import { buyerReply, type PortfolioEntry } from "@/lib/prospects/proposal";
 import { dmStarter } from "@/lib/salesDrafts";
 import { PLATFORM_LABEL, PLATFORM_COLOR, PLATFORMS, type Platform, type Prospect } from "@/lib/prospects/types";
 import {
-  importCraigslist, saveBuyerName, testOwnerMailbox, importShortlist, listProspects, markSent, markFollowedUp, markReplied, setProspectStatus, saveDraft, redraft,
+  refreshPublicJobs, importCraigslist, saveBuyerName, testOwnerMailbox, importShortlist, listProspects, markSent, markFollowedUp, markReplied, setProspectStatus, saveDraft, redraft,
   type FeedQuery, type FeedStats, type FeedView,
 } from "@/app/dashboard/prospecting/actions";
 
@@ -386,6 +386,10 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
       </div>
 
       {isDev && <OwnerTest/>}
+      {isDev && q.view==="new" && (q.platform==="jobboard"||q.platform==="all") && <button className="mb-3 text-sm underline" disabled={saving} onClick={()=>save(async()=>{
+        const result=await refreshPublicJobs();
+        done(result);
+      })}>{saving?"Checking feeds…":"Check public job boards now"}</button>}
       <details className="mb-5 bg-slate-950 text-white p-4 rounded-2xl">
         <summary className="font-semibold cursor-pointer">Search LinkedIn or save a request</summary>
         <p className="text-sm text-slate-300 mt-1 mb-3">Search recent posts in LinkedIn. Save a relevant public link and request text here for scoring and a suggested reply.</p>
