@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { ExternalLink, Copy, Check, Send, SkipForward, RefreshCw, MessageSquareReply, Clock, Volume2, VolumeX, Sparkles, UserRound, Undo2, Ban } from "lucide-react";
 import { analyzeRequest, REQUESTS } from "@/lib/prospects/intent";
 import { audiences, audienceFor } from "@/lib/prospects/shortlist";
+import { proposal } from "@/lib/prospects/proposal";
 import { dmStarter } from "@/lib/salesDrafts";
 import { PLATFORM_LABEL, PLATFORM_COLOR, PLATFORMS, type Platform, type Prospect } from "@/lib/prospects/types";
 import {
@@ -70,11 +71,17 @@ function ScorePill({ score }: { score: number | null }) {
   );
 }
 
-function ProspectCard({ p, view, fresh, onDone, isDev }: { p: Prospect; view: FeedView; fresh: boolean; onDone: (msg?: string) => void; isDev: boolean }) {
+function ProspectCard({ p, view, fresh, onDone, isDev, published }: { published: string[]; p: Prospect; view: FeedView; fresh: boolean; onDone: (msg?: string) => void; isDev: boolean }) {
   const text = [p.title,p.body].join("\n");
   const match = analyzeRequest(text,p.platform==="jobboard");
   const starter = match.blocked || p.ai?.is_buyer===false ? "" : match.draft || dmStarter(text);
-  const [draft, setDraft] = useState(view === "followup" ? "Is this project still open? I can share a short outline of the first step if that would help." : p.draft || starter);
+  const suggested = view === "new" && !match.blocked && p.ai?.is_buyer !== false &&
+    (match.explicit || p.ai?.is_buyer || p.community === "Team shortlist")
+    ? proposal(text, published) : undefined;
+  const [subject, setSubject] = useState(suggested?.subject ?? "");
+  const [subjectCopied, setSubjectCopied] = useState(false);
+  const generated = !p.draft || p.draft === starter || /which process takes the most manual work today/i.test(p.draft);
+  const [draft, setDraft] = useState(view === "followup" ? "Is this project still open? I can share a short outline of the first step if that would help." : (generated && suggested ? suggested.body : p.draft || starter));
   const [expanded, setExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
   const [note, setNote] = useState("");
@@ -150,6 +157,23 @@ function ProspectCard({ p, view, fresh, onDone, isDev }: { p: Prospect; view: Fe
 
       {(view === "new" || view === "followup") && (
         <div className="mt-4">
+          {suggested && <div className="mb-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm">
+            <div className="flex flex-wrap items-center gap-3">
+              <a href={suggested.url} target="_blank" rel="noopener noreferrer" className="font-medium text-[#72500b] underline">View work · {suggested.name}</a>
+              {draft !== suggested.body && <button type="button" onClick={() => setDraft(suggested.body)} className="underline">Use suggested reply</button>}
+              {p.draft && draft !== p.draft && <button type="button" onClick={() => setDraft(p.draft!)} className="underline">Restore saved draft</button>}
+            </div>
+            {p.platform === "linkedin" && <div className="mt-2">
+              <label htmlFor={`s-${p.id}`} className="text-xs text-slate-600">Optional subject for InMail or email</label>
+              <div className="flex flex-wrap gap-2 mt-1">
+                <input id={`s-${p.id}`} maxLength={120} value={subject} onChange={e => { setSubject(e.target.value); setSubjectCopied(false); }} className={inputCls+" min-w-0 flex-1"} />
+                <button type="button" disabled={!subject.trim()} onClick={async () => {
+                  try { await navigator.clipboard.writeText(subject.trim()); setSubjectCopied(true); setTimeout(() => setSubjectCopied(false), 2000); }
+                  catch { setErr("Select the subject and copy it manually."); }
+                }} className="font-medium">{subjectCopied ? "Copied" : "Copy subject"}</button>
+              </div>
+            </div>}
+          </div>}
           <label className="text-xs font-medium text-slate-600" htmlFor={`d-${p.id}`}>
             {view === "followup" ? "Follow-up draft (paste into the original thread)" : "Reply (edit before sending)"}
           </label>
@@ -221,7 +245,7 @@ function ProspectCard({ p, view, fresh, onDone, isDev }: { p: Prospect; view: Fe
   );
 }
 
-export default function ProspectFeed({ isDev }: { isDev: boolean }) {
+export default function ProspectFeed({ isDev, published }: { isDev: boolean; published: string[] }) {
   const [q, setQ] = useState<FeedQuery>({ view: "new", platform: "all", maxAgeHours: 24, minScore: 0 });
   const [audience,setAudience]=useState("");
   const [batch,setBatch]=useState("");
@@ -418,7 +442,7 @@ export default function ProspectFeed({ isDev }: { isDev: boolean }) {
 
       <div className="space-y-3">
         {visible.map((p) => (
-          <ProspectCard key={q.view + p.id} p={p} view={q.view==="shortlist"?"new":q.view} fresh={fresh.has(p.id)} isDev={isDev} onDone={done} />
+          <ProspectCard published={published} key={q.view + p.id} p={p} view={q.view==="shortlist"?"new":q.view} fresh={fresh.has(p.id)} isDev={isDev} onDone={done} />
         ))}
         {loaded && !visible.length && !error && (
           <p className="text-sm text-slate-500 bg-white border border-dashed border-slate-300 rounded-xl p-8 text-center">
