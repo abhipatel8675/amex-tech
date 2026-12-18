@@ -4,10 +4,12 @@ export const senderName=(mode:Voice)=>mode==="individual"?"Abhi Patel":"Amex Tec
 
 export function invitation(text:string){
   if (/\b(no (?:direct |unsolicited )?e-?mails?|do not send|don[’\x27]t send|no longer accepting|no pitches|do not (?:contact|e-?mail)|don['’]t (?:contact|e-?mail)|(?:dm|portal|website|form|apply online) only|position filled|applications closed|unsubscribe)\b/i.test(text)) return;
+  // Older imports joined adjacent paragraphs, including an email followed by a URL.
+  text=text.replace(/\.(?=https?:\/\/)/gi,". ");
   const addresses=Array.from(new Set(Array.from(text.matchAll(/(?<![a-z0-9._%+-])[a-z0-9][a-z0-9._%+-]{0,63}@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}(?![a-z0-9_-])/gi),m=>m[0].toLowerCase())));
   if(addresses.length!==1)return;
   const address=addresses[0];
-  if(address.length>254||address.includes("..")||address.includes(".@")||/^(?:no-?reply|privacy|abuse|support|security)@|@(?:example\.(?:org|com|net)|amextechnology\.com|.*craigslist\.org)$/i.test(address))return;
+  if(/\.https?$/i.test(address)||address.length>254||address.includes("..")||address.includes(".@")||/^(?:no-?reply|privacy|abuse|support|security)@|@(?:example\.(?:org|com|net)|amextechnology\.com|.*craigslist\.org)$/i.test(address))return;
   const start=text.toLowerCase().indexOf(address);
   const prefix=text.slice(Math.max(0,start-130),start);
   if(!/\b(?:e-?mail(?: me| us| to| at)?|contact(?: me| us)?|reach (?:me|us|out)|apply|send|submit|forward|write to|please mail|applications? (?:at|to)|resum[eé] to)\b[^!?;\n]{0,95}\s*$/i.test(prefix.trimEnd())||/\b(?:privacy|complaints?|report abuse|technical support|press inquiries|accommodations?|questions only)\b/i.test(prefix))return;

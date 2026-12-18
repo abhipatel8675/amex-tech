@@ -81,7 +81,7 @@ const stripHtml = (html: string) =>
     // Feeds often escape their HTML, so unescape tags before removing them.
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
-    .replace(/<(br|\/p|\/li|\/h\d)\s*\/?>/gi, "\n")
+    .replace(/<(?:p\b[^>]*|br|\/p|\/li|\/h\d)\s*\/?>/gi, "\n")
     .replace(/<li[^>]*>/gi, "• ")
     .replace(/<[^>]+>/g, "")
     .replace(/&#x27;|&#39;|&rsquo;|&lsquo;/g, "'")
