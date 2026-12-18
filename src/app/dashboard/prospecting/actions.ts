@@ -310,9 +310,11 @@ export async function importShortlist(raw:string) {
 
 function buyerTransport(){
   const dedicated=process.env.BUYER_ZOHO_APP_PASSWORD;
-  const user=dedicated?mailbox:process.env.ZOHO_USER?.trim().toLowerCase();
+  // Zoho lists the company From address as an alias of this primary login.
+  const primary="abhi@amextech.org";
+  const user=dedicated?primary:process.env.ZOHO_USER?.trim().toLowerCase();
   const pass=dedicated||process.env.ZOHO_APP_PASSWORD;
-  if(!pass || user!==mailbox)return;
+  if(!pass || (user!==mailbox && user!==primary))return;
   return nodemailer.createTransport({host:"smtppro.zoho.in",port:465,secure:true,auth:{user,pass},connectionTimeout:8000,greetingTimeout:8000,socketTimeout:15000});
 }
 export async function verifyBuyerMailbox(){

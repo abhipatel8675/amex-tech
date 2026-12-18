@@ -44,10 +44,13 @@ const db={from(){
  };return query;
 }};
 const mock={currentUser:async()=>({email:"team@test.invalid",role:"sales"}),leadsDb:()=>db,analyzeRequest:()=>({blocked:false}),audienceFor:()=>"Agency",loadSettings:async()=>({dailyCaps:{},followUpDays:2}),pacificDay:()=>"today",...mail,
-createTransport:()=>({async sendMail(options){calls++;assert.equal(options.to.address,recipient);if(outcome!=="ok")throw {code:outcome};return {accepted:[recipient]}}})};
+createTransport:({auth})=>({async sendMail(options){assert.equal(auth.user,"abhi@amextech.org");assert.equal(options.from.address,mail.mailbox);calls++;assert.equal(options.to.address,recipient);if(outcome!=="ok")throw {code:outcome};return {accepted:[recipient]}}})};
 const actions={};
-new Function("exports","require","process",js)(actions,()=>mock,{env:{ZOHO_USER:mail.mailbox,ZOHO_APP_PASSWORD:"fixture"}});
+const env={ZOHO_USER:"other@studio.test",ZOHO_APP_PASSWORD:"fixture"};
+new Function("exports","require","process",js)(actions,()=>mock,{env});
 const send=(to=recipient,mode="company")=>actions.sendBuyerEmail("test","1",to,mode,"Design","This is a simulated reply.");
+assert.ok((await send()).error);
+env.ZOHO_USER="Abhi@Amextech.org ";
 assert.ok((await send("else@studio.test")).error);
 assert.ok((await send(recipient,"individual")).error);
 assert.equal(calls,0);
