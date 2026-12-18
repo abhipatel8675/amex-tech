@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { currentUser } from "@/lib/access";
 import { leadsDb } from "@/lib/leads";
+import { historyFilters } from "@/lib/prospects/historySearch";
 import nodemailer from "nodemailer";
 import { invitation, voiceFor, validMessage, definiteFailure, senderName, mailbox, type Voice } from "@/lib/prospects/buyerMail";
 import { parseShortlist, audienceFor } from "@/lib/prospects/shortlist";
@@ -28,9 +29,9 @@ async function requireDevRole() {
 
 const clean = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
 
-export type FeedView = "shortlist" | "new" | "followup" | "sent" | "replied" | "skipped";
+export type FeedView = "history" | "shortlist" | "new" | "followup" | "sent" | "replied" | "skipped";
 
-export type FeedQuery = { view: FeedView; platform: Platform | "all"; maxAgeHours: number; minScore: number };
+export type FeedQuery = { search?:string; view: FeedView; platform: Platform | "all"; maxAgeHours: number; minScore: number };
 
 export type FeedStats = {
   todayFound: number;
@@ -62,7 +63,10 @@ export async function listProspects(q: FeedQuery): Promise<{ items: Prospect[]; 
 
   let query = db.from("prospects").select("*").limit(150);
   if (q.platform !== "all" && PLATFORMS.includes(q.platform)) query = query.eq("platform", q.platform);
-  if (q.view === "shortlist") {
+  if(q.view==="history"){
+    query=query.in("status",["new","sent","replied","lost","expired","skipped"]).order("updated_at",{ascending:false});
+    if(q.search?.trim())for(const filter of historyFilters(q.search))query=query.or(filter);
+  } else if (q.view === "shortlist") {
     query = query.eq("community","Team shortlist").in("status",["new","expired"]).order("created_at",{ascending:false});
   } else if (q.view === "new") {
     query = query.eq("status", "new");
@@ -383,4 +387,11 @@ export async function testOwnerMailbox(){
     if(definiteFailure(e))return "Zoho rejected the test. Check the sender and mailbox settings.";
   }
   return "Check your inbox for "+ref+" before retrying. Zoho did not confirm acceptance.";
+}
+
+export async function saveBuyerName(id:string,version:string,name:string){
+  const {db}=await requireTeam();
+  if(typeof name!=="string"||!name.trim()||name.length>160)return {error:"Enter a name, up to 160 characters."};
+  const {error}=await db.from("prospects").update({author:name.trim()}).eq("id",id).eq("updated_at",version).select("id").single();
+  return error?{error:"Request changed. Refresh before saving the name."}:{};
 }

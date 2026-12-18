@@ -1,0 +1,11 @@
+import assert from "node:assert/strict";
+import {historyFilters} from "../src/lib/prospects/historySearch.ts";
+const filters=historyFilters("Mark Mitchell food");
+assert.equal(filters.length,3);
+for(const [i,f] of ["author.ilike.*mark*","url.ilike.*mitchell*","body.ilike.*food*"].entries())assert.ok(filters[i].includes(f));
+assert.ok(historyFilters("email@domain.test")[0].includes("buyer_email->>to.ilike.*email*"));
+assert.ok(historyFilters("custom CRM")[1].includes("draft.ilike.*crm*"));
+assert.ok(historyFilters("José")[0].includes("josé"));
+assert.throws(()=>historyFilters("()*"));
+assert.throws(()=>historyFilters("a b c d e f g h i"));
+assert.ok(historyFilters("x),or(id.eq.1").every(s=>!/[()]/.test(s)));

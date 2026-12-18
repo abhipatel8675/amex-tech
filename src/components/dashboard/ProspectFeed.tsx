@@ -10,13 +10,14 @@ import { pitch, type PortfolioEntry } from "@/lib/prospects/proposal";
 import { dmStarter } from "@/lib/salesDrafts";
 import { PLATFORM_LABEL, PLATFORM_COLOR, PLATFORMS, type Platform, type Prospect } from "@/lib/prospects/types";
 import {
-  testOwnerMailbox, importShortlist, listProspects, markSent, markFollowedUp, markReplied, setProspectStatus, saveDraft, redraft,
+  saveBuyerName, testOwnerMailbox, importShortlist, listProspects, markSent, markFollowedUp, markReplied, setProspectStatus, saveDraft, redraft,
   type FeedQuery, type FeedStats, type FeedView,
 } from "@/app/dashboard/prospecting/actions";
 
 const POLL_MS = 15000;
 const VIEWS: { id: FeedView; label: string }[] = [
   { id: "new", label: "New posts" },
+  { id: "history", label: "All requests" },
   { id: "shortlist", label: "Team shortlist" },
   { id: "followup", label: "Follow up due" },
   { id: "sent", label: "Sent" },
@@ -139,6 +140,11 @@ function ProspectCard({ p, view, fresh, onDone, isDev, published }: { published:
             {p.author_url ? <a href={p.author_url} target="_blank" rel="noopener noreferrer" className="hover:underline">{p.author}</a> : p.author}
           </span>
         )}
+        <span className="rounded bg-slate-100 px-2 py-1">{p.status}{p.sent_at?" · sent "+ago(p.sent_at):""}</span>
+        <button disabled={pending || p.buyer_email?.state==="sending"} className="underline" onClick={()=>{
+          const name=window.prompt("Contact name for this post",p.author??"")?.trim();
+          if(name && name!==p.author)run(()=>saveBuyerName(p.id,p.updated_at,name),"Contact name saved");
+        }}>{p.author?"Edit name":"Add name"}</button>
         <span>· {ago(p.posted_at ?? p.created_at)}</span>
         {p.origin === "manual" && <span className="px-2 py-0.5 rounded-full bg-slate-100">added by hand</span>}
         <span className="ml-auto"><ScorePill score={p.score} /></span>
@@ -276,6 +282,7 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
   const [notice,setNotice]=useState("");
   const [jobSource,setJobSource] = useState("");
   const [service,setService] = useState("");
+  const [history,setHistory]=useState("");
   const [term,setTerm] = useState("");
   const [recent,setRecent] = useState(false);
   const [items, setItems] = useState<Prospect[]>([]);
@@ -296,8 +303,9 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
 
   const load = useCallback(async (resetKnown = false) => {
     try {
-      const requestedView = qRef.current.view;
-      const r = await listProspects(qRef.current);
+      const requestedQuery = qRef.current;
+      const r = await listProspects(requestedQuery);
+      if(qRef.current!==requestedQuery)return;
       if (resetKnown || !known.current) {
         known.current = new Set(r.items.map((i) => i.id));
       } else if (qRef.current.view === "new") {
@@ -308,7 +316,7 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
           if (readPref("prospect-sound", "off") === "on") beep();
         }
       }
-      if (qRef.current.view !== requestedView) return;
+
       setItems(r.items);
       setStats(r.stats);
       setSound(readPref("prospect-sound", "off") === "on");
@@ -341,7 +349,7 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
     void load();
   };
 
-  const visible = q.view!=="new" && q.view!=="shortlist" ? items : items.filter(p=>{
+  const visible = q.view!=="new" && q.view!=="shortlist" ? items.filter(p=>q.platform!=="jobboard"||!jobSource||p.community?.split(" · ")[0]===jobSource) : items.filter(p=>{
     const text = [p.title,p.body,p.ai?.need,p.author,p.community].join(" ");
     if(q.view==="new" && /\bis anyone looking for (?:a |an )?(?:freelancer|designer|developer)\b/i.test(p.body??""))return false;
     if (q.platform==="jobboard" && jobSource && p.community?.split(" · ")[0]!==jobSource) return false;
@@ -400,13 +408,21 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
         </div>
       )}
 
+      <form className="mb-3 flex gap-2 flex-wrap" onSubmit={event=>{
+        event.preventDefault();
+        setItems([]);setLoaded(false);setJobSource("");setQ({...q,platform:"all",view:"history",search:history.trim()});
+      }}>
+        <input className={inputCls+" flex-1 min-w-48"} aria-label="Find a conversation" placeholder="Search all platforms by person, post words, email or message" maxLength={100} value={history} onChange={e=>setHistory(e.target.value)}/>
+        <button className="rounded-lg bg-slate-900 text-white px-4 py-2">Search all</button>
+      </form>
+      {q.view==="history" && <p className="text-sm mb-3">All dates · {q.search||"All requests"} · {items.length===150?"Latest 150 matches. Narrow your search for older results.":items.length+" matches"}</p>}
       <div className="flex gap-1 overflow-x-auto mb-3 border-b border-slate-200" role="tablist">
         {VIEWS.map((v) => (
           <button
             key={v.id}
             role="tab"
             aria-selected={q.view === v.id}
-            onClick={() => { setFresh(new Set()); setQ({ ...q, view: v.id, platform:"all" }); setTerm(""); setService(""); setAudience(""); }}
+            onClick={() => { setFresh(new Set()); setItems([]);setLoaded(false);setHistory("");setQ({ ...q, search:"", view: v.id, platform:"all" }); setTerm(""); setService(""); setAudience(""); }}
             className={`px-3 py-2 text-sm whitespace-nowrap border-b-2 ${q.view === v.id ? "border-[#B8860B] text-slate-900 font-medium" : "border-transparent text-slate-500"}`}
           >
             {v.label}
@@ -483,7 +499,7 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
 
       <div className="space-y-3">
         {visible.map((p) => (
-          <ProspectCard published={published} key={q.view + p.id} p={p} view={q.view==="shortlist"?"new":q.view} fresh={fresh.has(p.id)} isDev={isDev} onDone={done} />
+          <ProspectCard published={published} key={q.view + p.id} p={p} view={q.view==="history"?(p.status==="sent"||p.status==="replied"||p.status==="new"?p.status:"skipped"):q.view==="shortlist"?"new":q.view} fresh={fresh.has(p.id)} isDev={isDev} onDone={done} />
         ))}
         {loaded && !visible.length && !error && (
           <p className="text-sm text-slate-500 bg-white border border-dashed border-slate-300 rounded-xl p-8 text-center">
