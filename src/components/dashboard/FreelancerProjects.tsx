@@ -41,7 +41,7 @@ export default function FreelancerProjects({ref}:{ref:Ref<()=>Promise<void>>}){
       {rows.slice(0,limit).map(p=>{
         const draft=buyerReply(p.title+"\n"+p.brief,[],true)?.body;
         return <article key={p.id} className="py-4 border-t mt-2 space-y-2">
-          <p className="text-slate-600">{new Date(p.posted).toLocaleString()} · {p.budget||"See budget on Freelancer"}</p>
+          <p className="text-slate-600"><strong className="mr-2 text-blue-800">Freelancer.com</strong>{new Date(p.posted).toLocaleString()} · {p.budget||"See budget on Freelancer"}</p>
           <h3 className="font-semibold text-base">{p.title}</h3>
           <p>{p.brief}</p>
           {draft&&<details><summary className="cursor-pointer font-medium">Review suggested proposal</summary>

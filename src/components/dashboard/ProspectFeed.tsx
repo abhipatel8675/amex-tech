@@ -76,6 +76,33 @@ function ScorePill({ score }: { score: number | null }) {
   );
 }
 
+const wording = [
+  ["Hiring or seeking",/\b(hiring|hire|seeking|looking for|in search of|wanted|need (a|an|help|someone)|recruiting)\b/i],
+  ["Recommendations",/\b(recommend\w*|referrals?|suggestions?|anyone know)\b/i],
+  ["Freelance or contract",/\b(freelanc\w*|contracts?|contractor[s]?|project[- ]based|one[- ]off|fixed[- ]price)\b/i],
+  ["Remote mentioned",/\b(remote|work from home|distributed team|anywhere)\b/i],
+] as const;
+
+function LinkedInSearch(){
+  const [skill,setSkill]=useState("web developer");
+  const [intent,setIntent]=useState("");
+  const phrase=skill.replace(/"/g,"").trim();
+  const keywords=(intent?'"'+intent+'"':'("looking for" OR hiring OR seeking OR recommend)')+' "'+phrase+'"';
+  return <aside className="mb-4 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-slate-800">
+    <strong>LinkedIn · Saved requests</strong>
+    <p className="mt-1">Search LinkedIn for fresh posts and save the ones you want to track. Date filters hide posts without a published date.</p>
+    <div className="mt-3 flex flex-wrap items-center gap-2">
+      <input aria-label="LinkedIn skill" placeholder="Skill or service" className={inputCls} maxLength={90} value={skill} onChange={e=>setSkill(e.target.value)}/>
+      <select aria-label="LinkedIn request wording" className={inputCls} value={intent} onChange={e=>setIntent(e.target.value)}>
+        <option value="">Any request</option>
+        {["Hiring","Looking for","Seeking","Recommend","Freelance","Contract"].map(name=><option key={name}>{name}</option>)}
+      </select>
+      {phrase && <a className="rounded-lg bg-[#0A66C2] px-3 py-2 font-semibold text-white" target="_blank" rel="noopener noreferrer" href={"https://www.linkedin.com/search/results/content/?"+new URLSearchParams({keywords,sortBy:'"date_posted"'})}>Search LinkedIn ↗</a>}
+      <a className="underline" href="/dashboard/sales/add">Save a request</a>
+    </div>
+  </aside>;
+}
+
 function ProspectCard({ p, view, fresh, onDone, isDev, published }: { published: PortfolioEntry[]; p: Prospect; view: FeedView; fresh: boolean; onDone: (msg?: string) => void; isDev: boolean }) {
   const text = [p.title,p.body].join("\n");
   const mode=voiceFor(text,p.ai?.audience??audienceFor(text));
@@ -125,18 +152,29 @@ function ProspectCard({ p, view, fresh, onDone, isDev, published }: { published:
     }
   };
 
-  const body = [p.title, p.body].filter(Boolean).join("\n\n");
+  const body = p.body?.trim()===p.title?.trim()?"":p.body?.trim()??"";
+  const parts=p.community?.split(" · ")??[];
+  const source=p.platform==="jobboard"?parts.shift()||"Job board":PLATFORM_LABEL[p.platform];
+  const detail=parts.filter(part=>part!==p.author).join(" · ");
   const long = body.length > 420;
   const color = PLATFORM_COLOR[p.platform];
 
   return (
     <article className={`bg-white border rounded-xl p-4 sm:p-5 transition-colors ${fresh ? "border-[#B8860B] ring-2 ring-[#B8860B]/15" : "border-slate-200"}`}>
-      <header className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-        {fresh && <span className="font-bold text-[#7A5807] bg-[#B8860B]/15 px-2 py-0.5 rounded-full">NEW</span>}
-        <span className="font-semibold px-2 py-0.5 rounded-full text-white" style={{ background: color }}>{PLATFORM_LABEL[p.platform]}</span>
+      <header>
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <a href={p.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-lg border bg-white px-3 py-1.5 font-bold text-slate-900 hover:underline" style={{borderColor:color}}>
+            <span className="size-2.5 rounded-full" style={{background:color}}/>{source}<ExternalLink className="size-3.5"/>
+          </a>
+          {detail && <span className="font-medium text-slate-700">{detail}</span>}
+          {fresh && <span className="font-bold text-[#7A5807]">NEW</span>}
+          <span className="ml-auto text-xs text-slate-600" title={p.posted_at ?? p.created_at}>{p.posted_at ? "Posted "+ago(p.posted_at) : "Post date unknown · Saved "+ago(p.created_at)}</span>
+        </div>
+        {p.title && <h2 className="mt-3 break-words text-lg font-semibold leading-snug text-slate-950">{p.title}</h2>}
+        <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-slate-600">
         <strong className="text-slate-800">{match.service}</strong>
         <span className="rounded-full bg-indigo-50 px-2 py-1 text-indigo-800" title="Check eligibility in the original post">{p.ai?.audience ?? audienceFor(text)}</span>
-        {p.community && <span>{p.community}</span>}
+
         {p.author && (
           <span className="flex items-center gap-1">
             <UserRound className="w-3.5 h-3.5" />
@@ -148,9 +186,9 @@ function ProspectCard({ p, view, fresh, onDone, isDev, published }: { published:
           const name=window.prompt("Contact name for this post",p.author??"")?.trim();
           if(name && name!==p.author)run(()=>saveBuyerName(p.id,p.updated_at,name),"Contact name saved");
         }}>{p.author?"Edit name":"Add name"}</button>
-        <span title={p.posted_at ?? p.created_at}>· {p.posted_at ? "Posted "+ago(p.posted_at) : "Post date unknown · Saved "+ago(p.created_at)}</span>
         {p.origin === "manual" && <span className="px-2 py-0.5 rounded-full bg-slate-100">{p.community==="Team shortlist"?"Shortlist import":"Saved link"}</span>}
         <span className="ml-auto"><ScorePill score={p.score} /></span>
+        </div>
       </header>
 
       {(p.ai?.need || p.ai?.budget) && (
@@ -163,7 +201,7 @@ function ProspectCard({ p, view, fresh, onDone, isDev, published }: { published:
       )}
       {p.ai?.reason && <p className="mt-1 text-xs text-slate-500">{p.ai.reason}</p>}
 
-      <div className={`mt-3 text-sm text-slate-700 whitespace-pre-wrap break-words ${!expanded && long ? "line-clamp-6" : ""}`}>{body || "(no text)"}</div>
+      {(body || !p.title) && <div className={`mt-3 text-sm text-slate-700 whitespace-pre-wrap break-words ${!expanded && long ? "line-clamp-6" : ""}`}>{body || "(no text)"}</div>}
       {long && (
         <button onClick={() => setExpanded(!expanded)} className="mt-1 text-xs text-[#7A5807] hover:underline">
           {expanded ? "Show less" : "Show full post"}
@@ -307,6 +345,7 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
   const [jobSource,setJobSource] = useState("");
   const [service,setService] = useState("");
   const [history,setHistory]=useState("");
+  const [kind,setKind]=useState("");
   const [term,setTerm] = useState("");
   const recent=q.recent!==false;
   const [items, setItems] = useState<Prospect[]>([]);
@@ -385,13 +424,13 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
 
   const visible = q.view!=="new" && q.view!=="shortlist" ? items.filter(p=>q.platform!=="jobboard"||!jobSource||p.community?.split(" · ")[0]===jobSource) : items.filter(p=>{
     if(q.platform==="craigslist"&&!inArea(p.community??"",area))return false;
-    const text = [p.title,p.body,p.ai?.need,p.author,p.community].join(" ");
+    const text = [p.title,p.body,p.ai?.need,p.author,p.community,PLATFORM_LABEL[p.platform]].join(" ");
     if(q.view==="new" && p.platform==="bluesky" && p.origin==="auto" && analyzeRequest([p.title,p.body].join(" ")).blocked)return false;
     if(q.view==="new" && /\bis anyone looking for (?:a |an )?(?:freelancer|designer|developer)\b/i.test(p.body??""))return false;
     if (q.platform==="jobboard" && jobSource && p.community?.split(" · ")[0]!==jobSource) return false;
     const who=p.ai?.audience ?? audienceFor([p.title,p.body].join(" "));
     if (audience && who!==audience && !(who==="Both" && ["Individual","Agency"].includes(audience))) return false;
-    return (!service || analyzeRequest([p.title,p.body].join("\n")).service===service) && text.toLowerCase().includes(term.trim().toLowerCase());
+    return (!service || analyzeRequest([p.title,p.body].join("\n")).service===service) && (wording.find(([name])=>name===kind)?.[1].test(text)??true) && term.trim().toLowerCase().split(/\s+/).every(word=>text.toLowerCase().includes(word));
   });
   if (recent && (q.view==="new"||q.view==="shortlist")) visible.sort((a,b)=>(b.posted_at?Date.parse(b.posted_at):0)-(a.posted_at?Date.parse(a.posted_at):0)||Date.parse(b.created_at)-Date.parse(a.created_at));
   const capLine = stats
@@ -481,7 +520,7 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
             key={v.id}
             role="tab"
             aria-selected={q.view === v.id}
-            onClick={() => { leaveFreelancer(); setFresh(new Set()); setItems([]);setLoaded(false);setHistory("");setQ({ ...q, search:"", view: v.id, platform:"all" }); setTerm(""); setService(""); setAudience(""); }}
+            onClick={() => { leaveFreelancer(); setFresh(new Set()); setItems([]);setLoaded(false);setHistory("");setJobSource("");setQ({ ...q, search:"", view: v.id, platform:"all",jobSource:"" }); setTerm("");setKind(""); setService(""); setAudience(""); }}
             className={`px-3 py-2 text-sm whitespace-nowrap border-b-2 ${q.view === v.id ? "border-[#B8860B] text-slate-900 font-medium" : "border-transparent text-slate-500"}`}
           >
             {v.label}
@@ -495,9 +534,9 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
           if(e.target.value==="freelancer"){window.location.hash="freelancer";return;}
           leaveFreelancer();
           const platform=e.target.value as FeedQuery["platform"];
-          setArea("all");setService("");setAudience("");setTerm("");setJobSource("");setItems([]);setLoaded(false);
+          setArea("all");setService("");setAudience("");setTerm("");setKind("");setJobSource("");setItems([]);setLoaded(false);
           setQ({...q,jobSource:"",platform,view:q.view==="shortlist"&&platform!=="linkedin"&&platform!=="all"?"new":q.view,
-            minScore:platform==="craigslist"?0:q.minScore,maxAgeHours:platform==="craigslist"?0:q.platform==="craigslist"?24:q.maxAgeHours});
+            minScore:["craigslist","linkedin"].includes(platform)?0:q.minScore,maxAgeHours:["craigslist","linkedin"].includes(platform)?0:["craigslist","linkedin"].includes(q.platform)?24:q.maxAgeHours});
         }} className={inputCls} aria-label="Platform">
           <option value="all">All platforms</option>
           <option value="freelancer">Freelancer.com · Live projects</option>
@@ -538,7 +577,7 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
             const r=await importShortlist(batch);
             if(r.error){setNotice(r.error);return;}
             setNotice("Added "+r.count+" requests. Existing links were left unchanged.");
-            setBatch("");setQ({...q,platform:"all"});setAudience("");setService("");setTerm("");
+            setBatch("");setQ({...q,platform:"all"});setAudience("");setService("");setTerm("");setKind("");
           })}>{saving?"Saving…":"Add to shortlist"}</button>
           <p role="status">{notice}</p>
         </details>
@@ -547,13 +586,21 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
         <select aria-label="Who can apply" className={inputCls} value={audience} onChange={e=>setAudience(e.target.value)}>
           <option value="">Who can apply</option>{audiences.map(a=><option key={a}>{a}</option>)}
         </select>
-        <input aria-label="Search requests" placeholder="Search loaded requests" value={term} onChange={e=>setTerm(e.target.value)} className={inputCls+" min-w-0 max-w-full"}/>
+        <input aria-label="Search requests" placeholder="Search words, name or source" value={term} onChange={e=>setTerm(e.target.value)} className={inputCls+" min-w-0 max-w-full"}/>
+        <select aria-label="Request wording" className={inputCls} value={kind} onChange={e=>setKind(e.target.value)}>
+          <option value="">All request types</option>
+          {wording.map(([name])=><option key={name}>{name}</option>)}
+        </select>
         <select aria-label="Service" value={service} onChange={e=>setService(e.target.value)} className={inputCls}>
           <option value="">All services</option>{[...REQUESTS.map(r=>r[0]),"Other"].map(s=><option key={s}>{s}</option>)}
         </select>
         <select aria-label="Sort requests" value={recent?"recent":"score"} onChange={e=>setQ({...q,recent:e.target.value==="recent"})} className={inputCls}>
           <option value="score">Best match first</option><option value="recent">Newest first</option>
         </select>
+        <button type="button" className="text-sm underline" onClick={()=>{
+          setKind("");setTerm("");setService("");setAudience("");setJobSource("");setArea("all");
+          setQ({...q,jobSource:"",maxAgeHours:0,minScore:0,recent:true});
+        }}>Clear filters</button>
         <span className="text-xs text-slate-600">{visible.length} of {items.length} loaded</span>
       </div>}
       {q.platform==="jobboard"&&jobSource==="RemoteJobs.org"&&<p className="mb-3 text-sm">Listings from <a href="https://remotejobs.org/" target="_blank" rel="noreferrer" className="underline">RemoteJobs.org</a> appear at least 72 hours after publication. Original posting dates are shown.</p>}
@@ -583,11 +630,12 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
             const r=await importCraigslist(clNotes);
             if(r.error){setClNotice(r.error);return;}
             setClNotes("");setClNotice("Saved "+r.count+" new bookmarks. Existing links unchanged.");
-            setService("");setTerm("");setArea("all");setAudience("");setQ({...q,view:"new",search:"",minScore:0,maxAgeHours:0});
+            setService("");setTerm("");setKind("");setArea("all");setAudience("");setQ({...q,view:"new",search:"",minScore:0,maxAgeHours:0});
           })}>Save bookmarks</button><p role="status">{clNotice}</p>
         </details>
       </aside>}
-      {q.view==="new" && ["linkedin","x","reddit"].includes(q.platform) && <p className="mb-4 text-sm">Showing saved requests with these filters. <a className="underline" href="/dashboard/sales/sources">Check automatic search status</a> or choose All dates to include undated links.</p>}
+      {q.platform==="linkedin" && (q.view==="new" || q.view==="shortlist") && <LinkedInSearch/>}
+      {q.view==="new" && ["x","reddit"].includes(q.platform) && <p className="mb-4 text-sm">Showing saved requests with these filters. <a className="underline" href="/dashboard/sales/sources">Check automatic search status</a> or choose All dates to include undated links.</p>}
       {error && <p className="mb-4 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg p-3">{error}</p>}
 
       <div className="space-y-3">
@@ -596,7 +644,7 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
         ))}
         {loaded && !visible.length && !error && (
           <p className="text-sm text-slate-500 bg-white border border-dashed border-slate-300 rounded-xl p-8 text-center">
-            {q.platform === "craigslist" ? "No saved Craigslist records match these filters." : q.view === "new" ? "No matches here yet. Try a different service or a wider time range." : "Nothing here yet."}
+            {q.platform === "craigslist" ? "No saved Craigslist records match these filters." : q.platform==="linkedin" && q.view==="new" ? "No saved LinkedIn requests match. Clear filters or check Sent and Skipped for previously handled posts." : q.view === "new" ? "No matches here yet. Try a different service or a wider time range." : "Nothing here yet."}
           </p>
         )}
       </div>
