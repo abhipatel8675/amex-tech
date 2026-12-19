@@ -54,7 +54,8 @@ export function ProjectEnquiry({ standalone = false }: { standalone?: boolean })
           )}
         </div>
         <div className={`${launch.formPanel} ${launch.reveal}`}>
-          <p className={launch.formTitle}>Send a project brief</p>
+          <h3 className={launch.formTitle}>Send a project brief</h3>
+          <p className={launch.formNote}>A few sentences are enough. Fields marked * are required.</p>
           <ContactForm />
         </div>
       </div>

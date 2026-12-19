@@ -211,7 +211,7 @@ function ContactFormFields({
             htmlFor="contact-name"
             className="block text-sm font-medium text-[#111111] mb-2.5"
           >
-            Full Name <span className="text-[#7A5807]">*</span>
+            Full name <span className="text-[#7A5807]">*</span>
           </label>
           <input
             id="contact-name"
@@ -252,7 +252,7 @@ function ContactFormFields({
             htmlFor="contact-service"
             className="block text-sm font-medium text-[#111111] mb-2.5"
           >
-            Project Type <span className="text-[#7A5807]">*</span>
+            Project type <span className="text-[#7A5807]">*</span>
           </label>
           <select
             id="contact-service"
@@ -263,7 +263,7 @@ function ContactFormFields({
             className={inputCls}
           >
             <option value="" disabled>
-              Select a service...
+              Choose a service
             </option>
             {services.map((service) => (
               <option key={service} value={service}>
@@ -277,7 +277,7 @@ function ContactFormFields({
           htmlFor="contact-message"
           className="block text-sm font-medium text-[#111111] mb-2.5"
         >
-          Project Details <span className="text-[#7A5807]">*</span>
+          Project details <span className="text-[#7A5807]">*</span>
         </label>
         <textarea
           id="contact-message"
@@ -288,14 +288,14 @@ function ContactFormFields({
           aria-label="Project details"
           value={form.message}
           onChange={set("message")}
-          placeholder="A sentence is enough. For example, I need a website where customers can request a quote."
+          placeholder="What would you like to build, and who will use it?"
           className={`${inputCls} resize-none`}
         />
       </div>
 
       <details className="rounded-lg border border-[#ded9cb] px-4 py-3">
         <summary className="cursor-pointer font-medium text-[#111111]">
-          Add company, phone, budget or timing <span className="font-normal text-[#625e52]">(optional)</span>
+          More project details <span className="font-normal text-[#625e52]">(optional)</span>
         </summary>
         <div className="mt-5 grid gap-5">
         <div>

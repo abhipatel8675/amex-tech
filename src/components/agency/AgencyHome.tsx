@@ -25,7 +25,7 @@ const clientLogos: { slug: string; name: string; src: string; h?: number; white?
   { slug: "we-are-tag-group", h: 46, name: "We Are TAG Group", src: "/images/clients/we-are-tag-group.webp", white: true },
   { slug: "carsuvparts", h: 54, name: "CarSUVParts", src: "/images/clients/carsuvparts.webp" },
   { slug: "torqron", name: "Torqron", src: "/images/clients/torqron.svg" },
-  { slug: "goswiftfund", h: 72, name: "GoSwiftFund", src: "/images/clients/goswiftfund.webp" },
+  { slug: "goswiftfund", h: 86, name: "GoSwiftFund", src: "/images/clients/goswiftfund.webp" },
   { slug: "periscope-email", name: "Periscope", src: "/images/clients/periscope.webp" },
   { slug: "guardremote", h: 54, name: "GuardRemote", src: "/images/clients/guardremote.webp" },
   { slug: "portland-self-defense-crm", name: "Portland Academy of Self Defense", src: "/images/clients/portland-self-defense.webp", white: true },
@@ -69,36 +69,21 @@ export default function AgencyHome() {
         </div>
       </section>
       <FairPourFeature />
-      <div className={launch.trustBand}>
-        <div className={s.trust}>
-          <p className={s.trustLabel}>Businesses we&apos;ve built for</p>
-          <div className={s.marquee}>
-            <div className={s.marqueeTrack}>
-              {[0, 1, 2, 3].map((copy) =>
-                clientLogos.map((c) => (
-                  <Link
-                    key={`${copy}-${c.slug}`}
-                    href={`/portfolio/${c.slug}`}
-                    className={s.logo}
-                    aria-hidden={copy > 0}
-                    tabIndex={copy > 0 ? -1 : undefined}
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={c.src}
-                      alt={copy > 0 ? "" : `${c.name} logo`}
-                      height={c.h ?? 40}
-                      style={c.h ? { height: c.h } : undefined}
-                      className={c.white ? s.logoWhite : undefined}
-                      loading="lazy"
-                    />
-                  </Link>
-                )),
-              )}
-            </div>
-          </div>
+      <section className={`${s.wrap} ${launch.trustBand}`} aria-labelledby="our-clients">
+        <div className={launch.clientHead}>
+          <h2 id="our-clients">Businesses we’ve built for</h2>
+          <Link href="/portfolio">View our work <ArrowUpRight size={16} aria-hidden="true" /></Link>
         </div>
-      </div>
+        <div className={launch.clientGrid}>
+          {clientLogos.map((client) => (
+            <Link key={client.slug} href={`/portfolio/${client.slug}`} aria-label={`View ${client.name} case study`}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={client.src} alt={client.name} loading="lazy"
+                style={{ height: client.h ?? 36 }} className={client.white ? launch.reverseLogo : undefined} />
+            </Link>
+          ))}
+        </div>
+      </section>
       <section className={`${s.section} ${launch.agencyIntro}`}>
         <div className={`${s.wrap} ${s.sectionHead}`}>
           <div>
