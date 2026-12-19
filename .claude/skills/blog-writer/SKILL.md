@@ -54,6 +54,7 @@ Always:
 - Include specific, concrete examples
 - Cite real data, studies, or tools where possible
 - Use clear, scannable headings
+- Do not write a table of contents: the blog page builds one automatically from the post's `##` headings (shown when there are 3 or more). Make each `##` heading read well on its own as a TOC entry
 - Front-load the value in every section
 - Write a compelling introduction that earns the scroll
 - End with a clear, relevant call to action
