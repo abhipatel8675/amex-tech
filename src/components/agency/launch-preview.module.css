@@ -19,11 +19,13 @@
 .heroStage::before {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: 18% -25% -24%;
+  transform-origin: center bottom;
+  transform: perspective(48rem) rotateX(52deg);
   z-index: -1;
   pointer-events: none;
-  background: repeating-radial-gradient(ellipse at 50% 115%, transparent 0 58px, #e3bf782e 59px, transparent 61px);
-  mask-image: linear-gradient(to right, #000, transparent 33%, transparent 67%, #000);
+  background: repeating-radial-gradient(ellipse at 50% 85%, transparent 0 56px, #05040388 57px, #f6c47155 58px, transparent 61px);
+  mask-image: linear-gradient(to right, #000 10%, transparent 44%, transparent 56%, #000 90%);
   animation: backdrop-in 1100ms ease-out both;
 }
 .heroCopy { text-align: center; min-width: 0; }
@@ -56,7 +58,41 @@
   font-weight: 400;
   letter-spacing: -.075em;
 }
-.heroCopy h1 em { letter-spacing: -.035em; padding-inline-start: .04em; }
+.heroCopy h1 {
+  text-shadow: 0 .015em #c8bfae, 0 .035em #51483a, 0 .085em .13em #000a;
+}
+.heroCopy h1 em {
+  letter-spacing: -.035em;
+  padding-inline: .04em .08em;
+  text-shadow: none;
+  filter: drop-shadow(0 .018em #b47b32) drop-shadow(0 .025em #754212) drop-shadow(0 .07em .055em #000a);
+}
+@supports (background-clip: text) {
+  .heroCopy h1 em {
+    background: linear-gradient(165deg, #b1772f 8%, #ffe6a7 32%, #fff2cd 44%, #e3ad58 63%, #ffdf9e 85%);
+    background-clip: text;
+    color: transparent;
+  }
+}
+.heroStage::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    radial-gradient(circle 2.6rem at 12% 27%, #fff6d8, #e8b962 12%, #996226 34%, #432710 55%, #22180d 64%, #c88f46 69%, transparent 71%),
+    radial-gradient(circle 1.6rem at 85% 57%, #fff6d8, #e8b962 13%, #795026 40%, #251a0e 60%, #c88f46 68%, transparent 71%),
+    radial-gradient(circle .7rem at 89% 22%, #ffeab9, #8a591f 58%, transparent 72%);
+  filter: drop-shadow(.5rem 1.1rem .75rem #0009);
+}
+.heroActions .goldButton { box-shadow: inset 0 1px #ffedc9, 0 3px #9a6b30, 0 9px 18px #0005; }
+@media (max-width: 1150px) {
+  .heroStage::after { display: none; }
+}
+@media (forced-colors: active) {
+  .heroCopy h1 em { color: CanvasText; filter: none; }
+}
 .heroIntro {
   text-wrap: balance;
   max-width: 42rem;
@@ -331,8 +367,8 @@
   to { opacity: 1; transform: translateY(0); }
 }
 @keyframes backdrop-in {
-  from { opacity: 0; transform: scale(.96); }
-  to { opacity: 1; transform: scale(1); }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 @keyframes scroll-rise {
   from { opacity: .6; transform: translateY(1.5rem); }
@@ -369,7 +405,7 @@
 }
 @media (max-width: 700px) {
   .heroStage { padding: 2.35rem .8rem 1rem; }
-  .heroCopy h1 { font-size: min(10vw, 4.4rem); letter-spacing: -.035em; }
+  .heroCopy h1 { font-size: min(9.2vw, 4.4rem); letter-spacing: -.035em; }
   .heroCopy .heroKicker { font-size: .64rem; letter-spacing: .1em; gap: .3rem; }
   .heroServices { margin-top: 1.6rem; padding-top: .65rem; gap: 0 .25rem; }
   .capability { font-size: .8rem; gap: .35rem; padding-inline: .3rem; }
@@ -378,6 +414,12 @@
   .heroIntro { margin-top: .9rem; }
   .heroActions { margin-top: 1.2rem; }
   .heroActions a { min-height: 46px; }
+}
+@media (max-width: 440px) {
+  .heroServices { display: grid; grid-template-columns: 1fr 1fr; gap: .3rem; }
+  .capability { flex-direction: column; gap: .25rem; font-size: .75rem; padding: .35rem 0; text-align: center; }
+  .capability:last-child { grid-column: span 2; }
+  .heroCopy .heroKicker { font-size: min(.62rem, 2.7vw); }
 }
 @media (max-width: 390px) {
   .heroActions { display: grid; grid-template-columns: minmax(0, 1fr); }
