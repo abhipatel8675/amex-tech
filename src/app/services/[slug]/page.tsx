@@ -1,3 +1,5 @@
+import { NotaryPreview } from "@/components/portfolio/MobileAppPreviews";
+import phone from "@/components/portfolio/app-showcase.module.css";
 import agencyStyles from "@/components/agency/agency.module.css";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -83,6 +85,11 @@ export default async function ServiceDetailPage({ params }: Props) {
     ],
   };
 
+  const showAttestBook = service.slug === "mobile-app-development";
+  const capabilities = (
+    <ul aria-label="Capabilities">{service.technologies.map((technology) => <li key={technology}>{technology}</li>)}</ul>
+  );
+
   return (
     <div className="bg-[#f7f6f2] text-[#111111] min-h-screen">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceSchema) }} />
@@ -104,14 +111,26 @@ export default async function ServiceDetailPage({ params }: Props) {
                   </Link>
                   <Link href="#deliverables" className={agencyStyles.outline}>What&apos;s included</Link>
                 </div>
+                {showAttestBook && <div className={deck.appSkills}>{capabilities}</div>}
               </div>
-              <div className={deck.detailVisual}>
-                {service.image && <Image src={service.image} alt="" width={720} height={440} sizes="(max-width: 800px) 90vw, 44vw" />}
-                <div>
-                  <p>Capabilities</p>
-                  <ul>{service.technologies.map((technology) => <li key={technology}>{technology}</li>)}</ul>
+              {showAttestBook ? (
+                <figure className={deck.attest}>
+                  <figcaption><strong>AttestBook</strong>Interactive demo</figcaption>
+                  <div className={phone.phone}>
+                    <div className={phone.phoneTop} aria-hidden="true"><span /></div>
+                    <div className={`${phone.screen} ${deck.journalScreen}`}><NotaryPreview /></div>
+                    <div className={phone.phoneBottom} aria-hidden="true"><span /></div>
+                  </div>
+                </figure>
+              ) : (
+                <div className={deck.detailVisual}>
+                  {service.image && <Image src={service.image} alt="" width={720} height={440} sizes="(max-width: 800px) 90vw, 44vw" />}
+                  <div>
+                    <p>Capabilities</p>
+                    {capabilities}
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
           </div>
         </section>
