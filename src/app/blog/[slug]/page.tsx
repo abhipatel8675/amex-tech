@@ -10,6 +10,7 @@ import Breadcrumb from "@/components/ui/Breadcrumb";
 import { blogPosts } from "@/data/blog";
 import { services } from "@/data/services";
 import BlogPostContent from "@/components/blog/BlogPostContent";
+import TableOfContents from "@/components/blog/TableOfContents";
 import FixItCTA from "@/components/blog/FixItCTA";
 import { servicePages } from "@/data/servicePages";
 import AppCheckerCTA from "@/components/blog/AppCheckerCTA";
@@ -66,6 +67,7 @@ export default async function BlogPostPage({ params }: Props) {
     .slice(0, 3);
 
   const fixTopic = getFixTopic(post);
+  const { html: contentHtml, toc } = markdownToHtml(post.content);
 
   const wordCount = post.content.split(/\s+/).length;
   const readingMinutes = Math.max(1, Math.round(wordCount / 200));
@@ -207,9 +209,11 @@ export default async function BlogPostPage({ params }: Props) {
             </div>
           )}
 
+          <TableOfContents items={toc} />
+
           <FixItCTA topic={fixTopic} source={post.slug} variant="inline" />
 
-          <BlogPostContent html={markdownToHtml(post.content)} />
+          <BlogPostContent html={contentHtml} />
 
           {fixTopic !== "domain & DNS" && fixTopic !== "email" && <AppCheckerCTA topic={fixTopic} source={post.slug} />}
 
@@ -355,7 +359,42 @@ function getRelatedServices(tags: string[], category: string): ServiceLink[] {
   return results.slice(0, 4);
 }
 
-function markdownToHtml(markdown: string): string {
+type TocItem = { id: string; text: string };
+
+// Heading text may already contain inline HTML (bold, code, links): strip it for the label and the id.
+function headingText(inner: string): string {
+  return inner
+    .replace(/<[^>]+>/g, "")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .trim();
+}
+
+function slugify(text: string): string {
+  return (
+    text
+      .toLowerCase()
+      .normalize("NFKD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9\s-]/g, "")
+      .trim()
+      .replace(/[\s-]+/g, "-")
+      .slice(0, 80)
+      .replace(/-+$/, "") || "section"
+  );
+}
+
+function markdownToHtml(markdown: string): { html: string; toc: TocItem[] } {
+  const toc: TocItem[] = [];
+  const usedIds = new Map<string, number>();
+  const uniqueId = (text: string) => {
+    const base = slugify(text);
+    const n = usedIds.get(base) ?? 0;
+    usedIds.set(base, n + 1);
+    return n === 0 ? base : `${base}-${n + 1}`;
+  };
+
   const codeBlocks: string[] = [];
 
   // Protect fenced code blocks — extract them so inner lines aren't mangled
@@ -377,10 +416,14 @@ function markdownToHtml(markdown: string): string {
     .replace(/`([^`\n]+)`/g, '<code>$1</code>')
     .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
 
-  // Headings (### before ## so ## doesn't partially match ###)
-  html = html
-    .replace(/^### (.+)$/gm, '<h3>$1</h3>')
-    .replace(/^## (.+)$/gm, '<h2>$1</h2>');
+  // Every heading gets an id; H2s also go into the table of contents, in document order.
+  html = html.replace(/^(#{2,3}) (.+)$/gm, (_m, hashes: string, inner: string) => {
+    const text = headingText(inner);
+    const id = uniqueId(text);
+    const tag = hashes.length === 2 ? "h2" : "h3";
+    if (tag === "h2") toc.push({ id, text });
+    return `<${tag} id="${id}">${inner}</${tag}>`;
+  });
 
   // Ordered lists — capture consecutive numbered lines as one block
   html = html.replace(/(?:^\d+\. .+$\n?)+/gm, (block) => {
@@ -427,5 +470,5 @@ function markdownToHtml(markdown: string): string {
   // Collapse extra blank lines
   html = html.replace(/\n{2,}/g, '\n');
 
-  return html;
+  return { html, toc };
 }
