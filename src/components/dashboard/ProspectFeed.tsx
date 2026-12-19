@@ -26,7 +26,7 @@ const VIEWS: { id: FeedView; label: string }[] = [
   { id: "replied", label: "Replied" },
   { id: "skipped", label: "Skipped / closed" },
 ];
-const AGES = [{ h: 1, label: "1h" }, { h: 2, label: "2h" }, { h: 6, label: "6h" }, { h: 24, label: "24h" }, { h: 72, label: "3 days" }];
+const AGES = [{ h: 1, label: "1h" }, { h: 2, label: "2h" }, { h: 6, label: "6h" }, { h: 24, label: "24h" }, { h: 72, label: "3 days" }, { h: 168, label: "7 days" }];
 
 const inputCls = "bg-white border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-[#B8860B]/50";
 
@@ -456,7 +456,7 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
           leaveFreelancer();
           const platform=e.target.value as FeedQuery["platform"];
           setArea("all");setService("");setAudience("");setTerm("");setJobSource("");setItems([]);setLoaded(false);
-          setQ({...q,platform,view:q.view==="shortlist"&&platform!=="linkedin"&&platform!=="all"?"new":q.view,
+          setQ({...q,jobSource:"",platform,view:q.view==="shortlist"&&platform!=="linkedin"&&platform!=="all"?"new":q.view,
             minScore:platform==="craigslist"?0:q.minScore,maxAgeHours:platform==="craigslist"?0:q.platform==="craigslist"?24:q.maxAgeHours});
         }} className={inputCls} aria-label="Platform">
           <option value="all">All platforms</option>
@@ -464,9 +464,13 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
           {PLATFORMS.map((p) => <option key={p} value={p}>{PLATFORM_LABEL[p]}{["craigslist","slack","facebook","discord","nextdoor","indiehackers","other"].includes(p) ? " · saved only" : ""}</option>)}
         </select>
         {!freelancer&&<>
-        {q.platform==="jobboard" && <select aria-label="Job source" className={inputCls} value={jobSource} onChange={e=>setJobSource(e.target.value)}>
+        {q.platform==="jobboard" && <select aria-label="Job source" className={inputCls} value={jobSource} onChange={e=>{
+          const next=e.target.value;
+          setJobSource(next);
+          setQ({...q,jobSource:next,maxAgeHours:next==="RemoteJobs.org"?168:jobSource==="RemoteJobs.org"?24:q.maxAgeHours});
+        }}>
           <option value="">All job boards</option>
-          {["Ashby","Lever","Greenhouse","SmartRecruiters","WordPress Jobs","Jobicy","Himalayas","Remotive","We Work Remotely","RemoteOK"].map(name=><option key={name}>{name}</option>)}
+          {["Ashby","Lever","Greenhouse","SmartRecruiters","Arbeitnow","Workable","RemoteJobs.org","WordPress Jobs","Jobicy","Himalayas","Remotive","We Work Remotely","RemoteOK"].map(name=><option key={name}>{name}</option>)}
         </select>}
         {q.view === "new" && (
           <>
@@ -514,6 +518,7 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
         </select>
         <span className="text-xs text-slate-600">{visible.length} of {items.length} loaded</span>
       </div>}
+      {q.platform==="jobboard"&&jobSource==="RemoteJobs.org"&&<p className="mb-3 text-sm">Listings from <a href="https://remotejobs.org/" target="_blank" rel="noreferrer" className="underline">RemoteJobs.org</a> appear at least 72 hours after publication. Original posting dates are shown.</p>}
       {q.platform==="craigslist" && <aside className="mb-4 rounded-xl border border-slate-200 bg-white p-4 text-sm">
         <strong>Craigslist · Newest listings</strong>
         <p className="my-2">Choose a city and open the latest results on Craigslist. Only saved links appear in the list below.</p>

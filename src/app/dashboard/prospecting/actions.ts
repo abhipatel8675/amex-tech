@@ -33,7 +33,7 @@ const clean = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? 
 
 export type FeedView = "history" | "shortlist" | "new" | "followup" | "sent" | "replied" | "skipped";
 
-export type FeedQuery = { recent?:boolean; search?:string; view: FeedView; platform: Platform | "all"; maxAgeHours: number; minScore: number };
+export type FeedQuery = { jobSource?:string; recent?:boolean; search?:string; view: FeedView; platform: Platform | "all"; maxAgeHours: number; minScore: number };
 
 export type FeedStats = {
   todayFound: number;
@@ -65,6 +65,9 @@ export async function listProspects(q: FeedQuery): Promise<{ items: Prospect[]; 
 
   let query = db.from("prospects").select("*").limit(150);
   if (q.platform !== "all" && PLATFORMS.includes(q.platform)) query = query.eq("platform", q.platform);
+  if(q.platform==="jobboard" && q.jobSource && /^[a-zA-Z0-9 .-]{1,40}$/.test(q.jobSource)){
+    query=query.or("community.eq."+q.jobSource+",community.like."+q.jobSource+" · %");
+  }
   if(q.view==="history"){
     query=query.in("status",["new","sent","replied","lost","expired","skipped"]).order("updated_at",{ascending:false});
     if(q.search?.trim())for(const filter of historyFilters(q.search))query=query.or(filter);

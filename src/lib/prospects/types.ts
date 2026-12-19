@@ -199,7 +199,7 @@ export function platformFromUrl(url: string): Platform {
   if (host.endsWith("linkedin.com")) return "linkedin";
   if (host === "news.ycombinator.com") return "hn";
   if (host === "bsky.app") return "bluesky";
-  if (["jobs.wordpress.net", "jobicy.com", "himalayas.app", "remoteok.com", "remotive.com", "weworkremotely.com", "wellfound.com"].some((h) => host.endsWith(h))) return "jobboard";
+  if (["remotejobs.org", "arbeitnow.com", "apply.workable.com", "jobs.smartrecruiters.com", "jobs.wordpress.net", "jobicy.com", "himalayas.app", "remoteok.com", "remotive.com", "weworkremotely.com", "wellfound.com"].some((h) => host.endsWith(h))) return "jobboard";
   if (host.endsWith("craigslist.org")) return "craigslist";
   if (host.endsWith("facebook.com") || host === "fb.com") return "facebook";
   if (host.endsWith("discord.com") || host.endsWith("discord.gg")) return "discord";

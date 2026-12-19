@@ -372,14 +372,14 @@ export async function publicContracts(source:"Jobicy"|"Himalayas"):Promise<RawPo
   return out;
 }
 export async function fetchJobBoards(): Promise<RawPost[]> {
-  const results=await Promise.allSettled([remotive(),weWorkRemotely(),remoteOk(),wordpressJobs(),publicContracts("Jobicy"),publicContracts("Himalayas"),fetchEmployerBoards(),smartRecruiters()]);
+  const results=await Promise.allSettled([remotive(),weWorkRemotely(),remoteOk(),wordpressJobs(),publicContracts("Jobicy"),publicContracts("Himalayas"),fetchEmployerBoards(),smartRecruiters(),additionalJobs()]);
   const hosts=["remotive.com","weworkremotely.com","remoteok.com","jobs.wordpress.net","jobicy.com","himalayas.app"];
   if(results.every(r=>r.status==="rejected"))throw Error("Job feeds unavailable");
   return results.flatMap((r,i)=>{
-    if(r.status==="rejected"){ console.warn("Feed unavailable",hosts[i]??(i===hosts.length?"employer boards":"SmartRecruiters"));return []; }
+    if(r.status==="rejected"){ console.warn("Feed unavailable",hosts[i]??["employer boards","SmartRecruiters","additional jobs"][i-hosts.length]);return []; }
     if(i>=hosts.length)return r.value;
     return r.value.filter(p=>validSource(p.url,hosts[i])&&p.posted_at&&DEV_ROLE.test(p.title??"")&&!NOT_DEV.test(p.title??"")&&!/\b(full[- ]time|unpaid|volunteer|internship|civil engineer|business developer|real estate developer)\b/i.test(p.title??""));
-  });
+  }).filter(p=>!government.test([p.title,p.author,p.community,p.body].join(" ")));
 }
 
 // The official connector requires an explicit provider choice and a billing limit in X.
@@ -453,10 +453,10 @@ export async function fetchEmployerBoards():Promise<RawPost[]> {
 }
 
 // The public listing endpoint does not reliably filter by employment type.
+const government=/\b(government(?:al)?|federal|public[- ]sector|public administration|public service|local government|bundeswehr|stadtverwaltung|öffentlicher dienst|municipal|military|defen[cs]e|security clearance|civil service|state agency|public trust|department of|public safety|secteur public|ministry of|local authority|city council)\b/i;
 const smartCompanies=["Blend360","Canva","Devoteam","Endava","Experian","SoftwareMind","Talan","Ubisoft2","Cricut"];
 export async function smartRecruiters():Promise<RawPost[]>{
   const now=Date.now();
-  const government=/\b(government(?:al)?|federal|public[- ]sector|public administration|municipal|military|defen[cs]e|security clearance|civil service|state agency|public trust|department of|public safety|secteur public|ministry of|local authority|city council)\b/i;
   const contract=/\b(contract(?:or)?|freelanc\w*|temporary|fixed[- ]term)\b/i;
   const results=await Promise.allSettled(smartCompanies.map(async company=>{
     const base="https://api.smartrecruiters.com/v1/companies/"+company+"/postings";
@@ -490,4 +490,43 @@ export async function smartRecruiters():Promise<RawPost[]>{
   }));
   if(results.every(r=>r.status==="rejected"))throw Error("SmartRecruiters unavailable");
   return results.flatMap(r=>r.status==="fulfilled"?r.value:[]);
+}
+
+const extraFeeds=[
+  ["Arbeitnow","https://www.arbeitnow.com/api/job-board-api","arbeitnow.com"],
+  ["RemoteJobs.org","https://remotejobs.org/api/v1/jobs?limit=50&type=contract","remotejobs.org"],
+  ...["1000heads","cloudfactory","fifty-five"].map(slug=>["Workable","https://www.workable.com/api/accounts/"+slug,"apply.workable.com"])
+];
+export async function additionalJobs():Promise<RawPost[]>{
+  const batches=await Promise.allSettled(extraFeeds.map(async ([site,api,host])=>{
+    const data=await (await feed(api)).json();
+    const list=site==="Workable"?data.jobs:data.data;
+    if(!Array.isArray(list))throw Error("Invalid job feed");
+    const rows:RawPost[]=[];
+    for(const j of list){
+      const title=str(j?.title), url=str(site==="RemoteJobs.org"?j?.apply_url:j?.url);
+      const posted_at=toIso(j?.posted_at??j?.published_on??j?.created_at);
+      const author=str(site==="Workable"?data.name:j?.company_name??j?.company?.name);
+      if(!title||!author||!url||!validSource(url,host)||!posted_at||Date.parse(posted_at)>Date.now())continue;
+      const path=new URL(url).pathname;
+      if(!path.startsWith(site==="Workable"?"/j/":site==="Arbeitnow"?"/jobs/":"/remote-jobs/"))continue;
+      const type=Array.isArray(j.job_types)?j.job_types.join(" "):str(j.type??j.employment_type)??"";
+      const label=title+" "+type;
+      if(!/\b(contract(?:or)?|freelanc\w*|part[- ]?time|temporary|fixed[- ]term|befristeter arbeitsvertrag)\b/i.test(label))continue;
+      if(/\b(indefinite|permanent|unbefristeter|internship|praktikum|student|volunteer|unpaid|business developer|real estate developer|contract manager|contracts? specialist)\b/i.test(label))continue;
+      if(NOT_DEV.test(title)||(!DEV_ROLE.test(title)&&!/\b(creative designer|marketing designer|web development|automation engineer|growth marketing|growth & marketing|ecommerce designer)\b/i.test(title)))continue;
+      const desc=stripHtml(str(j.description)??"");
+      const location=site==="Workable"?[j.city,j.country].filter(Boolean).join(", "):str(j.location);
+      if(government.test([title,author,desc,j.industry,j.department].join(" ")))continue;
+      rows.push({platform:"jobboard",external_id:site+":"+(j.shortcode??j.slug??j.id??url),author,author_url:null,
+        url,title,posted_at,community:site+" · "+author,body:clip([author,type,location,desc].filter(Boolean).join(" · "),1500)});
+    }
+    return rows;
+  }));
+  if(batches.every(b=>b.status==="rejected"))throw Error("No additional sources available");
+  return batches.flatMap((b,i)=>{
+    if(b.status==="fulfilled")return b.value;
+    console.warn("Job source unavailable",extraFeeds[i][0]);
+    return [];
+  });
 }

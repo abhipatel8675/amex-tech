@@ -23,12 +23,14 @@ export function passesKeywords(p: RawPost, s: ProspectSettings): boolean {
 // Inserts new posts, skipping URLs already stored. Returns how many were new.
 // Job-board posts are already filtered to project and contract roles, so they skip the keyword gate.
 export async function storePosts(db: SupabaseClient, posts: RawPost[], s: ProspectSettings, maxAgeHours = 48, skipKeywords = false): Promise<number> {
-  const cutoff = Date.now() - maxAgeHours * 3600000;
+  const now = Date.now();
   const seen = new Set<string>();
   const keep = posts.filter((p) => {
     if (!/^https?:\/\//i.test(p.url) || seen.has(p.url)) return false;
     seen.add(p.url);
-    if (p.posted_at && new Date(p.posted_at).getTime() < cutoff) return false;
+    // RemoteJobs.org withholds listings for 72h. Preserve original dates and allow a week there only.
+    const hours=p.platform==="jobboard"&&p.community?.startsWith("RemoteJobs.org · ")?168:maxAgeHours;
+    if (p.posted_at && new Date(p.posted_at).getTime() < now-hours*3600000) return false;
     return skipKeywords || passesKeywords(p, s);
   });
   if (!keep.length) return 0;
