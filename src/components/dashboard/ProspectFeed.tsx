@@ -86,21 +86,27 @@ const wording = [
 function PlatformSearch({name}:{name:"LinkedIn"|"Reddit"}){
   const [skill,setSkill]=useState("web developer");
   const [intent,setIntent]=useState("");
+  const [period,setPeriod]=useState("past-24h");
   const phrase=skill.replace(/"/g,"").trim();
   const keywords=(intent?'"'+intent+'"':'("looking for" OR hiring OR seeking OR recommend)')+' "'+phrase+'"';
   const href=name==="Reddit"
     ?"https://www.reddit.com/search/?"+new URLSearchParams({q:keywords,sort:"new",t:"day",type:"posts"})
-    :"https://www.linkedin.com/search/results/content/?"+new URLSearchParams({keywords,sortBy:'"date_posted"'});
+    :"https://www.linkedin.com/search/results/content/?"+new URLSearchParams({keywords,datePosted:JSON.stringify(period),sortBy:'"date_posted"'});
   return <aside className="mb-4 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-slate-800">
     <strong>{name} · Search by service</strong>
-    <p className="mt-1">Search {name} for fresh posts. Date filters hide posts without a published date.</p>
+    <p className="mt-1">Results open on {name}, newest first.</p>
     <div className="mt-3 flex flex-wrap items-center gap-2">
       <input aria-label={name+" skill"} placeholder="Skill or service" className={inputCls} maxLength={90} value={skill} onChange={e=>setSkill(e.target.value)}/>
       <select aria-label={name+" request wording"} className={inputCls} value={intent} onChange={e=>setIntent(e.target.value)}>
         <option value="">Any request</option>
         {["Hiring","Looking for","Seeking","Recommend","Freelance","Contract"].map(name=><option key={name}>{name}</option>)}
       </select>
-      {phrase && <a className="rounded-lg bg-[#0A66C2] px-3 py-2 font-semibold text-white" target="_blank" rel="noopener noreferrer" href={href}>Search {name} ↗</a>}
+      {name==="LinkedIn" && <select aria-label="LinkedIn post date" className={inputCls} value={period} onChange={e=>setPeriod(e.target.value)}>
+        <option value="past-24h">Past 24 hours</option>
+        <option value="past-week">Past week</option>
+        <option value="past-month">Past month</option>
+      </select>}
+      {phrase && <a className="rounded-lg bg-[#0A66C2] px-3 py-2 font-semibold text-white" target="_blank" rel="noopener noreferrer" href={href}>Search {name} posts ↗</a>}
       {name==="LinkedIn" && <a className="underline" href="/dashboard/sales/add">Save a request</a>}
     </div>
   </aside>;
@@ -335,7 +341,7 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
   const [audience,setAudience]=useState("");
   const [freelancer,setFreelancer]=useState(false);
   function leaveFreelancer(){
-    if(location.hash==="#freelancer")window.history.replaceState(null,"",location.pathname+location.search);
+    if(location.hash==="#freelancer"||location.hash==="#linkedin")window.history.replaceState(null,"",location.pathname+location.search);
     setFreelancer(false);
   }
   const [area,setArea]=useState("all");
@@ -348,6 +354,7 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
   const [jobSource,setJobSource] = useState("");
   const [service,setService] = useState("");
   const [history,setHistory]=useState("");
+  const [showSavedLinkedIn,setShowSavedLinkedIn]=useState(false);
   const [kind,setKind]=useState("");
   const [term,setTerm] = useState("");
   const recent=q.recent!==false;
@@ -367,6 +374,10 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
   useEffect(()=>{
     const openList=()=>{
       setFreelancer(window.location.hash==="#freelancer");
+      if(window.location.hash==="#linkedin"){
+        setShowSavedLinkedIn(false);
+        setQ(prev=>({...prev,platform:"linkedin",view:"new",minScore:0,maxAgeHours:0}));
+      }
       if(window.location.hash==="#freelancer")setQ(prev=>({...prev,view:"new",platform:"all"}));
       if(window.location.hash==="#craigslist")setQ(prev=>({...prev,view:"new",platform:"craigslist",maxAgeHours:0}));else if(window.location.hash==="#shortlist") setQ(prev=>({...prev,view:"shortlist",platform:"all"}));};
     openList();
@@ -438,6 +449,7 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
   if (recent && (q.view==="new"||q.view==="shortlist")) visible.sort((a,b)=>(b.posted_at?Date.parse(b.posted_at):0)-(a.posted_at?Date.parse(a.posted_at):0)||Date.parse(b.created_at)-Date.parse(a.created_at));
   const selection=q.platform;
   const access=selection==="all"?undefined:stats?.availability?.[selection];
+  const linkedInSearchOnly=!freelancer && selection==="linkedin" && q.view==="new" && access!=="Enabled" && !showSavedLinkedIn;
   const lastCheck=stats?.lastRuns.find(run=>run.source===(selection==="jobboard"?"jobs":selection));
   const capLine = stats
     ? (["reddit", "x", "linkedin", "hn", "bluesky", "jobboard"] as Platform[])
@@ -488,10 +500,10 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
       })}>{saving?"Checking feeds…":"Check public job boards now"}</button>}
       <details className="mb-5 bg-slate-950 text-white p-4 rounded-2xl">
         <summary className="font-semibold cursor-pointer">Search LinkedIn or save a request</summary>
-        <p className="text-sm text-slate-300 mt-1 mb-3">Search recent posts in LinkedIn. Save a relevant public link and request text here for scoring and a suggested reply.</p>
+        <p className="text-sm text-slate-300 mt-1 mb-3">Search LinkedIn posts from the past 24 hours. Save a relevant public link and request text here for scoring and a suggested reply.</p>
         <div className="flex flex-wrap gap-2 text-sm">
           {["web developer","website developer","app developer","mobile app","GoHighLevel","Shopify","AI chatbot","AI agent","software developer","graphic designer","SEO","Google Ads","Meta Ads","email marketing","AEO","GEO expert"].map(skill=>
-            <a key={skill} target="_blank" rel="noreferrer" className="px-3 py-2 bg-white/10 rounded-lg hover:bg-white/20" href={"https://www.linkedin.com/search/results/content/?"+new URLSearchParams({keywords:'("looking for" OR "need" OR "hiring" OR "seeking" OR "recommend") "'+skill+'"',sortBy:'"date_posted"'})}>{skill} ↗</a>)}
+            <a key={skill} target="_blank" rel="noreferrer" className="px-3 py-2 bg-white/10 rounded-lg hover:bg-white/20" href={"https://www.linkedin.com/search/results/content/?"+new URLSearchParams({keywords:'("looking for" OR "need" OR "hiring" OR "seeking" OR "recommend") "'+skill+'"',datePosted:'"past-24h"',sortBy:'"date_posted"'})}>{skill} ↗</a>)}
           <a href="/dashboard/sales/add" className="px-3 py-2 bg-amber-300 text-slate-900 rounded-lg font-semibold">+ Save a request</a>
         </div>
       </details>
@@ -539,6 +551,7 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
         <select value={freelancer?"freelancer":q.platform} onChange={(e) => {
           if(e.target.value==="freelancer"){window.location.hash="freelancer";return;}
           leaveFreelancer();
+          setShowSavedLinkedIn(false);
           const platform=e.target.value as FeedQuery["platform"];
           setArea("all");setService("");setAudience("");setTerm("");setKind("");setJobSource("");setItems([]);setLoaded(false);
           setQ({...q,jobSource:"",platform,view:q.view==="shortlist"&&platform!=="linkedin"&&platform!=="all"?"new":q.view,
@@ -549,7 +562,7 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
           <option value="freelancer">Freelancer.com · Live projects</option>
           {PLATFORMS.map((p) => <option key={p} value={p}>{PLATFORM_LABEL[p]}{["craigslist","slack","facebook","discord","nextdoor","indiehackers","other"].includes(p) ? " · saved only" : ""}</option>)}
         </select>
-        {!freelancer&&<>
+        {!freelancer&&!linkedInSearchOnly&&<>
         {q.platform==="jobboard" && <select aria-label="Job source" className={inputCls} value={jobSource} onChange={e=>{
           const next=e.target.value;
           setJobSource(next);
@@ -572,7 +585,17 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
         )}
         </>}
       </div>
-      {freelancer?<FreelancerProjects ref={freelancerRefresh}/>:<>
+      {!freelancer && selection==="linkedin" && q.view==="new" && <>
+        <PlatformSearch name="LinkedIn"/>
+        {access!=="Enabled" && <div className="mb-4 text-sm text-slate-600">
+          <span>Automatic imports {access?.toLowerCase()??"pending"}. </span>
+          <button type="button" aria-expanded={showSavedLinkedIn} className="underline" onClick={()=>setShowSavedLinkedIn(v=>!v)}>
+            {showSavedLinkedIn?"Hide saved LinkedIn posts":"Show saved LinkedIn posts"}
+          </button>
+          {error && <p role="alert">{error}</p>}
+        </div>}
+      </>}
+      {freelancer?<FreelancerProjects ref={freelancerRefresh}/>:linkedInSearchOnly?null:<>
 
       {q.view==="shortlist" && <div className="mb-4 p-4 border rounded-xl border-indigo-100 bg-indigo-50 text-sm text-indigo-950">
         <strong>Team shortlist</strong> · Confirm deadlines and location on the original post. Mark a request sent only after contacting the buyer.
@@ -648,7 +671,7 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
         <a href="/dashboard/sales/sources" className="ml-auto underline">Source details</a>
       </div>}
       {q.platform==="reddit" && q.view==="new" && <PlatformSearch name="Reddit"/>}
-      {q.platform==="linkedin" && (q.view==="new" || q.view==="shortlist") && <PlatformSearch name="LinkedIn"/>}
+      {q.platform==="linkedin" && q.view==="shortlist" && <PlatformSearch name="LinkedIn"/>}
       {error && <p className="mb-4 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg p-3">{error}</p>}
 
       <div className="space-y-3">
