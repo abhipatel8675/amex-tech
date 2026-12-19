@@ -82,7 +82,7 @@
 .attest::before {
   content: "";
   position: absolute;
-  inset: 0 -10%;
+  inset: 0;
   background: radial-gradient(ellipse, #c38a4266, transparent 70%);
   z-index: -1;
   pointer-events: none;
