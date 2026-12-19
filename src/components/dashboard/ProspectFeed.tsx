@@ -318,6 +318,10 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
   const [loaded, setLoaded] = useState(false);
   const known = useRef<Set<string> | null>(null);
   const qRef = useRef(q);
+  const freelancerRefresh = useRef<(() => Promise<void>) | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+  const [updated, setUpdated] = useState("");
+  const latestLoad = useRef(0);
   useEffect(()=>{
     const openList=()=>{
       setFreelancer(window.location.hash==="#freelancer");
@@ -329,10 +333,11 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
   },[]);
 
   const load = useCallback(async (resetKnown = false) => {
+    const request = ++latestLoad.current;
+    const requestedQuery = qRef.current;
     try {
-      const requestedQuery = qRef.current;
       const r = await listProspects(requestedQuery);
-      if(qRef.current!==requestedQuery)return;
+      if(request!==latestLoad.current || qRef.current!==requestedQuery)return;
       if (resetKnown || !known.current) {
         known.current = new Set(r.items.map((i) => i.id));
       } else if (qRef.current.view === "new") {
@@ -344,14 +349,16 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
         }
       }
 
+      setUpdated(new Date().toLocaleTimeString());
       setItems(r.items);
       setStats(r.stats);
       setSound(readPref("prospect-sound", "off") === "on");
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load the feed");
+      if(request===latestLoad.current && qRef.current===requestedQuery)
+        setError(err instanceof Error ? err.message : "Could not load the feed");
     } finally {
-      setLoaded(true);
+      if(request===latestLoad.current)setLoaded(true);
     }
   }, []);
 
@@ -396,11 +403,29 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
 
   return (
     <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6">
-      <div className="flex flex-wrap items-end justify-between gap-3 mb-4">
-        <div>
+      <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
+        <div className="min-w-0 flex-1">
           <h1 className="text-2xl font-bold text-slate-900">Buyer requests</h1>
           <p className="text-sm text-slate-500">Worldwide · Review the original post. Where email is invited, review the draft and sender before sending.</p>
         </div>
+        <div className="flex flex-col items-end gap-2">
+          <button type="button" disabled={refreshing} aria-busy={refreshing}
+            title="Reload the latest available results with the current filters"
+            onClick={async()=>{
+              setRefreshing(true);
+              try {
+                if(freelancer) await freelancerRefresh.current?.();
+                else await load();
+              } finally {setRefreshing(false);}
+            }}
+            className="flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700 disabled:opacity-60">
+            <RefreshCw aria-hidden="true" className={refreshing?"w-4 h-4 animate-spin":"w-4 h-4"}/>
+            {refreshing?"Refreshing…":"Refresh"}
+          </button>
+          {!freelancer && updated && !error && <span className="text-xs text-slate-500">List updated {updated}</span>}
+        </div>
+      </div>
+      <div className="mb-3 flex justify-end">
         <button
           onClick={() => { const next = !sound; setSound(next); writePref("prospect-sound", next ? "on" : "off"); if (next) beep(); }}
           className="flex items-center gap-1.5 text-sm text-slate-600 border border-slate-200 bg-white px-3 py-2 rounded-lg"
@@ -499,11 +524,9 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
             </select>
           </>
         )}
-        <button onClick={() => load()} className="flex items-center gap-1.5 text-sm text-slate-600 border border-slate-200 bg-white px-3 py-2 rounded-lg">
-          <RefreshCw className="w-4 h-4" /> Refresh
-        </button></>}
+        </>}
       </div>
-      {freelancer?<FreelancerProjects/>:<>
+      {freelancer?<FreelancerProjects ref={freelancerRefresh}/>:<>
 
       {q.view==="shortlist" && <div className="mb-4 p-4 border rounded-xl border-indigo-100 bg-indigo-50 text-sm text-indigo-950">
         <strong>Team shortlist</strong> · Confirm deadlines and location on the original post. Mark a request sent only after contacting the buyer.

@@ -1,29 +1,33 @@
 "use client";
-import {useState,useEffect} from "react";
+import {useState,useEffect,useCallback,useImperativeHandle,useRef,type Ref} from "react";
 import {liveFreelancer} from "@/app/dashboard/prospecting/actions";
 import {buyerReply} from "@/lib/prospects/proposal";
 import {terms} from "@/lib/prospects/freelancer";
 
-export default function FreelancerProjects(){
+export default function FreelancerProjects({ref}:{ref:Ref<()=>Promise<void>>}){
 
   const [data,setData]=useState<Awaited<ReturnType<typeof liveFreelancer>>>();
   const [failed,setFailed]=useState(false);
   const [term,setTerm]=useState("");
   const [limit,setLimit]=useState(10);
   const [copy,setCopy]=useState("");
-  useEffect(()=>{
-
-    let cancelled=false;
-    async function load(){
-      try{
-        const next=await liveFreelancer();
-        if(!cancelled){setData(next);setFailed(next.failed===next.total);}
-      }catch{if(!cancelled)setFailed(true);}
-    }
-    void load();
-    const timer=setInterval(load,300000);
-    return ()=>{cancelled=true;clearInterval(timer);};
+  const sequence=useRef(0);
+  const load=useCallback(async()=>{
+    const current=++sequence.current;
+    try{
+      const next=await liveFreelancer();
+      if(current!==sequence.current)return;
+      const unavailable=next.failed===next.total;
+      if(!unavailable)setData(next);
+      setFailed(unavailable);
+    }catch{if(current===sequence.current)setFailed(true);}
   },[]);
+  useImperativeHandle(ref,()=>load,[load]);
+  useEffect(()=>{
+    const initial=setTimeout(load,0);
+    const timer=setInterval(load,300000);
+    return ()=>{clearTimeout(initial);clearInterval(timer);};
+  },[load]);
   const rows=data?.items.filter(p=>!term||p.topics.includes(term))??[];
   return <section id="freelancer" className="mb-4 rounded-xl border border-slate-200 bg-white text-sm">
     <a className="flex justify-between p-4 font-semibold text-slate-900" href="#requests">Freelancer.com · Latest projects <span>Close</span></a>
@@ -32,9 +36,9 @@ export default function FreelancerProjects(){
       <select className="my-3 border p-2 rounded-lg" value={term} aria-label="Freelancer search" onChange={e=>{setTerm(e.target.value);setLimit(10);}}>
         <option value="">All searches</option>{terms.map(t=><option key={t}>{t}</option>)}
       </select>
-      <p role="status">{failed?"Freelancer unavailable. Retrying automatically.":!data?"Checking active projects…":
+      <p role="status">{failed?(data?"Refresh failed. Showing previous results. Retrying automatically.":"Freelancer unavailable. Retrying automatically."):!data?"Checking active projects…":
         rows.length+" projects · Checked "+new Date(data.checked).toLocaleString()+(data.failed?" · "+data.failed+" searches unavailable":"")}</p>
-      {!failed&&rows.slice(0,limit).map(p=>{
+      {rows.slice(0,limit).map(p=>{
         const draft=buyerReply(p.title+"\n"+p.brief,[],true)?.body;
         return <article key={p.id} className="py-4 border-t mt-2 space-y-2">
           <p className="text-slate-600">{new Date(p.posted).toLocaleString()} · {p.budget||"See budget on Freelancer"}</p>
