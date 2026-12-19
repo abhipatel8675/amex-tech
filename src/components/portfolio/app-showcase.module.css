@@ -60,9 +60,9 @@
 }
 
 .feature {
-  background: linear-gradient(180deg, #102b31, #12110f);
+  background: radial-gradient(ellipse at 50% 55%, #153739, #111 78%);
   color: #f7f3eb;
-  padding: clamp(2.75rem, 5vw, 5rem) 0 0;
+  padding: clamp(2.75rem, 5vw, 5rem) 0;
   scroll-margin-top: 5rem;
 }
 .featureInner { width: min(1140px, calc(100% - 3rem)); margin-inline: auto; }

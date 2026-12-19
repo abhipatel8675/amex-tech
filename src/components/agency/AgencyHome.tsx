@@ -72,6 +72,7 @@ export default function AgencyHome() {
           </nav>
         </div>
       </section>
+      <FairPourFeature />
       <div className={launch.trustBand}>
         <div className={s.trust}>
           <p className={s.trustLabel}>Businesses we&apos;ve built for</p>
@@ -182,7 +183,6 @@ export default function AgencyHome() {
           </div>
         </div>
       </section>
-      <FairPourFeature />
       <AppShowcase showTrailer={false} />
       <section id="technologies" className={`${s.section} ${deck.index}`}>
         <div className={`${s.wrap} ${deck.split}`}>
