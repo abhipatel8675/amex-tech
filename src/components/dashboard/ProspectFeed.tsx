@@ -118,7 +118,7 @@ function ProspectCard({ p, view, fresh, onDone, isDev, published }: { published:
   const brief=mode==="individual"?text.replace(/\bno agencies\b/gi,""):text;
   const match = analyzeRequest(brief,p.platform==="jobboard");
   const starter = match.blocked || p.ai?.is_buyer===false ? "" : match.draft || dmStarter(text);
-  const recipient=p.platform!=="craigslist"&&p.status==="new"&&!p.sent_at&&!match.blocked&&p.ai?.is_buyer!==false?invitation(text):undefined;
+  const recipient=p.community!=="Freelancer Contests"&&p.platform!=="craigslist"&&p.status==="new"&&!p.sent_at&&!match.blocked&&p.ai?.is_buyer!==false?invitation(text):undefined;
   const suggested = view === "new" && !match.blocked && p.ai?.is_buyer !== false
     ? buyerReply(brief,published,mode==="individual") : undefined;
   const [emailMode,setEmailMode]=useState(p.platform==="craigslist" || !!recipient);
@@ -275,7 +275,7 @@ function ProspectCard({ p, view, fresh, onDone, isDev, published }: { published:
         )}
         { (
           <a href={p.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-sm text-slate-700 border border-slate-200 px-3 py-2 rounded-lg hover:bg-slate-50">
-            <ExternalLink className="w-4 h-4" /> {p.platform==="craigslist"?"Open on Craigslist":p.platform==="linkedin"?"Open LinkedIn post":p.platform==="jobboard"?"Open job on "+(p.community?.split(" · ")[0] || "original site"):"Open post"}
+            <ExternalLink className="w-4 h-4" /> {p.platform==="craigslist"?"Open on Craigslist":p.platform==="linkedin"?"Open LinkedIn post":p.community==="Freelancer Contests"?"View contest on Freelancer":p.platform==="jobboard"?"Open job on "+(p.community?.split(" · ")[0] || "original site"):"Open post"}
           </a>
         )}
         {view === "new" && !p.buyer_email && (
@@ -566,10 +566,10 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
         {q.platform==="jobboard" && <select aria-label="Job source" className={inputCls} value={jobSource} onChange={e=>{
           const next=e.target.value;
           setJobSource(next);
-          setQ({...q,jobSource:next,maxAgeHours:next==="RemoteJobs.org"?168:jobSource==="RemoteJobs.org"?24:q.maxAgeHours});
+          setQ({...q,jobSource:next,maxAgeHours:next==="RemoteJobs.org"?168:next==="Freelancer Contests"?72:["RemoteJobs.org","Freelancer Contests"].includes(jobSource)?24:q.maxAgeHours});
         }}>
           <option value="">All job boards</option>
-          {["Ashby","Lever","Greenhouse","SmartRecruiters","Arbeitnow","Workable","RemoteJobs.org","WordPress Jobs","Jobicy","Himalayas","Remotive","We Work Remotely","RemoteOK"].map(name=><option key={name}>{name}</option>)}
+          {["Ashby","Lever","Greenhouse","SmartRecruiters","Arbeitnow","Workable","RemoteJobs.org","Freelancer Contests","WordPress Jobs","Jobicy","Himalayas","Remotive","We Work Remotely","RemoteOK"].map(name=><option key={name}>{name}</option>)}
         </select>}
         {q.view === "new" && (
           <>

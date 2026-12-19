@@ -19,7 +19,7 @@ export default async function SourcesHub(){
     reddit:["Reddit",redditConfigured(),"Commercial approval and OAuth credentials required. Check community rules before replying."],
     bluesky:["Bluesky",true,"Search public posts for requests for help."],
     hn:["Hacker News",true,"Find public hiring and project discussions."],
-    jobs:["Job boards",true,"Selected Ashby, Lever, Greenhouse and SmartRecruiters employers, Workable, Arbeitnow, RemoteJobs.org (72+ hour delay), WordPress Jobs, Jobicy, Himalayas, We Work Remotely, Remotive and RemoteOK."],
+    jobs:["Job boards",true,"Selected Ashby, Lever, Greenhouse and SmartRecruiters employers, Workable, Arbeitnow, RemoteJobs.org (72+ hour delay), Freelancer Contests (prize competitions), WordPress Jobs, Jobicy, Himalayas, We Work Remotely, Remotive and RemoteOK."],
     linkedin:["LinkedIn",apifyConfigured(),"Check provider permissions before enabling. You can also save public links manually."]
   } as const;
   const runs=await Promise.all(AUTO_SOURCES.map(async source=>{

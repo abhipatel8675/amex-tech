@@ -399,12 +399,54 @@ export async function publicContracts(source:"Jobicy"|"Himalayas"):Promise<RawPo
   }
   return out;
 }
+// Prize competitions have different terms from commissioned Freelancer projects.
+export async function freelancerContests(): Promise<RawPost[]> {
+  const results = await Promise.allSettled(["website", "app", "automation"].map(contestSearch));
+  if (results.every(r => r.status === "rejected")) throw Error("Freelancer contests unavailable");
+  const unique = new Map<string, RawPost>();
+  for (const result of results) {
+    if (result.status === "fulfilled") {
+      for (const post of result.value) unique.set(post.url, post);
+    } else console.warn("Contest search unavailable");
+  }
+  return [...unique.values()];
+}
+
+async function contestSearch(query: string): Promise<RawPost[]> {
+  const response = await feed("https://www.freelancer.com/api/contests/0.1/contests/active/?limit=50&full_description=true&query="+encodeURIComponent(query));
+  const rows = (await response.json())?.result?.contests;
+  if (!Array.isArray(rows)) throw Error("Freelancer contests unavailable");
+  const now = Date.now()/1000;
+  const matches = /\b(web ?sites?|web design|web apps?|apps?|ios|android|flutter|shopify|wordpress|woocommerce|e-?commerce|landing pages?|saas|software|automation|chatbots?|ai agents?|go ?high ?level|ui[ /-]?ux|graphic design|social media|performance marketing|google ads|meta ads)\b/i;
+  const posts: RawPost[] = [];
+  for (const row of rows) {
+    if (!row || row.status !== "active" || row.deleted || row.locked || row.nonpublic || row.private || row.is_private) continue;
+    const date = row.time_posted ?? row.time_submitted;
+    const currency = str(row.currency?.code);
+    const path = str(row.seo_url);
+    if (!Number.isSafeInteger(row.id) || !path || !/^contest\/[\w-]+\.html$/.test(path) || !path.endsWith("-"+row.id+".html")) continue;
+    if (!Number.isFinite(date) || date>now || date<now-72*3600 || !Number.isFinite(row.time_ended) || row.time_ended<=now) continue;
+    if (!Number.isFinite(row.prize) || row.prize<=0 || !currency || !/^[A-Z]{3}$/.test(currency)) continue;
+    const title = stripHtml(str(row.title) ?? "").trim();
+    const details = stripHtml(str(row.description) ?? "").trim();
+    if (!title || !details || /\b(logo|icon|naming|business cards?)\b/i.test(title) || !matches.test(title) || government.test(title+" "+details)) continue;
+    posts.push({
+      platform:"jobboard", community:"Freelancer Contests", external_id:"contest:"+row.id,
+      author:null, author_url:null, posted_at:new Date(date*1000).toISOString(),
+      url:"https://www.freelancer.com/"+path,
+      title:"Contest · "+row.prize+" "+currency+" prize · "+title,
+      body:"Only winning entries earn a prize. Deadline "+new Date(row.time_ended*1000).toUTCString()+".\n"+clip(details,1200)
+    });
+  }
+  return posts;
+}
+
 export async function fetchJobBoards(): Promise<RawPost[]> {
-  const results=await Promise.allSettled([remotive(),weWorkRemotely(),remoteOk(),wordpressJobs(),publicContracts("Jobicy"),publicContracts("Himalayas"),fetchEmployerBoards(),smartRecruiters(),additionalJobs()]);
+  const results=await Promise.allSettled([remotive(),weWorkRemotely(),remoteOk(),wordpressJobs(),publicContracts("Jobicy"),publicContracts("Himalayas"),fetchEmployerBoards(),smartRecruiters(),additionalJobs(),freelancerContests()]);
   const hosts=["remotive.com","weworkremotely.com","remoteok.com","jobs.wordpress.net","jobicy.com","himalayas.app"];
   if(results.every(r=>r.status==="rejected"))throw Error("Job feeds unavailable");
   return results.flatMap((r,i)=>{
-    if(r.status==="rejected"){ console.warn("Feed unavailable",hosts[i]??["employer boards","SmartRecruiters","additional jobs"][i-hosts.length]);return []; }
+    if(r.status==="rejected"){ console.warn("Feed unavailable",hosts[i]??["employer boards","SmartRecruiters","additional jobs","Freelancer Contests"][i-hosts.length]);return []; }
     if(i>=hosts.length)return r.value;
     return r.value.filter(p=>validSource(p.url,hosts[i])&&p.posted_at&&DEV_ROLE.test(p.title??"")&&!NOT_DEV.test(p.title??"")&&!/\b(full[- ]time|unpaid|volunteer|internship|civil engineer|business developer|real estate developer)\b/i.test(p.title??""));
   }).filter(p=>!government.test([p.title,p.author,p.community,p.body].join(" ")));
