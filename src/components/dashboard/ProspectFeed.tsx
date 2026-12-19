@@ -466,7 +466,7 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
         {!freelancer&&<>
         {q.platform==="jobboard" && <select aria-label="Job source" className={inputCls} value={jobSource} onChange={e=>setJobSource(e.target.value)}>
           <option value="">All job boards</option>
-          {["Ashby","Lever","Greenhouse","WordPress Jobs","Jobicy","Himalayas","Remotive","We Work Remotely","RemoteOK"].map(name=><option key={name}>{name}</option>)}
+          {["Ashby","Lever","Greenhouse","SmartRecruiters","WordPress Jobs","Jobicy","Himalayas","Remotive","We Work Remotely","RemoteOK"].map(name=><option key={name}>{name}</option>)}
         </select>}
         {q.view === "new" && (
           <>

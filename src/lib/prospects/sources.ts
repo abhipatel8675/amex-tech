@@ -372,12 +372,12 @@ export async function publicContracts(source:"Jobicy"|"Himalayas"):Promise<RawPo
   return out;
 }
 export async function fetchJobBoards(): Promise<RawPost[]> {
-  const results=await Promise.allSettled([remotive(),weWorkRemotely(),remoteOk(),wordpressJobs(),publicContracts("Jobicy"),publicContracts("Himalayas"),fetchEmployerBoards()]);
+  const results=await Promise.allSettled([remotive(),weWorkRemotely(),remoteOk(),wordpressJobs(),publicContracts("Jobicy"),publicContracts("Himalayas"),fetchEmployerBoards(),smartRecruiters()]);
   const hosts=["remotive.com","weworkremotely.com","remoteok.com","jobs.wordpress.net","jobicy.com","himalayas.app"];
   if(results.every(r=>r.status==="rejected"))throw Error("Job feeds unavailable");
   return results.flatMap((r,i)=>{
-    if(r.status==="rejected"){ console.warn("Feed unavailable",hosts[i]??"employer boards");return []; }
-    if(i===hosts.length)return r.value;
+    if(r.status==="rejected"){ console.warn("Feed unavailable",hosts[i]??(i===hosts.length?"employer boards":"SmartRecruiters"));return []; }
+    if(i>=hosts.length)return r.value;
     return r.value.filter(p=>validSource(p.url,hosts[i])&&p.posted_at&&DEV_ROLE.test(p.title??"")&&!NOT_DEV.test(p.title??"")&&!/\b(full[- ]time|unpaid|volunteer|internship|civil engineer|business developer|real estate developer)\b/i.test(p.title??""));
   });
 }
@@ -450,4 +450,44 @@ export async function fetchEmployerBoards():Promise<RawPost[]> {
   }));
   if(batches.every(batch=>batch.status==="rejected"))throw Error("Employer feeds unavailable");
   return batches.flatMap(batch=>batch.status==="fulfilled"?batch.value:[]);
+}
+
+// The public listing endpoint does not reliably filter by employment type.
+const smartCompanies=["Blend360","Canva","Devoteam","Endava","Experian","SoftwareMind","Talan","Ubisoft2","Cricut"];
+export async function smartRecruiters():Promise<RawPost[]>{
+  const now=Date.now();
+  const government=/\b(government(?:al)?|federal|public[- ]sector|public administration|municipal|military|defen[cs]e|security clearance|civil service|state agency|public trust|department of|public safety|secteur public|ministry of|local authority|city council)\b/i;
+  const contract=/\b(contract(?:or)?|freelanc\w*|temporary|fixed[- ]term)\b/i;
+  const results=await Promise.allSettled(smartCompanies.map(async company=>{
+    const base="https://api.smartrecruiters.com/v1/companies/"+company+"/postings";
+    const page=await (await feed(base+"?limit=100")).json();
+    if(!Array.isArray(page.content))throw Error("Invalid SmartRecruiters response");
+    const rows:RawPost[]=[];
+    const seen=new Set<string>();
+    for(const p of page.content){
+      const id=str(p?.id),title=str(p?.name),posted_at=toIso(p?.releasedDate);
+      if(!id||!/^\d+$/.test(id)||seen.has(id)||p.company?.identifier!==company||!posted_at||Date.parse(posted_at)>now||Date.parse(posted_at)<now-72*3600000)continue;
+      const type=[p.typeOfEmployment?.id,p.typeOfEmployment?.label].join(" ");
+      if(!title||!contract.test(title+" "+type)||government.test(title)||NOT_DEV.test(title))continue;
+      if(!DEV_ROLE.test(title)&&!/\b(creative designer|marketing designer|web development|automation engineer)\b/i.test(title))continue;
+      if(/internship|unpaid|volunteer|contract manager|contracts? specialist|student/i.test(title+" "+type))continue;
+      seen.add(id);
+      if(seen.size>10)break;
+      try{
+        const detail=await (await feed(base+"/"+id)).json();
+        const url=str(detail.postingUrl);
+        if(detail.id!==id||detail.company?.identifier!==company||!url||!validSource(url,"jobs.smartrecruiters.com"))continue;
+        const path=new URL(url).pathname;
+        if(path!=="/"+company+"/"+id&&!path.startsWith("/"+company+"/"+id+"-"))continue;
+        const desc=stripHtml(Object.values(detail.jobAd?.sections??{}).map(section=>str((section as {text?:unknown})?.text)??"").join(" "));
+        if(!desc||government.test(desc)||/\b(?:unpaid|volunteer position|permanent position)\b/i.test(desc))continue;
+        const author=str(detail.company.name)??company;
+        rows.push({platform:"jobboard",external_id:"smartrecruiters:"+id,author,author_url:null,title,posted_at,url,
+          community:"SmartRecruiters · "+author,body:clip([author,p.typeOfEmployment?.label,p.location?.fullLocation,desc].filter(Boolean).join(" · "),1500)});
+      }catch{console.warn("SmartRecruiters detail unavailable",company);}
+    }
+    return rows;
+  }));
+  if(results.every(r=>r.status==="rejected"))throw Error("SmartRecruiters unavailable");
+  return results.flatMap(r=>r.status==="fulfilled"?r.value:[]);
 }
