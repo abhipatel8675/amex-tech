@@ -85,10 +85,13 @@ function ProspectCard({ p, view, fresh, onDone, isDev, published }: { published:
   const recipient=p.platform!=="craigslist"&&p.status==="new"&&!p.sent_at&&!match.blocked&&p.ai?.is_buyer!==false?invitation(text):undefined;
   const suggested = view === "new" && !match.blocked && p.ai?.is_buyer !== false
     ? buyerReply(brief,published,mode==="individual") : undefined;
+  const [emailMode,setEmailMode]=useState(p.platform==="craigslist" || !!recipient);
+  const suggestion=emailMode?suggested?.email:suggested?.body;
+  const [bodyCopied,setBodyCopied]=useState(false);
   const [subject, setSubject] = useState(suggested?.subject ?? "");
   const [subjectCopied, setSubjectCopied] = useState(false);
   const generated = p.community === "Team shortlist" || p.origin==="auto" && !p.sent_at && (p.draft?.length??0)<180 || !p.draft || p.draft === starter || /could you share the affected app version|which process takes the most manual work today/i.test(p.draft);
-  const [draft, setDraft] = useState(view === "followup" ? "Is this project still open? I can share a short outline of the first step if that would help." : ((generated || (mode==="individual" && /amex technology/i.test(p.draft??""))) && suggested ? suggested.body : p.draft?.replace(/I[’\x27]m with Amex Technology/gi,"I’m Abhi Patel from Amex Technology") || starter));
+  const [draft, setDraft] = useState(view === "followup" ? "Is this project still open? I can share a short outline of the first step if that would help." : ((generated || (mode==="individual" && /amex technology/i.test(p.draft??""))) && suggestion ? suggestion : p.draft?.replace(/I[’\x27]m with Amex Technology/gi,"I’m Abhi Patel from Amex Technology") || starter));
   const [expanded, setExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
   const [note, setNote] = useState("");
@@ -172,11 +175,23 @@ function ProspectCard({ p, view, fresh, onDone, isDev, published }: { published:
           {suggested && <div className="mb-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm">
             <div className="flex flex-wrap items-center gap-3">
               {suggested.url ? <a href={suggested.url} target="_blank" rel="noopener noreferrer" className="font-medium text-[#72500b] underline">View work · {suggested.name}</a> : <span>{mode==="individual"?"Personal reply · Abhi Patel":"Review fit · No verified case study matched"}</span>}
-              {draft !== suggested.body && <button type="button" onClick={() => setDraft(suggested.body)} className="underline">Use suggested reply</button>}
+              {draft !== suggestion && <button type="button" onClick={() => setDraft(suggestion!)} className="underline">Use suggested {emailMode?"email":"reply"}</button>}
               {p.draft && draft !== p.draft && <button type="button" onClick={() => setDraft(p.draft!)} className="underline">Restore saved draft</button>}
             </div>
-            {p.platform === "linkedin" && <div className="mt-2">
-              <label htmlFor={`s-${p.id}`} className="text-xs text-slate-600">Optional subject for InMail or email</label>
+            <div className="mt-2 flex gap-3 items-center flex-wrap">
+              <button type="button" className="underline" onClick={()=>{
+                if(draft!==suggestion && !window.confirm("Replace your current text with the suggested version?"))return;
+                setDraft(emailMode?suggested.body:suggested.email);
+                setEmailMode(!emailMode);
+              }}>{emailMode?"Switch to short reply":"Write full email"}</button>
+              {emailMode && <button type="button" className="font-medium" disabled={!draft.trim()} onClick={async()=>{
+                try {await navigator.clipboard.writeText(draft.trim());setBodyCopied(true);setTimeout(()=>setBodyCopied(false),2000);}
+                catch {setErr("Select the email body and copy it manually.");}
+              }}>{bodyCopied?"Copied":"Copy email body"}</button>}
+            </div>
+            {suggested.links && !suggested.hasSample && !/https?:\/\//i.test(draft) && <p className="mt-2 text-amber-800">No matching published sample. Add a relevant work link in the draft if available.</p>}
+            {(emailMode || p.platform === "linkedin") && <div className="mt-2">
+              <label htmlFor={`s-${p.id}`} className="text-xs text-slate-600">{emailMode?"Email subject":"Optional subject for InMail or email"}</label>
               <div className="flex flex-wrap gap-2 mt-1">
                 <input id={`s-${p.id}`} maxLength={120} value={subject} onChange={e => { setSubject(e.target.value); setSubjectCopied(false); }} className={inputCls+" min-w-0 flex-1"} />
                 <button type="button" disabled={!subject.trim()} onClick={async () => {
@@ -187,11 +202,11 @@ function ProspectCard({ p, view, fresh, onDone, isDev, published }: { published:
             </div>}
           </div>}
           <label className="text-xs font-medium text-slate-600" htmlFor={`d-${p.id}`}>
-            {view === "followup" ? "Follow-up draft (paste into the original thread)" : "Reply (edit before sending)"}
+            {view === "followup" ? "Follow-up draft (paste into the original thread)" : suggested && emailMode ? "Email body (edit before sending)" : "Reply (edit before sending)"}
           </label>
           {view === "followup" && p.draft && <p className="my-2 text-xs text-slate-500">Original message · {p.draft}</p>}
           {view === "new" && starter && draft === starter && <p className="mt-2 text-xs text-amber-800">Suggested reply · check the original post and personalize this before responding.</p>}
-          <textarea maxLength={2000} id={`d-${p.id}`} value={draft} onChange={(e) => setDraft(e.target.value)} rows={suggested ? 7 : 4} className={`${inputCls} w-full mt-1`} placeholder={p.status === "new" && !p.draft ? "No draft yet. Write one or click Redraft." : ""} />
+          <textarea maxLength={2000} id={`d-${p.id}`} value={draft} onChange={(e) => {setDraft(e.target.value);setBodyCopied(false);}} rows={suggested ? emailMode ? 14 : 8 : 4} className={`${inputCls} w-full mt-1`} placeholder={p.status === "new" && !p.draft ? "No draft yet. Write one or click Redraft." : ""} />
         </div>
       )}
       {view !== "new" && view !== "followup" && p.draft && <p className="mt-3 text-xs text-slate-500 whitespace-pre-wrap border-l-2 border-slate-200 pl-3">{p.draft}</p>}
@@ -226,7 +241,7 @@ function ProspectCard({ p, view, fresh, onDone, isDev, published }: { published:
             </button>
             <button
               disabled={pending}
-              onClick={() => start(async () => { setErr(null); if(suggested){setDraft(suggested.body);setSubject(suggested.subject);return;} const r = await redraft(p.id); if (r.error) setErr(r.error); else setDraft(r.draft ?? ""); })}
+              onClick={() => start(async () => { setErr(null); if(suggested){setDraft(suggestion!);setSubject(suggested.subject);return;} const r = await redraft(p.id); if (r.error) setErr(r.error); else setDraft(r.draft ?? ""); })}
               className="flex items-center gap-1.5 text-sm text-slate-500 px-3 py-2 rounded-lg hover:bg-slate-50 disabled:opacity-50"
             >
               <RefreshCw className={`w-4 h-4 ${pending ? "animate-spin" : ""}`} /> Redraft

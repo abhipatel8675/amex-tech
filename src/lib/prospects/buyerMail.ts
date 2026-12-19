@@ -23,7 +23,10 @@ export function voiceFor(text:string,audience?:string):Voice|undefined{
   return undefined;
 }
 export function emailBody(draft:string,mode:Voice){
-  const clean=draft.trim().replace(/^hi[,!]?\s*/i,"")
+  const complete=draft.trim();
+  if(/^Hi,\n\nI’m Abhi Patel/.test(complete)&&complete.endsWith("Best,\nAbhi Patel")&&
+    (mode==="company"?complete.startsWith("Hi,\n\nI’m Abhi Patel from Amex Technology."):!/\b(we|our|amex\s*technology|my team)\b/i.test(complete)))return complete;
+  const clean=complete.replace(/\n\nBest,\nAbhi Patel$/,"").replace(/^hi[,!]?\s*/i,"")
     .replace(/^I(?:[’']m| am) (?:with|(?:Abhi Patel )?from) Amex Technology[.,]?\s*/i,"")
     .replace(/^I[’']m Abhi Patel[.,]?\s*/i,"")
     .replace(/\n+(?:Abhi Patel|Amex Technology)$/i,"").trim();

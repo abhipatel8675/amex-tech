@@ -146,6 +146,31 @@ export function pitch(text:string, rows:PortfolioEntry[]) {
 // Keep the proposed work independent of the case study so both voices get a full reply.
 type Approach = [RegExp,string,string,string];
 const approaches: Approach[] = [
+  [/album (cover|packaging|artwork|art)|record sleeve/i,"Cover art and packaging for your album",
+    "I’d like to design the artwork for your release. One direction I’d explore is a single image that reads clearly as a streaming thumbnail, with details from the image carried onto the spine and back cover. I’d show you the cover at both sizes before laying out the track list and credits.",
+    "Could you send one track and let me know whether you’re releasing digitally, on CD or on vinyl?"],
+  [/poster (revision|layout|design)|graphic design[^.]{0,30}poster/i,"Revising your poster for print",
+    "I can revise your poster while keeping the parts of the design you like. I’d check what catches the eye from a distance, then adjust type size, spacing and contrast so the key details are easy to find. I’d send a side-by-side proof before preparing the print file.",
+    "Could you share the current poster and the final print size so I can estimate the work?"],
+  [/streetwear/i,"Streetwear graphics and a first garment mockup",
+    "I’d like to work on the graphics for your streetwear line. I’d try a small chest mark paired with a larger back graphic, then show both on a mockup in the actual garment color. Once you choose a direction, I’d prepare the artwork to your printer’s specifications.",
+    "Which garment are you starting with, and will the design be printed or embroidered?"],
+  [/vector (art|illustration|graphic)|vectoriz/i,"A clean, scalable version of your artwork",
+    "I can redraw the artwork as editable vector paths, keeping the original proportions and cleaning up the edges. I’d overlay the drawing on the original for comparison and check the smallest details at print size. I can deliver an editable SVG and a print PDF.",
+    "Could you share the clearest copy you have and tell me where the artwork will be used?"],
+  [/non[- ]?profit (site|website)|website for (a |our )?nonprofit/i,"A clearer homepage for your nonprofit",
+    "I’d design the homepage around one story that shows who you help. A visitor on a phone should be able to go straight from that story to volunteering, donating or finding a service. I’d mock up that path first and show your staff how to update the page themselves.",
+    "Which action matters most to your organization right now?"],
+  [/interactive (website|web design)(?!.*3d)/i,"An interactive homepage you can try on a phone",
+    "I’d like to build a short, working preview of your homepage. For example, visitors could tap an image to reveal the story behind it, with the same content accessible by keyboard. I’d test the interaction on a phone and include a reduced-motion version before building out the remaining pages.",
+    "Is there a site you like for its interactions, or a particular moment you want visitors to remember?"],
+  [/zoho crm/i,"Zoho CRM setup and follow-up checks",
+    "I can help keep your Zoho CRM records and follow-ups in sync. I’d trace a test lead from entry to assignment, check for duplicate records and verify that the right person gets a reminder. I’d document the changes so your team can adjust the rules later.",
+    "Which part of Zoho takes the most time right now, entering leads, assigning them or chasing follow-ups?"],
+  [/ai agents? and workflow automation|python.{0,35}ai integration/i,"A practical test for your AI workflow",
+    "I’d start with one task your team repeats every day. For example, an agent could read a request, check for missing details and prepare an entry for someone to approve. I’d test incomplete and duplicate requests alongside routine ones and show you how to review exceptions.",
+    "Which two tools should the first workflow connect?"],
+
   [/security audit|admin permission/i,"Reviewing WordPress access","I’d first review the current roles and recent account changes with you. I’d document any unexpected access, agree on the intended permissions and test changes on a staging copy. The handover would include a before-and-after access list and a checklist for future reviews.","Do you have a list of who should have administrator access?"],
   [/software engineer|java developer|python developer|full[- ]stack|frontend/i,"A first change your team can review","I’d start with a small change from your backlog, trace how the feature works today and agree on a test that shows the expected result. I’d send a focused code change with tests and a short walkthrough so your team can review it in context.","Which part of the application would I work on first?"],
 
@@ -188,7 +213,7 @@ export function buyerReply(text:string, rows:PortfolioEntry[], individual:boolea
     "I can help with the "+topic+" work. I’d start by agreeing on one concrete result and what you’ll use to check it. I’d put together a working example, walk you through it and use your feedback to plan the remaining work and handover.",
     "What would you like to review at the first milestone?"];
   const intro=individual?"Hi, I’m Abhi Patel.":"Hi, I’m Abhi Patel from Amex Technology.";
-  const links=!/\b(no links|no urls|without links|no external links|no portfolio|do not include links)\b/i.test(text);
+  const links=!/\b(no (?:external |portfolio |website |sample )?(?:links?|urls?|portfolios?)|without links|(?:do not|don.t) (?:include|send|add|share) (?:any |external |portfolio )?(?:links?|urls?|portfolios?))\b/i.test(text);
   const example=links&&!individual&&!repair&&!/\b3d\b/i.test(text)?proposal(text,rows):undefined;
   const references:[RegExp,string,string,string][]=[
     [/shopify|online store|e-?commerce/i,"aquamarise","Aquamarise","https://aquamarise.com"],
@@ -200,7 +225,22 @@ export function buyerReply(text:string, rows:PortfolioEntry[], individual:boolea
   const ref=links&&!repair&&!example?references.find(([re,slug])=>re.test(text)&&rows.some(r=>r.slug===slug)):undefined;
   const url=example?.url??ref?.[3]??(links&&!individual&&rows.length?"https://amextechnology.com/portfolio":"");
   const name=example?.name??ref?.[2]??(url?"Amex Technology portfolio":"");
-  const proof=example?.proof??(ref?"A related example for reference is "+name+".":"You can see a selection of our work here.");
-  const evidence=url?"\n\n"+proof+"\n"+url:"";
-  return {subject:example?.subject??plan[1],name,url,body:intro+" "+plan[2]+evidence+"\n\n"+plan[3]};
+  const details:Record<string,string>={
+    aquamarise:"Aquamarise shows how shoppers can explore a jewelry collection and compare product options.",
+    "buttercream-bus":"On Buttercream Bus, customers can find the mobile bakery and pre-order before they visit.",
+    dialogix:"Dialogix is a related example of handling customer conversations across calls, email and text.",
+    firmsledger:"FirmsLedger lets buyers narrow a supplier search by category and location.",
+    zenscroll:"For a web design example, ZenScroll shows how a single page can introduce an app and explain how it works."
+  };
+  // Personal applications may describe relevant published work without linking to an agency.
+  const sample=links && individual && !url ? [
+    {test:/crm|gohighlevel|ghl/i,slug:"wavv-ghl-integration",copy:"On a related CRM project, I connected the Wavv dialer to GoHighLevel so a sales rep could update a deal without entering it twice."},
+    {test:/\b(seo|search visibility)\b/i,slug:"we-are-tag-group",copy:"On a WordPress project, I corrected a search result that showed a bare web address in place of the page title."},
+    {test:/\b(app|flutter|android|ios)\b/i,slug:"robin-cut-scorer",copy:"On a live cricket scoring app, I fixed an issue where tournaments disappeared after a refresh."},
+  ].find(item=>item.test.test(text)&&rows.some(row=>row.slug===item.slug)) : undefined;
+  const proof=example?.proof??(ref?details[ref[1]]:"You can see a selection of our work here.");
+  const evidence=url?"\n\n"+proof+"\n"+url:sample?"\n\n"+sample.copy:"";
+  const core=plan[2]+evidence+"\n\n"+plan[3];
+  const email=intro.replace("Hi, ","Hi,\n\n")+" "+core+"\n\nBest,\nAbhi Patel";
+  return {subject:example?.subject??plan[1],name,url,body:intro+" "+core,email,links,hasSample:!!(ref||example||sample)};
 }

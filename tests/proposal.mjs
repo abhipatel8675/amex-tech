@@ -54,3 +54,21 @@ assert.equal(new Set(["B2B digital marketing","Google Ads and paid social agency
 assert.match(buyerReply("Personal website redesign",[{...sample[0],slug:"zenscroll"}],true).body,/https:\/\/www.zenscrollapp.com/);
 assert.match(buyerReply("Google Ads",published,false).body,/amextechnology.com\/portfolio/);
 assert.doesNotMatch(buyerReply("Google Ads no links",published,false).body,/https:/);
+import {emailBody} from "../src/lib/prospects/buyerMail.ts";
+const subjects=new Set();
+for(const brief of ["album packaging","poster revision","streetwear","vector artwork","interactive website design","AI agents and workflow automation","nonprofit website","Zoho CRM"]){
+ const r=buyerReply(brief,published,true);
+ subjects.add(r.subject);
+ assert.match(r.email,/^Hi,\n\nI’m Abhi Patel\. .+\n\n[\s\S]+\?\n\nBest,\nAbhi Patel$/);
+ assert.equal(emailBody(r.email,"individual"),r.email);
+ assert.doesNotMatch(r.email,/amex/i);
+}
+assert.equal(subjects.size,8);
+const company=buyerReply("custom CRM",published,false);
+assert.match(company.email,/from Amex Technology\.[\s\S]+wavv-ghl-integration/);
+assert.equal(emailBody(company.email,"company"),company.email);
+assert.doesNotMatch(emailBody(company.email,"individual"),/amex/i);
+assert.match(buyerReply("Zoho CRM",published,true).email,/Wavv/);
+assert.match(buyerReply("AI agents and workflow automation",published,true).email,/Dialogix[\s\S]*https:\/\/mydialogix.com/);
+assert.doesNotMatch(buyerReply("AI agents no external links",published,true).email,/https:/);
+assert.equal(buyerReply("streetwear",published,true).hasSample,false);
