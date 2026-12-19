@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
+import { FAIRPOUR_PLAY, FairPourTrailer } from "./FairPourTrailer";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Gamepad2, Play, Smartphone } from "lucide-react";
@@ -40,7 +41,7 @@ function subscribeToHashChange(notify: () => void) {
   };
 }
 
-export default function AppShowcase() {
+export default function AppShowcase({ showTrailer = true }: { showTrailer?: boolean }) {
   const hash = useSyncExternalStore(subscribeToHashChange, () => window.location.hash, () => "");
   const [choice, setChoice] = useState<{ app: AppId; hash: string }>();
   const active = choice?.hash === hash ? choice.app : hash === "#fairpour" ? "game" : hash === "#attestbook-demo" ? "notary" : "ipo";
@@ -75,22 +76,12 @@ export default function AppShowcase() {
           <div className={s.links}>
             {active === "ipo" && <a href={IPO_SKY_PLAY_URL} target="_blank" rel="noopener noreferrer">IPO Sky on Google Play <ArrowUpRight size={17} aria-hidden="true" /></a>}
             {active === "ipo" && <Link href={IPO_SKY_PAGE}>About IPO Sky <ArrowUpRight size={17} aria-hidden="true" /></Link>}
-            {active === "game" && <a className={s.install} href="https://play.google.com/store/apps/details?id=com.amextech.fairpour" target="_blank" rel="noopener noreferrer">Get it on Google Play <ArrowUpRight size={17} aria-hidden="true" /></a>}
+            {active === "game" && <a className={s.install} href={FAIRPOUR_PLAY} target="_blank" rel="noopener noreferrer">Get it on Google Play <ArrowUpRight size={17} aria-hidden="true" /></a>}
             {active === "game" && <a href={fairPourUrl} target="_blank" rel="noopener noreferrer">Open FairPour full screen <ArrowUpRight size={17} aria-hidden="true" /></a>}
             <Link href="/contact?service=Mobile+App+Development#start-project">Discuss a mobile app <ArrowUpRight size={17} aria-hidden="true" /></Link>
           </div>
-          {active === "game" && (
-            <figure className={s.trailer}>
-              <video controls playsInline preload="none" poster="/images/app-showcase/fairpour-cover.png"
-                aria-label="FairPour gameplay trailer with music and game sounds"
-                src="/images/app-showcase/fairpour-trailer.mp4" />
-              <figcaption>
-                <span>Gameplay trailer · 0:29</span>
-                <a href="https://www.youtube.com/watch?v=wsAFMvcfNS0" target="_blank" rel="noopener noreferrer">
-                  Watch on YouTube <ArrowUpRight size={15} aria-hidden="true" />
-                </a>
-              </figcaption>
-            </figure>
+          {active === "game" && showTrailer && (
+            <FairPourTrailer />
           )}
           {active === "ipo" && (
             <a className={s.ipoShot} href="/images/app-showcase/ipo-sky.webp" target="_blank" rel="noopener noreferrer">

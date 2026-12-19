@@ -1,3 +1,4 @@
+import { FairPourFeature } from "@/components/portfolio/FairPourTrailer";
 import AppShowcase from "@/components/portfolio/AppShowcase";
 import Image from "next/image";
 import Link from "next/link";
@@ -181,7 +182,8 @@ export default function AgencyHome() {
           </div>
         </div>
       </section>
-      <AppShowcase />
+      <FairPourFeature />
+      <AppShowcase showTrailer={false} />
       <section id="technologies" className={`${s.section} ${deck.index}`}>
         <div className={`${s.wrap} ${deck.split}`}>
           <div className={launch.reveal}>
