@@ -1,0 +1,863 @@
+/* Village campaign map and river characters. */
+#levelGrid {
+  display: block;
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 420px);
+  overflow: hidden;
+  border-radius: 22px;
+  background: #aed5b1;
+  box-shadow: inset 0 0 0 1px #efffe9a3, 0 6px 20px #0b172685;
+}
+.village-scenery { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#levelGrid .lvl {
+  position: absolute;
+  width: clamp(54px, 16vw, 65px);
+  height: 52px;
+  margin: 0;
+  gap: 0;
+  padding: 4px 2px;
+  transform: translate(-50%, -50%);
+  background: #223f42;
+  color: #fff;
+  border: 2px solid #fff9;
+  box-shadow: inset 0 1px #fff8, 0 4px 0 #285249a8;
+  font-size: 20px;
+  text-shadow: 0 1px 2px #142a4b;
+  line-height: 1;
+}
+#levelGrid .lvl:active:not(:disabled) { transform: translate(-50%, calc(-50% + 2px)); }
+#levelGrid .lvl.locked { opacity: 1; background: #34423e; color: #fff; }
+#levelGrid .lvl.current { outline: 3px solid #fff1ae; z-index: 1; }
+#levelGrid .lvl .stop-stars {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  min-height: 14px;
+  padding: 0 2px;
+  border-radius: 7px;
+  background: #11282995;
+}
+.stop-stars svg { display: block; width: clamp(12px, 3.5vw, 16px); height: auto; }
+.stop-stars svg.off { --star-fill: #142e53; --star-edge: #e4f5ff; --star-glint: transparent; }
+.stop-stars svg { --star-stroke: 4; }
+#levelGrid .lvl .stop-reward {
+  position: absolute;
+  top: calc(100% + 5px);
+  width: max-content;
+  max-width: 89px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-radius: 7px;
+  padding: 3px 6px;
+  background: #28473e;
+  color: #fff8df;
+  font-size: 10px;
+  letter-spacing: 0;
+  text-shadow: none;
+}
+#levelGrid .lvl .stop-lock { position: absolute; right: 3px; top: 4px; font-size: 10px; }
+#levelGrid .lvl .stop-lock::before { content: "🔒"; }
+.journey-avatar {
+  --outfit-shirt: #fcbe47;
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+}
+.journey-avatar[data-outfit="mint"] { --outfit-shirt: #65e1a5; }
+.journey-avatar[data-outfit="berry"] { --outfit-shirt: #f49ad6; }
+.journey-avatar[data-outfit="sunset"] { --outfit-shirt: #ffb558; }
+.journey-avatar[data-outfit="rainbow"] { --outfit-shirt: linear-gradient(135deg,#ff8c8e,#ffe286,#87ceab,#ac96f5); }
+.journey-avatar[data-outfit="lantern"] { --outfit-shirt: #e4a0ff; }
+#outfitChoices .reward-choice { min-height: 74px; }
+.outfit-swatch { width: 28px; height: 22px; border-radius: 8px 8px 5px 5px; border: 1px solid #ffffff8c; }
+.win-village {
+  position: relative;
+  width: 100%;
+  min-height: 49px;
+  border: 1px solid #6fb9aa8c;
+  border-radius: 12px;
+  background: radial-gradient(ellipse at 70% 100%, #459789, transparent 64%), linear-gradient(110deg,#284e64,#1d484b);
+}
+.win-village[hidden] { display: none; }
+.win-village::before {
+  content: "";
+  position: absolute;
+  inset: auto 31% 8px;
+  border-bottom: 2px dashed #b0e2be7a;
+}
+.win-village .journey-avatar {
+  bottom: 4px;
+  left: 69%;
+  width: 52px;
+  height: 52px;
+  transform: translateX(-50%);
+}
+.victory-stop { position: absolute; bottom: 4px; left: 31%; width: 30px; height: 6px; border-radius: 50%; background: #f3bd79; transform: translateX(-50%); }
+.victory-stop:nth-child(3) { left: 69%; }
+.victory-flag {
+  position: absolute;
+  bottom: 8px;
+  left: calc(69% + 19px);
+  width: 3px;
+  height: 31px;
+  border-radius: 3px;
+  background: #ffdb98;
+  transform-origin: bottom;
+}
+.victory-flag::after {
+  content: "";
+  display: block;
+  width: 22px;
+  height: 14px;
+  background: linear-gradient(145deg, #ffe28c, #e68b49);
+  clip-path: polygon(0 0, 100% 14%, 78% 50%, 100% 86%, 0 100%);
+}
+.village-cheer .victory-flag { animation: flag-plant 310ms 485ms both; }
+@keyframes flag-plant {
+  from { transform: translateY(-12px) rotate(-26deg) scale(.72); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.village-cheer .journey-avatar { animation: village-win-sail 790ms cubic-bezier(.25,.65,.4,1) both; }
+@keyframes village-win-sail {
+  0% { left: 31%; rotate: -9deg; }
+  54% { rotate: 6deg; }
+  100% { left: 69%; rotate: 0deg; }
+}
+.reduce-motion .village-cheer .journey-avatar { animation: none; }
+@media (prefers-reduced-motion: reduce) { .village-cheer .journey-avatar { animation: none; } }
+
+/* The brim sparkle sits above the liquid without adding a gameplay layer. */
+.tube.brim-full > .seg:last-child::after {
+  content: "";
+  position: absolute;
+  left: 5%;
+  right: 5%;
+  top: -16px;
+  height: 17px;
+  border: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 16% 63%, #fffde5 0 1px, transparent 2px),
+    radial-gradient(circle at 36% 19%, var(--brim-liquid) 0 2px, transparent 3px),
+    radial-gradient(circle at 64% 42%, #fffde5 0 1px, transparent 2px),
+    radial-gradient(circle at 81% 30%, var(--brim-liquid) 0 2px, transparent 3px);
+  pointer-events: none;
+  animation: brim-ripple 520ms ease-out both;
+}
+@keyframes brim-ripple {
+  from { transform: translateY(6px) scaleX(.5); opacity: 0; }
+  28% { opacity: 1; }
+  to { transform: translateY(-6px) scaleX(1.12); opacity: 0; }
+}
+.reduce-motion .tube.brim-full > .seg:last-child::after { content: none; }
+@media (prefers-reduced-motion: reduce) { .tube.brim-full > .seg:last-child::after { content: none; } }
+
+/* The village is the home screen. Keep controls compact and leave the route in view. */
+#home.screen.active {
+  --village-width: 560px;
+  min-height: 100dvh;
+  align-items: center;
+  padding: 0 0 calc(78px + env(safe-area-inset-bottom));
+  gap: 0;
+  background: radial-gradient(ellipse at 50% 0, #304c56, #162633 60%);
+}
+#home .village-hud {
+  position: sticky;
+  z-index: 5;
+  top: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 44px;
+  align-items: center;
+  gap: 4px 8px;
+  width: min(100%, var(--village-width));
+  padding: max(6px, env(safe-area-inset-top)) 12px 5px;
+  background: var(--fairpour-brand-bg);
+  border-bottom: 1px solid #76978b;
+  box-shadow: 0 3px 10px #11263550;
+}
+#home .village-hud .logo h1 {
+  margin: 0;
+  animation: none;
+}
+#home .village-hud .fairpour-wordmark {
+  display: block;
+  width: min(100%, 206px);
+  height: auto;
+  filter: drop-shadow(0 1px 2px #07182b70);
+}
+.village-counters { display: grid; grid-template-columns: repeat(2, 1fr); align-items: center; gap: 5px; }
+.map-counter {
+  gap: 4px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 49px;
+  min-height: 38px;
+  padding: 2px 5px;
+  border: 1px solid #ecce878d;
+  border-radius: 9px;
+  background: #102838;
+  color: #ffe3a0;
+  font-weight: 850;
+  font-size: 12px;
+  white-space: nowrap;
+}
+#mapDiamonds { cursor: pointer; }
+.chapter-guide, .map-reward {
+  width: min(100% - 16px, 510px);
+  margin: 0 auto 5px;
+  padding: 5px 8px;
+  text-align: center;
+  color: #e2fffb;
+  font-size: clamp(13px, 3.5vw, 15px);
+  line-height: 1.22;
+  font-weight: 700;
+}
+.chapter-guide {
+  width: min(calc(100% - 20px), 420px);
+  padding: 6px 11px;
+  border: 1px solid #9adacc80;
+  border-radius: 12px;
+  background: #183a42f5;
+  color: #effffa;
+  text-wrap: pretty;
+  text-shadow: 0 1px #102b31;
+}
+.map-reward {
+  display: block;
+  min-height: 32px;
+  width: fit-content;
+  max-width: calc(100% - 16px);
+  border: 1px solid #79cadca3;
+  border-radius: 12px;
+  background: #1c4962;
+  color: #fff3b9;
+}
+#levelGrid .chapter-finale {
+  border-color: #ffe49c;
+  box-shadow: inset 0 2px #fff5, 0 4px #132743;
+}
+#mapDiamonds .diamond-token { flex: none; width: 22px; height: 20px; }
+.map-star { display: block; flex: none; width: 20px; height: 20px; --star-stroke: 3; }
+#home .village-hud .map-counter { font: 800 13px/1 var(--ui-face); font-variant-numeric: tabular-nums; }
+#home .village-hud .companion-entry {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 3px;
+  border-radius: 11px;
+}
+#home #companionBadge { width: 34px; height: 34px; }
+#home .village-hud .companion-entry > span:last-child { display: none; }
+.village-world {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100%, var(--village-width));
+  isolation: isolate;
+  container-type: inline-size;
+  touch-action: pan-y;
+  overflow-anchor: none;
+  background: #8dc358;
+}
+.village-world {
+  --scenery-cycle: 150cqw;
+  --scenery-shade: linear-gradient(#182c326e, #182c326e);
+}
+.village-world[data-scenery]:not([data-scenery="1"]) { --scenery-cycle: 100cqw; }
+.village-world::before,
+.village-world::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background: var(--scenery-shade), var(--chapter-scene, url("assets/village-trail.webp")) center top / 100% auto repeat-y;
+}
+.village-world::after {
+  background-position: center, center calc(var(--scenery-cycle) / 2);
+  mask-image: repeating-linear-gradient(to bottom, #000 0 10px, transparent 44px,
+    transparent calc(var(--scenery-cycle) - 44px), #000 calc(var(--scenery-cycle) - 10px) var(--scenery-cycle));
+}
+.village-world .village-gate {
+  z-index: 1;
+  width: min(100% - 20px, 430px);
+  margin-top: 12px;
+  padding: 5px;
+  gap: 3px;
+  border: 1px solid #9bbdb4a8;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #233d4af5, #172e38f5);
+  box-shadow: 0 4px 12px #152b3b52;
+}
+.village-world .chapter-type { min-width: 0; padding: 4px 0; }
+.village-world .village-gate .sub {
+  font: 750 clamp(17px, 5.3vw, 26px)/1.08 var(--ui-face);
+  color: #fff7dd;
+  text-wrap: balance;
+}
+#chapterNumber {
+  display: block;
+  width: fit-content;
+  margin: 0 auto 2px;
+  color: #ffde98;
+  font-size: clamp(11px, 3.4vw, 14px);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+#chapterTitle .chapter-divider { display: none; }
+#chapterName {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: auto;
+  color: #edfff8;
+  text-shadow: 0 1px 2px #0d2939;
+}
+.village-world .village-gate .chstats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 2px 5px;
+  margin: 5px 0 0;
+  color: #ffe2a0;
+  font: 650 clamp(11px, 3.3vw, 15px)/1.2 var(--ui-face);
+  font-variant-numeric: tabular-nums;
+}
+#chapterClears { color: #c2f9e7; }
+.map-chapter-progress {
+  width: min(100%, 185px);
+  height: 5px;
+  margin: 6px auto 0;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #112d42;
+}
+.map-chapter-progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  transform: scaleX(var(--map-chapter-progress, 0));
+  transform-origin: left;
+  background: linear-gradient(90deg, #52d9b7, #ffe399);
+}
+.village-world .village-gate .icon { width: 44px; height: 44px; padding: 0; background: #183b4e; color: #fdf7db; }
+.village-world .chapter-prize {
+  max-width: calc(100% - 30px);
+  width: fit-content;
+  margin: 8px auto 5px;
+  padding: 5px 9px;
+  border: 1px solid #f0c581b8;
+  border-radius: 10px;
+  background: #3e3829f5;
+  color: #fff4d5;
+  font: 650 clamp(12px, 3.7vw, 15px)/1.2 var(--ui-face);
+  text-align: center;
+}
+.chapter-flag { display: inline-block; transform-origin: bottom left; }
+.village-world .chapter-prize.flag-earned { color: #dbffce; border-color: #a9ec87; background: #254435; }
+#home.active .chapter-enter #chapterNumber { animation: chapter-number-in 330ms ease-out; }
+#home.active .chapter-enter #chapterName {
+  animation: chapter-name-in 480ms cubic-bezier(.18,.72,.28,1.21) both;
+}
+#home.active .chapter-enter :is(#chapterStars, #chapterClears, #chapterPrize, #chapterGuide) {
+  animation: chapter-type-in 380ms ease-out var(--type-delay, 85ms) both;
+}
+#chapterClears { --type-delay: 135ms; }
+#chapterPrize { --type-delay: 180ms; }
+#chapterGuide { --type-delay: 225ms; }
+#home.active .chapter-enter .chapter-flag { animation: chapter-flag-wave 570ms ease-in-out 180ms both; }
+#home.active .chapter-enter .map-chapter-progress span { animation: chapter-meter-in 560ms ease-out 130ms both; }
+@keyframes chapter-name-in {
+  from { color: #87d3c1; }
+  63% { color: #fff3b8; text-shadow: 0 2px #0d3a52, 0 0 16px #ffe58cba; }
+  to { color: #edfff8; }
+}
+@keyframes chapter-number-in { from { color: #c39959; } }
+@keyframes chapter-type-in {
+  from { opacity: .42; }
+  to { opacity: 1; }
+}
+@keyframes chapter-flag-wave {
+  35% { transform: rotate(-14deg) scale(1.17); }
+  65% { transform: rotate(9deg); }
+}
+@keyframes chapter-meter-in { from { transform: scaleX(0); } }
+.low-power #home.active .chapter-enter .chapter-flag { animation: none; }
+#home .village-world #levelGrid {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+}
+#home #levelGrid .lvl {
+  width: clamp(52px, 16vw, 68px);
+  height: clamp(49px, 14vw, 59px);
+  gap: 1px;
+  border-radius: 11px;
+  border: 1px solid #b8cac1;
+  background: #223f42;
+  box-shadow: 0 2px 5px #142b2d96;
+  font: 800 clamp(20px, 6vw, 26px)/1 var(--ui-face);
+  font-variant-numeric: tabular-nums;
+}
+#home #levelGrid .lvl.cleared { background: #38483e; border-color: #afbfa4; }
+#home #levelGrid .lvl.locked {
+  border-color: #859a8c;
+  background: #34423e;
+  color: #dce4d9;
+}
+#home #levelGrid .lvl.current {
+  outline: 3px solid #ffdc77;
+  outline-offset: 2px;
+}
+#home #levelGrid .lvl .stop-lock { right: 3px; top: 2px; line-height: 1; }
+#home #levelGrid .lvl .stop-reward { top: calc(100% + 3px); background: #173c42; color: #fff3c7; }
+#home #levelGrid .lvl, .river-animal {
+  scale: var(--river-size, 1);
+  rotate: x var(--river-tilt, 0deg);
+}
+.river-viewport { bottom: auto; height: auto; }
+.river-viewport[hidden] { display: none; }
+#home .river-boat {
+  width: clamp(34px, 10vw, 45px);
+  height: clamp(34px, 10vw, 45px);
+  translate: 0 -23px;
+  scale: 1;
+  transform: translate(-50%, -92%);
+}
+.teddy-boat, .river-animal {
+  background-image: url("assets/river-characters.webp");
+  background-size: 200% 200%;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+.teddy-boat {
+  position: absolute;
+  inset: 0;
+  background-position: 0 0;
+  filter: drop-shadow(0 3px 2px #104e60);
+  animation: river-bob 2.6s ease-in-out infinite;
+}
+.teddy-boat::after {
+  content: "";
+  position: absolute;
+  inset: auto 20% 14%;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--outfit-shirt);
+}
+.river-animal {
+  position: absolute;
+  translate: -50% -50%;
+  width: clamp(18px, 6vw, 28px);
+  opacity: .73;
+  aspect-ratio: 1;
+  animation: river-swim 3.6s ease-in-out infinite alternate paused;
+}
+.river-animal[data-in-view="true"] { animation-play-state: running; }
+.river-animal[data-river-animal="fish"] { background-position: 100% 0; }
+.river-animal[data-river-animal="octopus"] { background-position: 0 100%; animation-duration: 2.9s; }
+.river-animal[data-river-animal="turtle"] { background-position: 100% 100%; animation-duration: 5s; }
+@keyframes river-bob { 50% { transform: translateY(-3px) rotate(-4deg); } }
+@keyframes river-swim { to { transform: translate(7px, -4px) rotate(7deg); } }
+.low-power :is(.teddy-boat, .river-animal) { animation-duration: 5.6s; }
+.village-exit { width: 100%; min-height: 47px; display: flex; justify-content: center; }
+#btnVillageGate {
+  min-height: 44px;
+  align-self: start;
+  padding: 7px 14px;
+  color: #fdf6dd;
+  background: #204857;
+  border: 1px solid #d9efc5;
+  border-radius: 18px;
+  font: 850 15px var(--ui-face);
+}
+#btnVillageGate[hidden] { display: none; }
+.village-dock {
+  position: fixed;
+  z-index: 6;
+  bottom: 0;
+  left: 50%;
+  display: grid;
+  grid-template-columns: minmax(106px, 1.6fr) repeat(3, minmax(50px, 1fr));
+  align-items: stretch;
+  gap: 4px;
+  width: min(100%, var(--village-width));
+  translate: -50%;
+  padding: 6px 8px max(7px, env(safe-area-inset-bottom));
+  border: 1px solid #8fc9b683;
+  border-radius: 9px 9px 0 0;
+  background: #182c34f7;
+  box-shadow: 0 -6px 20px #1438455f;
+}
+#home .village-dock #btnPlay {
+  min-width: 0;
+  padding: 5px 6px;
+  line-height: 1.1;
+  font: 750 clamp(13px, 4vw, 18px)/1.1 var(--ui-face);
+}
+#home .village-dock #btnPlay::after { display: none; }
+.village-dock button:not(.big) {
+  min-height: 47px;
+  padding: 2px;
+  border: 1px solid #508392;
+  border-radius: 11px;
+  background: linear-gradient(#3b636d, #204050);
+  color: #f7f8de;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.village-dock button span { display: block; font-size: 19px; line-height: 1; color: #aff1c6; }
+.village-sheet .home-actions { width: 100%; }
+.village-sheet #btnOutfits {
+  width: 100%;
+  min-height: 44px;
+  padding: 7px 10px;
+  border: 1px solid #91c6b8;
+  border-radius: 12px;
+  background: #244a56;
+  font-weight: 850;
+}
+#btnOutfits small { display: block; color: #d6ecdb; font-weight: 600; }
+
+/* Wildlife and companion milestones sit beside the playable route. */
+.village-creature {
+  position: absolute;
+  z-index: 0;
+  width: clamp(40px, 13vw, 60px);
+  opacity: .76;
+  aspect-ratio: 1;
+  background: url("assets/village-wildlife.webp") 0 0 / 200% 200% no-repeat;
+  filter: drop-shadow(0 4px 3px #183a4052);
+  translate: -50% -50%;
+  pointer-events: none;
+}
+.village-creature[data-creature="crocodile"] { animation: wildlife-sway 3.6s ease-in-out infinite; }
+.village-creature[data-creature="turtle"] { background-position: 100% 0; animation: wildlife-crawl 6.2s ease-in-out infinite; }
+.village-creature[data-creature="heron"] { background-position: 0 100%; animation: wildlife-look 4.2s ease-in-out infinite; }
+.village-creature[data-creature="frog"] { background-position: 100% 100%; animation: wildlife-hop 3.9s ease-in-out infinite; }
+.village-creature.riverbank-friend {
+  background-image: url("assets/riverbank-characters.webp");
+  width: clamp(33px, 10vw, 49px);
+  transform-origin: 50% 90%;
+}
+.riverbank-friend[data-creature="rabbit"] { animation: rabbit-hop 3.8s ease-in-out infinite; }
+.riverbank-friend[data-creature="fox"] { background-position: 100% 0; animation: fox-listen 3.1s ease-in-out infinite; }
+.riverbank-friend[data-creature="duck"] { background-position: 0 100%; animation: duck-step 3.2s ease-in-out infinite; }
+.riverbank-friend[data-creature="raccoon"] { background-position: 100% 100%; animation: raccoon-sway 4.1s ease-in-out infinite; }
+@keyframes rabbit-hop {
+  14% { transform: scale(1.05,.88); }
+  24% { transform: translateY(-9px) scale(.97,1.06); }
+  34% { transform: scale(1.04,.94); }
+  46% { transform: none; }
+}
+@keyframes fox-listen { 38%, 54% { transform: rotate(5deg) scaleY(.97); } }
+@keyframes duck-step {
+  20%, 39% { transform: translateY(-4px) rotate(-5deg); }
+  32%, 51% { transform: rotate(4deg); }
+}
+@keyframes raccoon-sway { 34% { transform: rotate(-7deg); } 62% { transform: rotate(6deg); } }
+.village-creature:not([data-in-view="true"]) { animation-play-state: paused; }
+@keyframes wildlife-sway { 30%, 66% { transform: rotate(-5deg) translateX(4px); } }
+@keyframes wildlife-crawl { 50% { transform: translateX(-9px) rotate(-3deg); } }
+@keyframes wildlife-look { 50% { transform: rotate(7deg) translateY(3px); } }
+@keyframes wildlife-hop { 18% { transform: translate(-6px, -9px) scaleY(1.05); } 29% { transform: translate(-7px, 0) scaleY(.92); } }
+.village-companion-unlock {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  width: min(27%, 118px);
+  min-height: 44px;
+  padding: 3px 5px 5px;
+  border: 1px solid #91a697;
+  border-radius: 8px;
+  background: #213739f2;
+  box-shadow: 0 4px 9px #1b383a8e;
+  color: #fff5de;
+  font: 750 12px/1.05 var(--ui-face);
+  text-wrap: balance;
+  transform: translate(-50%, -56%);
+}
+.village-companion-unlock .companion-sprite { width: 28px; height: 28px; }
+.village-companion-unlock small { color: #ffe0a1; font: 800 9px/1.15 var(--ui-face); }
+.village-companion-unlock.earned { border-color: #aaf5d4; }
+
+
+@media (max-width: 370px) {
+  #home .village-hud { column-gap: 6px; padding-inline: 9px; }
+  #home .village-hud .map-counter { gap: 3px; padding-inline: 4px; font-size: 12px; }
+  #mapDiamonds .diamond-token, .map-star { width: 18px; height: 18px; }
+}
+
+/* Chapter journal. The list scrolls independently of its cover and map button. */
+#chaptersBox {
+  padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+  background: #08172bd1;
+}
+#chaptersBox .chapter-journal {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  align-items: stretch;
+  width: min(100%, 438px);
+  max-height: min(720px, calc(100dvh - max(12px, env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom))));
+  gap: 0;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid #a6e8d4;
+  border-radius: 24px;
+  background: #142d40;
+  box-shadow: 0 17px 50px #060d21aa, inset 0 1px #c9f9e7;
+}
+.journal-cover {
+  position: relative;
+  padding: 20px 12px 14px;
+  color: #fff9db;
+  background:
+    linear-gradient(100deg, #193646f2, #174451ba 62%, #184d5290),
+    url("assets/village-coast.webp") 57% 51% / cover,
+    #214853;
+  border-bottom: 2px solid #95d5b8;
+}
+#chaptersBox #chaptersTitle {
+  font: 750 clamp(28px, 8.5vw, 43px)/1.05 var(--ui-face);
+  text-shadow: 0 3px #142942;
+  color: #fff6ce;
+}
+.journal-cover p {
+  margin-top: 5px;
+  color: #ddffed;
+  font-weight: 800;
+  font-size: 13px;
+}
+#chapterStrip {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  gap: 8px;
+  padding: 11px 10px;
+  scrollbar-width: thin;
+  scrollbar-color: #74abac #142d40;
+}
+#chapterStrip .chip {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  grid-template-rows: auto auto 4px;
+  align-content: center;
+  align-items: center;
+  flex: none;
+  gap: 3px 8px;
+  width: 100% !important;
+  height: auto;
+  min-height: 68px;
+  padding: 6px 7px;
+  border: 1px solid hsl(var(--chapter-tint) 42% 64% / .62);
+  border-radius: 15px;
+  background: linear-gradient(130deg, hsl(var(--chapter-tint) 39% 29%), #203348 75%);
+  box-shadow: inset 0 1px #e6fff829, 0 2px #0e2238;
+  color: #fff8e0;
+  text-align: left;
+}
+#chapterStrip .chip:active { transform: scale(.985); }
+#chapterStrip .chip.on { border-color: #ffdf80; box-shadow: inset 0 1px #fff2bc60, 0 2px #081c30; }
+#chapterStrip .chip.locked { opacity: 1; border-color: #687e97; background: linear-gradient(130deg, #374861, #243448); }
+#chapterStrip .chip:focus-visible { outline: 2px solid #b4f9f1; outline-offset: -3px; }
+.chapter-number {
+  grid-row: 1 / -1;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid hsl(var(--chapter-tint) 58% 83%);
+  border-radius: 12px;
+  background:
+    linear-gradient(hsl(var(--chapter-tint) 48% 29% / .20), #142d42a0),
+    url("assets/village-trail.webp") var(--chapter-art-x) var(--chapter-art-y) / 270% auto,
+    hsl(var(--chapter-tint) 44% 46%);
+  color: #fff9dd;
+  text-shadow: 0 2px #132c3f, 0 0 5px #142d42;
+  font: 750 27px/1 var(--ui-face);
+}
+.chapter-destination {
+  grid-column: 2;
+  overflow-wrap: anywhere;
+  font: 750 clamp(17px, 4.7vw, 22px)/1 var(--ui-face);
+}
+.chapter-range { grid-column: 2 / -1; grid-row: 2; color: #d9f1eb; font: 750 11px/1.15 var(--ui-face); }
+.chapter-status {
+  grid-column: 3;
+  grid-row: 1;
+  padding: 3px 5px;
+  border-radius: 6px;
+  background: #152c48;
+  color: #e1f9f0;
+  font: 750 10px/1.15 var(--ui-face);
+  white-space: nowrap;
+}
+.chip.on .chapter-status { background: #ffde86; color: #302423; }
+.chip.done:not(.on) .chapter-status { background: #b8f1c5; color: #184736; }
+.chapter-progress {
+  grid-column: 2 / -1;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #112b3c;
+}
+.chapter-progress i {
+  display: block;
+  width: var(--chapter-fill);
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #74e0cb, #ffda81);
+  transform-origin: left center;
+}
+.journal-footer { padding: 8px 10px 10px; border-top: 1px solid #648aa4; background: #192e43; }
+#btnCloseChapters {
+  display: flex;
+  width: 100%;
+  min-height: 45px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 10px;
+}
+#btnCloseChapters .control-icon { width: 19px; height: 19px; margin: 0; }
+#chaptersBox:not([hidden]) .chapter-journal { animation: journal-open 290ms cubic-bezier(.2,.75,.25,1) both; }
+#chaptersBox:not([hidden]) .chip.on .chapter-number { animation: journal-marker 480ms ease-out; }
+#chaptersBox:not([hidden]) .chapter-progress i { animation: journal-progress 415ms 90ms ease-out both; }
+@keyframes journal-open {
+  from { opacity: 0; transform: translateY(24px) scale(.97); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes journal-marker {
+  45% { transform: translateY(-3px) rotate(-5deg); }
+}
+@keyframes journal-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (max-height: 600px) {
+  .journal-cover { padding-block: 12px 9px; }
+  #chapterStrip { gap: 6px; padding-block: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #chaptersBox:not([hidden]) .chapter-journal,
+  #chaptersBox:not([hidden]) .chapter-number,
+  #chaptersBox:not([hidden]) .chapter-progress i { animation: none; }
+}
+
+.map-current-stop {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 44px;
+  padding: 2px 10px;
+  border: 1px solid #4d6970;
+  border-radius: 8px;
+  background: #203942;
+  color: #edf4ed;
+  font: 750 clamp(13px, 3.8vw, 16px)/1.1 var(--ui-face);
+}
+.map-current-stop span { color: #cbd6ae; }
+.map-current-stop::after { content: "›" / ""; margin-left: auto; color: #a9bdbc; font-size: 20px; }
+#home #levelGrid .lvl.current {
+  outline: 2px solid #f0d18c;
+  outline-offset: 3px;
+  z-index: 3;
+  scale: 1.07;
+  rotate: none;
+  background: #2a514f;
+  border-color: #b4d2c7;
+  box-shadow: 0 4px 10px #162923bd;
+}
+#home #levelGrid .lvl.current .stop-reward { background: #ddd1a8; color: #243439; font-weight: 850; }
+
+#levelGrid .stop-tap-cue {
+  position: absolute;
+  z-index: 1;
+  top: 44%;
+  left: 74%;
+  width: clamp(28px, 8vw, 36px);
+  aspect-ratio: 1;
+  pointer-events: none;
+  transform: rotate(-38deg);
+  transform-origin: 45% 12%;
+}
+#levelGrid .tap-cue-visible .stop-tap-cue { animation: current-stop-tap 780ms 220ms ease-in-out 3 both; }
+.stop-tap-cue svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 2px 2px #102731a0);
+}
+@keyframes current-stop-tap {
+  0%, 100% { transform: rotate(-38deg) translateY(0); }
+  42% { transform: rotate(-38deg) translateY(-6px) scale(.89); }
+}
+:is(.reduce-motion, .low-power) #levelGrid .tap-cue-visible .stop-tap-cue { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  #levelGrid .tap-cue-visible .stop-tap-cue { animation: none; }
+}
+
+#home #chapterName { color: #f7faff; }
+#home .village-world .chapter-guide { font-weight: 750; border-color: #9dc9c2; }
+#home #levelGrid .lvl.current .stop-reward { font-weight: 850; }
+#home .village-companion-unlock { font-family: var(--ui-face); }
+
+#home .chapter-brief {
+  display: grid;
+  width: min(100% - 20px, 430px);
+  margin: 5px auto 0;
+  padding: 6px 11px 0;
+  border: 1px solid #687f78;
+  border-radius: 9px;
+  background: #1c3334f5;
+}
+#home .chapter-brief :is(.chapter-guide, .chapter-prize, .map-reward) {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+  text-shadow: none;
+}
+#home .chapter-brief .chapter-guide {
+  padding: 2px 0 5px;
+  color: #ebf1ea;
+  font: 650 13px/1.3 var(--ui-face);
+}
+#home .chapter-brief .chapter-prize {
+  padding: 1px 0 5px;
+  color: #d6ddcd;
+  font: 550 12px/1.3 var(--ui-face);
+}
+#home .chapter-brief .map-reward {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 3px 0;
+  border-top: 1px solid #63766b;
+  color: #ebd8a5;
+  font: 700 12px/1.2 var(--ui-face);
+}
+#home .chapter-brief .map-reward::after {
+  content: "›" / "";
+  margin-left: auto;
+  font-size: 17px;
+}
+#home #levelGrid .lvl:not(.cleared, .current) .stop-stars { display: none; }
+#home .village-dock #btnPlay { background: #c2d6c4; border-color: #e0eadd; box-shadow: 0 2px #61796a; }
+#home .village-dock button:not(.big) { background: #263d42; border-color: #5d7775; }

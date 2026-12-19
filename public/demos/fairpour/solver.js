@@ -9,6 +9,7 @@
 
   // Why a pour is (not) allowed. Returns {ok, amount, reason}
   function checkMove(tubes, caps, i, j) {
+    if (!Number.isInteger(i) || !Number.isInteger(j) || !tubes[i] || !tubes[j]) return { ok: false, reason: 'bottle' };
     if (i === j) return { ok: false, reason: 'same' };
     const a = tubes[i], b = tubes[j];
     if (!a.length) return { ok: false, reason: 'empty' };

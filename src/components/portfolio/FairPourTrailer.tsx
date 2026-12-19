@@ -32,7 +32,7 @@ export function FairPourFeature() {
             <a className={s.install} href={FAIRPOUR_PLAY} target="_blank" rel="noopener noreferrer">
               Get it on Google Play <ArrowUpRight size={17} aria-hidden="true" />
             </a>
-            <a href="/demos/fairpour/index.html" target="_blank" rel="noopener noreferrer">
+            <a href="/demos/fairpour/index.html?v=1.0.3-4" target="_blank" rel="noopener noreferrer">
               Open full screen <ArrowUpRight size={17} aria-hidden="true" />
             </a>
           </div>
