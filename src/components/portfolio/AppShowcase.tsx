@@ -6,14 +6,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Gamepad2, Smartphone } from "lucide-react";
 import s from "./app-showcase.module.css";
-import { IpoPreview, NotaryPreview } from "./MobileAppPreviews";
+import NotaryPreview from "./NotaryPreview";
+import { IpoPreview } from "./MobileAppPreviews";
 import { IPO_SKY_PAGE, IPO_SKY_PLAY_URL } from "@/data/apps";
 
 import { FairPourPreview, fairPourUrl } from "./FairPourPreview";
 
 const apps = [
   { id: "ipo", name: "IPO Sky", category: "Finance", copy: "Browse a sample IPO calendar, see a company’s issue details, and save it to your watchlist." },
-  { id: "notary", name: "AttestBook", category: "Business", copy: "Walk through an example notarial act and see how it appears in a digital journal." },
+  { id: "notary", name: "AttestBook", category: "Business", copy: "Explore a notary’s dashboard, record an appointment and search the journal using sample data." },
   { id: "game", name: "FairPour", category: "Puzzle game", copy: "Try FairPour in your browser or play all 500 puzzles offline on Android. Pour matching colors into the same bottle, one move at a time." },
 ] as const;
 type AppId = typeof apps[number]["id"];

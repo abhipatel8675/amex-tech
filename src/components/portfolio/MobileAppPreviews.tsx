@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import { ArrowLeft, BarChart3, Bell, Bookmark, CalendarDays, ChartNoAxesColumn, CircleDollarSign, Rocket, Search, Settings, SlidersHorizontal, TrendingUp } from "lucide-react";
 import s from "./mobile-app-previews.module.css";
@@ -130,107 +130,6 @@ export function IpoPreview() {
           <button key={name} type="button" aria-pressed={section === name} onClick={() => show(name)}><Icon size={21} aria-hidden="true" />{name}</button>
         ))}
       </nav>
-    </section>
-  );
-}
-
-const acts = ["Acknowledgment", "Jurat", "Oath / affirmation", "Copy certification", "Other"] as const;
-type Act = typeof acts[number];
-type JournalEntry = { seq: number; signer: string; act: Act; document: string; when: string; fee: number };
-const initialEntries: JournalEntry[] = [
-  { seq: 2, signer: "Sample Signer B", act: "Jurat", document: "Affidavit", when: "Jan 14, 2027, 10:30 AM", fee: 10 },
-  { seq: 1, signer: "Sample Signer A", act: "Acknowledgment", document: "Deed of Trust", when: "Jan 12, 2027, 2:15 PM", fee: 15 },
-];
-const feeLabel = (fee: number) => `$${fee.toFixed(2)}`;
-
-export function NotaryPreview() {
-  const searchId = useId();
-  const [page, setPage] = useState<"Journal" | "Mileage" | "Settings" | "New entry" | "Entry details">("Journal");
-  const [search, setSearch] = useState("");
-  const [act, setAct] = useState<Act>(acts[0]);
-  const [entries, setEntries] = useState(initialEntries);
-  const [entry, setEntry] = useState<JournalEntry | null>(null);
-  const [signed, setSigned] = useState(false);
-  const [sampleTrip, setSampleTrip] = useState(false);
-  const filtered = entries.filter(({ signer, document }) => `${signer} ${document}`.toLowerCase().includes(search.toLowerCase().trim()));
-
-  function openNewEntry() {
-    setAct(acts[0]);
-    setSigned(false);
-    setPage("New entry");
-  }
-
-  function save() {
-    setEntries((items) => [{ seq: items[0].seq + 1, signer: "Example Signer", act, document: "Sample Document", when: "Jan 15, 2027, 11:00 AM", fee: 15 }, ...items].slice(0, 8));
-    setPage("Journal");
-    setSearch("");
-  }
-
-  return (
-    <section className={`${s.workspace} ${s.notary}`} aria-label="AttestBook sample app">
-      <header className={s.bar}>
-        {(page === "New entry" || page === "Entry details") && <button className={s.iconButton} type="button" aria-label="Back to journal" onClick={() => setPage("Journal")}><ArrowLeft size={21} aria-hidden="true" /></button>}
-        <strong>{page}</strong>
-      </header>
-      <div key={page} className={s.body} tabIndex={0} aria-label="AttestBook screen content">
-        <p className={s.sample}>Practice journal · Sample entries</p>
-        {page === "Journal" && (
-          <>
-            <p className={s.muted}>This month: {feeLabel(entries.reduce((total, item) => total + item.fee, 0))} in fees</p>
-            <button className={s.primary} type="button" onClick={openNewEntry}>New entry</button>
-            <label className={s.label} htmlFor={searchId}>Search signer or document</label>
-            <input className={s.fieldInput} id={searchId} type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
-            {filtered.map((item) => (
-              <button type="button" className={s.notaryCard} key={item.seq} onClick={() => { setEntry(item); setPage("Entry details"); }}>
-                <strong>#{item.seq} · {item.signer}</strong>
-                <span className={s.muted}>{item.act} · {item.document}</span>
-                <span className={s.muted}>{item.when} · {feeLabel(item.fee)}</span>
-              </button>
-            ))}
-            {filtered.length === 0 && <p className={s.muted}>No entries match this search.</p>}
-          </>
-        )}
-        {page === "New entry" && (
-          <>
-            <div className={s.chips} role="group" aria-label="Notarial act">
-              <p className={s.label}>Notarial act</p>
-              {acts.map((item) => <button key={item} type="button" aria-pressed={act === item} onClick={() => setAct(item)}>{item}</button>)}
-            </div>
-            <label className={s.label}>Document title<input className={s.fieldInput} value="Sample Document" readOnly /></label>
-            <label className={s.label}>Signer first name<input className={s.fieldInput} value="Example" readOnly /></label>
-            <label className={s.label}>Signer last name<input className={s.fieldInput} value="Signer" readOnly /></label>
-            <button className={s.secondary} type="button" onClick={() => setSigned(!signed)}>{signed ? "Sample signature captured" : "Capture sample signature"}</button>
-            <button className={s.primary} type="button" disabled={!signed} onClick={save}>Save entry</button>
-          </>
-        )}
-        {page === "Entry details" && entry && (
-          <article className={s.notaryCard}>
-            <h3>#{entry.seq} · {entry.signer}</h3>
-            <p>{entry.act} · {entry.document}</p>
-            <p className={s.muted}>{entry.when} · {feeLabel(entry.fee)}</p>
-          </article>
-        )}
-        {page === "Mileage" && (
-          <>
-            <div className={s.notaryCard}><strong>{sampleTrip ? "8.0" : "0.0"} miles</strong><span className={s.muted}>Logged in 2027</span></div>
-            <button className={s.primary} type="button" disabled={sampleTrip} onClick={() => setSampleTrip(true)}>Add sample trip</button>
-            {sampleTrip && <div className={s.notaryCard}><strong>8.0 mi · Jan 15, 2027</strong><span className={s.muted}>Sample office → Example signing</span></div>}
-          </>
-        )}
-        {page === "Settings" && (
-          <div className={s.notaryCard}>
-            <strong>AttestBook</strong>
-            <p className={s.muted}>This practice journal uses fictional data. Your entries stay in this browser session.</p>
-          </div>
-        )}
-      </div>
-      {page !== "New entry" && page !== "Entry details" && (
-        <nav className={s.bottom} aria-label="AttestBook navigation">
-          {(["Journal", "Mileage", "Settings"] as const).map((item) => (
-            <button type="button" key={item} aria-pressed={page === item} onClick={() => setPage(item)}>{item}</button>
-          ))}
-        </nav>
-      )}
     </section>
   );
 }

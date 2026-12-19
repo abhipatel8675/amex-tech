@@ -1,4 +1,4 @@
-import { NotaryPreview } from "@/components/portfolio/MobileAppPreviews";
+import NotaryPreview from "@/components/portfolio/NotaryPreview";
 import phone from "@/components/portfolio/app-showcase.module.css";
 import agencyStyles from "@/components/agency/agency.module.css";
 import type { Metadata } from "next";
@@ -115,7 +115,7 @@ export default async function ServiceDetailPage({ params }: Props) {
               </div>
               {showAttestBook ? (
                 <figure className={deck.attest}>
-                  <figcaption><strong>AttestBook</strong>Interactive demo</figcaption>
+                  <figcaption><strong>AttestBook</strong>Preview · Sample data</figcaption>
                   <div className={phone.phone}>
                     <div className={phone.phoneTop} aria-hidden="true"><span /></div>
                     <div className={`${phone.screen} ${deck.journalScreen}`}><NotaryPreview /></div>

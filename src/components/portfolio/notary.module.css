@@ -1,0 +1,67 @@
+.app {
+  --ink: #052453;
+  --line: #dde3ee;
+  --gold: #c9a24a;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #f6f8fc;
+  color: #0f1b33;
+  font: 500 13px/1.35 system-ui, sans-serif;
+  text-align: left;
+  container-type: inline-size;
+}
+.app button { cursor: pointer; color: var(--ink); font-weight: 650; }
+.app button:disabled { opacity: .5; cursor: default; }
+.app :focus-visible { outline: 2px solid #a9801f; outline-offset: -2px; }
+.app :is(header,nav,footer) { display:flex; flex:none; align-items:center; background:white; }
+.app header { padding: 10px 14px; gap: 8px; font-size: 18px; font-weight: 750; }
+.app header img { margin-left:auto; }
+.app header button { padding: 6px; }
+.brand { font: 17px Georgia, serif; letter-spacing: .2em; }
+.brand span { color: #a9801f; }
+.body { flex: 1; overflow: auto; padding: 12px; scrollbar-width: thin; }
+.body > * + * { margin-top: 10px; }
+.body small { display: block; color: #4a5872; font-size: 11px; font-weight: 500; }
+.hero { background: var(--ink); border-radius: 15px; color:#d8e2f4; padding: 14px; }
+.hero strong { display:block; font-size: 23px; color:white; }
+.row,.line,.label { display:flex; align-items:center; justify-content:space-between; gap: 5px; }
+.line { padding-top:9px; margin-top:9px; border-top:1px solid var(--line); flex-wrap:wrap; }
+.hero .line { border-color:#ffffff26; color:white; }
+.hero small { font-size:10px; color:#cbd7ee; }
+.app em,.tags span { display:inline-flex; align-items:center; gap: 5px; border-radius: 20px; padding: 3px 7px; color:#067647; background:#dcfae6; font:700 10px/1.4 system-ui,sans-serif; }
+.tags { display:flex; gap:5px; margin-top:6px; }
+.tags span { color:var(--ink); background:#e8edf6; }
+.app .gold { display:flex; align-items:center; justify-content:center; gap:6px; width:100%; min-height:44px; background:var(--gold); border-radius:10px; font-weight:750; }
+.label { text-transform:uppercase; letter-spacing:.09em; color:#4a5872; font-size:10px; font-weight:750; margin-top: 14px; }
+.label button { text-decoration:underline; text-transform:none; letter-spacing:normal; font-size:12px; padding:4px; }
+.stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+.app .card,.stats > div { display:block; width:100%; background:white; border:1px solid var(--line); border-radius:12px; padding:11px; text-align:left; box-shadow:0 1px 2px #0f1b3307; overflow-wrap:anywhere; }
+.card b { display:block; }
+.card h3 { font-size:16px; margin:10px 0; }
+.stats > div { padding:9px 7px; font-size:16px; font-weight:750; }
+.stats svg { width:16px; height:16px; color:#a9801f; margin-bottom:5px; }
+.stats small { font-size:10px; margin-top:3px; }
+.app nav,.app footer { border-top:1px solid var(--line); }
+.app nav button { display:grid; justify-items:center; gap:3px; flex:1; padding:9px 0; font-size:10px; color:#4a5872; }
+.app nav button[aria-pressed=true] { color:var(--ink); font-weight:800; }
+.app nav button[aria-pressed=true] svg { fill:var(--ink); stroke:#fff; stroke-width:1.3; }
+.app label { display:block; font-weight:650; }
+.app input { width:100%; display:block; margin-top:6px; background:white; padding:10px; border:1px solid var(--line); border-radius:10px; font-size:16px; }
+.choices { display:flex; flex-wrap:wrap; gap:5px; }
+.choices button { border:1px solid var(--line); background:white; padding:8px; border-radius:22px; font-size:11px; }
+.choices button[aria-pressed=true] { background:var(--ink); color:white; }
+.progress,.chart { display:flex; gap:4px; text-align:center; font-size:10px; color:#4a5872; }
+.progress span { flex:1; border-top:4px solid var(--line); padding-top:5px; }
+.progress span[data-active=true] { border-color:var(--gold); color:var(--ink); }
+.chart span { flex:1; }
+.chart span::before { content:""; display:block; height:68px; border-radius:4px; margin:10px 0 4px; background:linear-gradient(transparent 96%,var(--ink) 96%); }
+.chart span:last-child::before { background:var(--gold); }
+.app footer { padding:10px; gap:10px; }
+.app footer button:first-child { padding:10px 15px; border:1px solid var(--ink); border-radius:10px; }
+@container (max-width:300px) {
+  .body { padding:8px; }
+  .stats > div { font-size:14px; padding:7px 4px; }
+  .label { letter-spacing:0; }
+  .hero { padding:10px; }
+}
