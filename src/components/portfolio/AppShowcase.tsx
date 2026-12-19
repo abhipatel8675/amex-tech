@@ -4,33 +4,19 @@ import { useState, useSyncExternalStore } from "react";
 import { FAIRPOUR_PLAY, FairPourTrailer } from "./FairPourTrailer";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Gamepad2, Play, Smartphone } from "lucide-react";
+import { ArrowUpRight, Gamepad2, Smartphone } from "lucide-react";
 import s from "./app-showcase.module.css";
 import { IpoPreview, NotaryPreview } from "./MobileAppPreviews";
 import { IPO_SKY_PAGE, IPO_SKY_PLAY_URL } from "@/data/apps";
 
-const fairPourUrl = "/demos/fairpour/index.html";
+import { FairPourPreview, fairPourUrl } from "./FairPourPreview";
+
 const apps = [
   { id: "ipo", name: "IPO Sky", category: "Finance", copy: "Browse a sample IPO calendar, see a company’s issue details, and save it to your watchlist." },
   { id: "notary", name: "AttestBook", category: "Business", copy: "Walk through an example notarial act and see how it appears in a digital journal." },
   { id: "game", name: "FairPour", category: "Puzzle game", copy: "Try FairPour in your browser or play all 500 puzzles offline on Android. Pour matching colors into the same bottle, one move at a time." },
 ] as const;
 type AppId = typeof apps[number]["id"];
-
-function FairPourPreview() {
-  const [playing, setPlaying] = useState(false);
-  if (playing) {
-    return <iframe className={s.gameFrame} title="Play FairPour inside the phone" src={fairPourUrl} sandbox="allow-scripts" />;
-  }
-  return (
-    <div className={s.gamePoster}>
-      <Image src="/images/app-showcase/fairpour-game.webp" fill sizes="350px" alt="FairPour gameplay with colored bottles and an animated companion" />
-      <button type="button" onClick={() => setPlaying(true)} className={s.play}>
-        <Play size={18} aria-hidden="true" /> Play FairPour
-      </button>
-    </div>
-  );
-}
 
 function subscribeToHashChange(notify: () => void) {
   window.addEventListener("hashchange", notify);

@@ -1,3 +1,4 @@
+import { FairPourPreview } from "./FairPourPreview";
 import { ArrowUpRight } from "lucide-react";
 import s from "./app-showcase.module.css";
 
@@ -31,8 +32,15 @@ export function FairPourFeature() {
             <a className={s.install} href={FAIRPOUR_PLAY} target="_blank" rel="noopener noreferrer">
               Get it on Google Play <ArrowUpRight size={17} aria-hidden="true" />
             </a>
-            <a href="#fairpour">Play in browser <span aria-hidden="true">↓</span></a>
+            <a href="/demos/fairpour/index.html" target="_blank" rel="noopener noreferrer">
+              Open full screen <ArrowUpRight size={17} aria-hidden="true" />
+            </a>
           </div>
+        </div>
+        <div className={s.phone} role="group" aria-label="FairPour phone demo">
+          <div className={s.phoneTop} aria-hidden="true"><span /></div>
+          <div className={s.screen}><FairPourPreview /></div>
+          <div className={s.phoneBottom} aria-hidden="true"><span /></div>
         </div>
         <FairPourTrailer />
       </div>

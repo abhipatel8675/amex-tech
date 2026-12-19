@@ -65,15 +65,28 @@
   padding: clamp(2.75rem, 5vw, 5rem) 0;
   scroll-margin-top: 5rem;
 }
-.featureInner { width: min(1140px, calc(100% - 3rem)); margin-inline: auto; }
-.featureHeader { display: flex; flex-wrap: wrap; gap: 1.25rem; align-items: end; justify-content: space-between; }
+.featureInner {
+  width: min(1180px, calc(100% - 3rem));
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 32%);
+  grid-template-areas: "intro device" "film device";
+  column-gap: clamp(2rem, 5vw, 5rem);
+  align-items: center;
+}
+.feature .phone { align-self: center; }
+.feature .screen { height: auto; aspect-ratio: 9 / 16; }
+.feature .gamePoster { padding-bottom: 18%; }
+.feature .play:focus-visible { outline: 3px solid white; outline-offset: 4px; }
+.featureHeader { grid-area: intro; align-self: end; display: flex; flex-wrap: wrap; gap: 1.25rem; align-items: end; justify-content: space-between; }
 .featureHeader h2 { font-size: clamp(3rem, 5vw, 5rem); line-height: 1; letter-spacing: -.055em; font-weight: 680; margin: .55rem 0 .75rem; }
 .featureHeader p:last-child { color: #d6e5e2; }
-.feature .trailer { max-width: none; margin-top: clamp(1.25rem, 2.5vw, 2rem); }
+.feature .trailer { grid-area: film; align-self: start; max-width: none; margin-top: clamp(1.25rem, 2.5vw, 2rem); }
 .feature video { border-radius: clamp(.75rem, 1.5vw, 1.4rem); }
 .feature figcaption { margin-top: .85rem; font-size: .95rem; }
 .feature a:focus-visible { outline: 3px solid #f4d394; outline-offset: 4px; }
 @media (max-width: 760px) {
-  .featureInner { width: calc(100% - 2rem); }
+  .featureInner { width: calc(100% - 2rem); grid-template-columns: minmax(0, 1fr); grid-template-areas: "intro" "device" "film"; row-gap: 1.75rem; }
+  .feature .trailer { margin-top: 0; }
   .feature figcaption { font-size: .8rem; }
 }
