@@ -29,14 +29,6 @@
   animation: backdrop-in 1100ms ease-out both;
 }
 .heroCopy { text-align: center; min-width: 0; }
-.heroKicker {
-  color: #e4c58c;
-  font-size: .76rem;
-  font-weight: 650;
-  letter-spacing: .16em;
-  text-transform: uppercase;
-}
-.heroCopy .heroKicker { display: inline-flex; align-items: center; gap: .55rem; }
 .heroCopy h1 {
   font-size: clamp(3rem, 7.3vw, 6.5rem);
   line-height: 1.06;
@@ -93,14 +85,6 @@
 @media (forced-colors: active) {
   .heroCopy h1 em { color: CanvasText; filter: none; }
 }
-.heroIntro {
-  text-wrap: balance;
-  max-width: 42rem;
-  color: #ded7cb;
-  font-size: clamp(1rem, 1.4vw, 1.175rem);
-  line-height: 1.6;
-}
-.heroIntro { margin: 1.45rem auto 0; animation: rise 720ms 225ms cubic-bezier(.22, 1, .36, 1) both; }
 .heroActions {
   display: flex;
   justify-content: center;
@@ -406,12 +390,10 @@
 @media (max-width: 700px) {
   .heroStage { padding: 2.35rem .8rem 1rem; }
   .heroCopy h1 { font-size: min(9.2vw, 4.4rem); letter-spacing: -.035em; }
-  .heroCopy .heroKicker { font-size: .64rem; letter-spacing: .1em; gap: .3rem; }
   .heroServices { margin-top: 1.6rem; padding-top: .65rem; gap: 0 .25rem; }
   .capability { font-size: .8rem; gap: .35rem; padding-inline: .3rem; }
   .capability svg { width: 15px; }
   .hero { padding-top: 5.4rem; }
-  .heroIntro { margin-top: .9rem; }
   .heroActions { margin-top: 1.2rem; }
   .heroActions a { min-height: 46px; }
 }
@@ -419,13 +401,12 @@
   .heroServices { display: grid; grid-template-columns: 1fr 1fr; gap: .3rem; }
   .capability { flex-direction: column; gap: .25rem; font-size: .75rem; padding: .35rem 0; text-align: center; }
   .capability:last-child { grid-column: span 2; }
-  .heroCopy .heroKicker { font-size: min(.62rem, 2.7vw); }
 }
 @media (max-width: 390px) {
   .heroActions { display: grid; grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .heroCopy h1 span, .heroIntro, .heroActions, .heroStage::before, .capability { animation: none; }
+  .heroCopy h1 span, .heroActions, .heroStage::before, .capability { animation: none; }
   .projectImage img, .serviceCard, .projectLink { transition: none; }
   .projectLink:hover img, .projectLink:focus-visible img { transform: none; }
 }

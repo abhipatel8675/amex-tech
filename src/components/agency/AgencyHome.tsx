@@ -46,14 +46,10 @@ export default function AgencyHome() {
       <section className={launch.hero}>
         <div className={`${s.wrap} ${launch.heroStage}`}>
           <div className={launch.heroCopy}>
-            <p className={launch.heroKicker}><Sparkles size={14} aria-hidden="true" /> Software development in Ahmedabad</p>
             <h1>
               <span>Build what&apos;s next.</span>
               <span>Make it <em>work.</em></span>
             </h1>
-            <p className={launch.heroIntro}>
-              Our Ahmedabad team builds websites, mobile apps and AI tools for businesses in India and worldwide. Tell us what you need for a written quote.
-            </p>
             <div className={launch.heroActions}>
               <Link className={launch.goldButton} href="#start-project">
                 Get a free quote <ArrowRight size={18} aria-hidden="true" />
