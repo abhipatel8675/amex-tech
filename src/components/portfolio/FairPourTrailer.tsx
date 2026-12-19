@@ -23,7 +23,7 @@ export function FairPourFeature() {
       <div className={s.featureInner}>
         <div className={s.featureHeader}>
           <div>
-            <p className={s.kicker}>Featured game · Android</p>
+            <p className={s.kicker}>Our Own Product</p>
             <h2 id="fairpour-heading">FairPour</h2>
             <p>Sort colors across 500 offline puzzles. No ads, unlimited undo.</p>
           </div>
