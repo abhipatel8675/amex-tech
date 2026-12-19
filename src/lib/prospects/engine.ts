@@ -78,6 +78,29 @@ async function logRun(db: SupabaseClient, row: Record<string, unknown>) {
   if (error) console.error("prospect_runs:", error.message);
 }
 
+async function finishRun(db:SupabaseClient,s:ProspectSettings,source:"x"|"linkedin",id:string,state:Awaited<ReturnType<typeof collectApifyRun>>){
+  const posts=state.items.map(item=>normalizeApifyItem(source,item)).filter((p):p is RawPost=>p!==null && (source!=="linkedin" || Boolean(p.posted_at && Date.parse(p.posted_at)<=Date.now()+60000)));
+  const kept=state.status==="done"?await storePosts(db,posts,s,source==="linkedin"?24:48):0;
+  const cost=Math.max(state.usageUsd,state.items.length*s[source].pricePerItem);
+  const {error}=await db.from("prospect_runs").update({status:state.status,found:state.items.length,kept,cost_usd:cost,error:state.error??null}).eq("id",id).eq("status","running");
+  if(error)throw error;
+  return kept;
+}
+
+// The notification is a wake-up only. Read data from the recorded run using server credentials.
+export async function linkedInFinished(db:SupabaseClient,runId:string){
+  if(!apifyEnabled("linkedin"))return;
+  const {data,error}=await db.from("prospect_runs").select("id,status").eq("source","linkedin").eq("apify_run_id",runId).maybeSingle();
+  if(error)throw error;
+  if(!data || data.status!=="running")return;
+  const s=await loadSettings(db);
+  if(!s.linkedin.enabled)return;
+  const state=await collectApifyRun(runId);
+  if(state.status==="running")return;
+  const kept=await finishRun(db,s,"linkedin",data.id,state);
+  if(kept)await classifyPending(db,s,Date.now()+20000,"linkedin");
+}
+
 // One scheduler tick (called every few minutes by the Cloudflare Worker cron).
 export async function tick(db: SupabaseClient, deadline: number): Promise<{ runs: RunLog[]; classified: number; housekeeping: Record<string, number> }> {
   const s = await loadSettings(db);
@@ -96,13 +119,10 @@ export async function tick(db: SupabaseClient, deadline: number): Promise<{ runs
         if (Date.now() - new Date(r.created_at).getTime() > 3600000) await db.from("prospect_runs").update({ status: "failed", error: "Timed out waiting for Apify" }).eq("id", r.id);
         continue;
       }
-      const posts = state.items.map((i) => normalizeApifyItem(source, i)).filter((p): p is RawPost => p !== null);
-      const kept = state.status === "done" ? await storePosts(db, posts, s) : 0;
-      const cost = Math.max(state.usageUsd, state.items.length * s[source].pricePerItem);
-      await db.from("prospect_runs").update({ status: state.status, found: state.items.length, kept, cost_usd: cost, error: state.error ?? null }).eq("id", r.id);
+      const kept=await finishRun(db,s,source,r.id,state);
       runs.push({ source, result: `collected ${state.items.length} → ${kept} new` });
     } catch (err) {
-      await db.from("prospect_runs").update({ status: "failed", error: err instanceof Error ? err.message : String(err) }).eq("id", r.id);
+      await db.from("prospect_runs").update({ status: "failed", error: err instanceof Error ? err.message : String(err) }).eq("id", r.id).eq("status","running");
     }
   }
 
@@ -173,14 +193,13 @@ export async function tick(db: SupabaseClient, deadline: number): Promise<{ runs
   return { runs, classified, housekeeping };
 }
 
-export async function classifyPending(db: SupabaseClient, s: ProspectSettings, deadline: number): Promise<number> {
+export async function classifyPending(db: SupabaseClient, s: ProspectSettings, deadline: number, onlyPlatform?:"linkedin"): Promise<number> {
   if (!aiConfigured()) return 0;
   let done = 0;
   while (Date.now() < deadline - 8000) {
-    const { data } = await db
-      .from("prospects")
-      .select("*")
-      .eq("status", "pending_ai")
+    const query=db.from("prospects").select("*").eq("status","pending_ai");
+    if(onlyPlatform)query.eq("platform",onlyPlatform);
+    const { data } = await query
       .lt("ai_attempts", 3)
       .order("created_at", { ascending: false })
       .limit(3);

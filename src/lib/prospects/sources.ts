@@ -152,12 +152,15 @@ export async function verifyApify(){
   }catch{return "Verification unavailable";}
 }
 
-export function apifyInput(source: "x" | "linkedin", s: ProspectSettings): Record<string, unknown> {
+export function apifyInput(source: "x" | "linkedin", s: ProspectSettings, now=Date.now()): Record<string, unknown> {
   if (source === "x") {
     const since = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
     return { searchTerms: [`${s.x.query} since:${since}`], sort: "Latest", maxItems: s.x.maxItems, tweetLanguage: "en" };
   }
-  return { searchQueries: s.linkedin.queries, maxPosts: s.linkedin.maxPosts, postedLimit: "24h", sortBy: "date" };
+  const queries=s.linkedin.queries.map(q=>q.trim()).filter(Boolean);
+  if(!queries.length || !Number.isInteger(s.linkedin.maxPosts) || s.linkedin.maxPosts<1)throw Error("Check LinkedIn search settings");
+  const slot=Math.floor(now/(Math.max(30,s.linkedin.everyMin)*60000));
+  return { searchQueries: [queries[slot%queries.length]], maxPosts: s.linkedin.maxPosts, postedLimit: "24h", sortBy: "date" };
 }
 
 export async function startApifyRun(source:"x"|"linkedin", actor: string, input: Record<string, unknown>): Promise<string> {
@@ -178,12 +181,14 @@ export type ApifyRunState = { status: "running" | "done" | "failed"; items: Reco
 
 export async function collectApifyRun(runId: string): Promise<ApifyRunState> {
   const run = await fetch(`${APIFY}/actor-runs/${runId}`, { headers:apifyHeaders(), cache:"no-store", signal: AbortSignal.timeout(10000) }).then((r) => r.json());
-  const d = run.data ?? {};
+  if(!run.data?.status)throw Error("Apify run unavailable");
+  const d = run.data;
   if (["READY", "RUNNING"].includes(d.status)) return { status: "running", items: [], usageUsd: 0 };
   const usageUsd = Number(d.usageTotalUsd) || 0;
   if (d.status !== "SUCCEEDED") return { status: "failed", items: [], usageUsd, error: `Apify run ${d.status ?? "unknown"}` };
   const items = await fetch(`${APIFY}/datasets/${d.defaultDatasetId}/items?clean=true&format=json`, { headers:apifyHeaders(), cache:"no-store", signal: AbortSignal.timeout(15000) }).then((r) => r.json());
-  return { status: "done", items: Array.isArray(items) ? items : [], usageUsd };
+  if(!Array.isArray(items))throw Error("Apify dataset unavailable");
+  return { status: "done", items, usageUsd };
 }
 
 // Actors name their fields differently; read whichever is present so another
@@ -203,9 +208,16 @@ const toIso = (v: unknown): string | null => {
 };
 
 export function normalizeApifyItem(platform: "x" | "linkedin", o: Record<string, unknown>): RawPost | null {
-  const url = str(pick(o, platform === "x" ? ["url", "twitterUrl", "tweetUrl"] : ["linkedinUrl", "url", "postUrl", "shareUrl"]));
+  let url = str(pick(o, platform === "x" ? ["url", "twitterUrl", "tweetUrl"] : ["linkedinUrl", "url", "postUrl", "shareUrl"]));
   const body = str(pick(o, ["fullText", "text", "content", "postText", "commentary"]));
   if (!url || !body) return null;
+  if(platform==="linkedin"){
+    try{
+      const post=new URL(url);
+      if(post.protocol!=="https:"||!/(^|\.)linkedin\.com$/i.test(post.hostname)||!/^\/(posts|feed\/update)\//.test(post.pathname))return null;
+      url="https://www.linkedin.com"+post.pathname.replace(/\/$/,"");
+    }catch{return null;}
+  }
   const handle = str(pick(o, ["author.userName", "author.username", "author.screen_name", "user.screen_name"]));
   const name = str(pick(o, ["author.name", "author.fullName", "authorName", "author.firstName", "user.name"]));
   return {

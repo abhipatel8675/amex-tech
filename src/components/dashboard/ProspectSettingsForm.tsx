@@ -117,7 +117,7 @@ export default function ProspectSettingsForm({ settings: s, keys }: { settings: 
             <Field label="Check every (minutes)"><input name="li_every" type="number" min={30} defaultValue={s.linkedin.everyMin} className={inputCls} /></Field>
             <Field label="Posts per check"><input name="li_max" type="number" min={5} defaultValue={s.linkedin.maxPosts} className={inputCls} /></Field>
           </div>
-          <Field label="Searches (one per line)"><textarea name="li_queries" rows={3} defaultValue={s.linkedin.queries.join("\n")} className={inputCls} /></Field>
+          <Field label="Searches (one per line)" hint="After authorization, each check runs one query in rotation and looks back 24 hours."><textarea name="li_queries" rows={9} defaultValue={s.linkedin.queries.join("\n")} className={inputCls} /></Field>
         </section>
 
         <section className={card}>

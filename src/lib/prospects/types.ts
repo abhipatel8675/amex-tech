@@ -149,7 +149,12 @@ export const DEFAULT_SETTINGS: ProspectSettings = {
     hoursPT: [7, 19],
     weekdaysOnly: true,
     actor: "harvestapi~linkedin-post-search",
-    queries: ["looking for a developer", "need a web developer"],
+    queries: [
+      '("looking for" OR hiring OR seeking OR need) AND ("web developer" OR "website developer" OR "web app" OR "web application" OR "software developer" OR "a developer")',
+      '("looking for" OR hiring OR seeking OR need) AND ("app developer" OR "mobile app" OR Flutter OR Android OR iOS)',
+      '("looking for" OR hiring OR seeking OR need) AND (GoHighLevel OR "Go High Level" OR GHL OR "AI agent" OR chatbot OR automation)',
+      '("looking for" OR hiring OR seeking OR need) AND ("graphic designer" OR "graphics designer" OR "social media" OR "performance marketing" OR "media buyer" OR "paid media" OR "Google Ads" OR "Meta Ads" OR SEO OR "email marketing")',
+    ],
     maxPosts: 10,
     pricePerItem: 0.002,
   },
@@ -184,7 +189,11 @@ export function mergeSettings(stored: unknown): ProspectSettings {
     if (sv === undefined || sv === null) continue;
     out[k] = v && typeof v === "object" && !Array.isArray(v) && typeof sv === "object" && !Array.isArray(sv) ? { ...v, ...sv } : sv;
   }
-  return out as ProspectSettings;
+  const settings=out as ProspectSettings;
+  if(JSON.stringify(settings.linkedin.queries)===JSON.stringify(["looking for a developer","need a web developer"])){
+    settings.linkedin={...settings.linkedin,queries:[...DEFAULT_SETTINGS.linkedin.queries]};
+  }
+  return settings;
 }
 
 export function platformFromUrl(url: string): Platform {
