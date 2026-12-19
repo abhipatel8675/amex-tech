@@ -26,7 +26,7 @@ const VIEWS: { id: FeedView; label: string }[] = [
   { id: "replied", label: "Replied" },
   { id: "skipped", label: "Skipped / closed" },
 ];
-const AGES = [{ h: 1, label: "1h" }, { h: 2, label: "2h" }, { h: 6, label: "6h" }, { h: 24, label: "24h" }, { h: 72, label: "3 days" }, { h: 168, label: "7 days" }];
+const AGES = [{ h: 1, label: "1h" }, { h: 2, label: "2h" }, { h: 6, label: "6h" }, { h: 24, label: "24h" }, { h: 72, label: "3 days" }, { h: 168, label: "7 days" }, { h: 744, label: "31 days" }];
 
 const inputCls = "bg-white border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-[#B8860B]/50";
 
@@ -433,6 +433,9 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
     return (!service || analyzeRequest([p.title,p.body].join("\n")).service===service) && (wording.find(([name])=>name===kind)?.[1].test(text)??true) && term.trim().toLowerCase().split(/\s+/).every(word=>text.toLowerCase().includes(word));
   });
   if (recent && (q.view==="new"||q.view==="shortlist")) visible.sort((a,b)=>(b.posted_at?Date.parse(b.posted_at):0)-(a.posted_at?Date.parse(a.posted_at):0)||Date.parse(b.created_at)-Date.parse(a.created_at));
+  const selection=q.platform;
+  const access=selection==="all"?undefined:stats?.availability?.[selection];
+  const lastCheck=stats?.lastRuns.find(run=>run.source===(selection==="jobboard"?"jobs":selection));
   const capLine = stats
     ? (["reddit", "x", "linkedin", "hn", "bluesky", "jobboard"] as Platform[])
         .filter((p) => stats.caps[p])
@@ -536,7 +539,8 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
           const platform=e.target.value as FeedQuery["platform"];
           setArea("all");setService("");setAudience("");setTerm("");setKind("");setJobSource("");setItems([]);setLoaded(false);
           setQ({...q,jobSource:"",platform,view:q.view==="shortlist"&&platform!=="linkedin"&&platform!=="all"?"new":q.view,
-            minScore:["craigslist","linkedin"].includes(platform)?0:q.minScore,maxAgeHours:["craigslist","linkedin"].includes(platform)?0:["craigslist","linkedin"].includes(q.platform)?24:q.maxAgeHours});
+            minScore:["craigslist","linkedin","hn"].includes(platform)?0:q.minScore,
+            maxAgeHours:platform==="hn"?744:["craigslist","linkedin"].includes(platform)?0:["craigslist","linkedin","hn"].includes(q.platform)?24:q.maxAgeHours});
         }} className={inputCls} aria-label="Platform">
           <option value="all">All platforms</option>
           <option value="freelancer">Freelancer.com · Live projects</option>
@@ -634,8 +638,13 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
           })}>Save bookmarks</button><p role="status">{clNotice}</p>
         </details>
       </aside>}
+      {access && q.view==="new" && <div className="mb-3 flex flex-wrap items-center gap-2 rounded-lg border bg-white p-3 text-sm">
+        <strong>Automatic search · {access}</strong>
+        {access!=="Enabled" ? <span>Only saved requests appear here.</span> : lastCheck && <span>{lastCheck.status==="failed"?"Last check failed":lastCheck.status==="running"?"Checking":"Last checked"} {ago(lastCheck.created_at)}{lastCheck.status==="done"?" · "+lastCheck.kept+" new":""}</span>}
+        {selection==="hn" && <span>Monthly Who is hiring? thread · contract, consulting and part-time work</span>}
+        <a href="/dashboard/sales/sources" className="ml-auto underline">Source details</a>
+      </div>}
       {q.platform==="linkedin" && (q.view==="new" || q.view==="shortlist") && <LinkedInSearch/>}
-      {q.view==="new" && ["x","reddit"].includes(q.platform) && <p className="mb-4 text-sm">Showing saved requests with these filters. <a className="underline" href="/dashboard/sales/sources">Check automatic search status</a> or choose All dates to include undated links.</p>}
       {error && <p className="mb-4 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg p-3">{error}</p>}
 
       <div className="space-y-3">
@@ -644,7 +653,7 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
         ))}
         {loaded && !visible.length && !error && (
           <p className="text-sm text-slate-500 bg-white border border-dashed border-slate-300 rounded-xl p-8 text-center">
-            {q.platform === "craigslist" ? "No saved Craigslist records match these filters." : q.platform==="linkedin" && q.view==="new" ? "No saved LinkedIn requests match. Clear filters or check Sent and Skipped for previously handled posts." : q.view === "new" ? "No matches here yet. Try a different service or a wider time range." : "Nothing here yet."}
+            {q.platform === "craigslist" ? "No saved Craigslist records match these filters." : q.platform==="linkedin" && q.view==="new" ? "No saved LinkedIn requests match. Clear filters or check Sent and Skipped for previously handled posts." : q.view==="new" && access && access!=="Enabled" ? "No saved posts match these filters. Automatic search is inactive." : q.view === "new" ? "No matches here yet. Try a different service or a wider time range." : "Nothing here yet."}
           </p>
         )}
       </div>

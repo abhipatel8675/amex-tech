@@ -10,7 +10,7 @@ import { invitation, voiceFor, validMessage, definiteFailure, senderName, mailbo
 import { parseShortlist, audienceFor } from "@/lib/prospects/shortlist";
 import { analyzeRequest, initialReview } from "@/lib/prospects/intent";
 import { classifyProspect, aiConfigured } from "@/lib/prospects/ai";
-import { fetchJobBoards } from "@/lib/prospects/sources";
+import { fetchJobBoards, apifyEnabled, officialX, redditConfigured, xConfigured } from "@/lib/prospects/sources";
 import { storePosts, loadSettings, apifySpendThisMonth, tick } from "@/lib/prospects/engine";
 import { PLATFORMS, AUTO_SOURCES, mergeSettings, pacificDay, platformFromUrl, type Platform, type Prospect, type ProspectSettings } from "@/lib/prospects/types";
 
@@ -36,6 +36,7 @@ export type FeedView = "history" | "shortlist" | "new" | "followup" | "sent" | "
 export type FeedQuery = { jobSource?:string; recent?:boolean; search?:string; view: FeedView; platform: Platform | "all"; maxAgeHours: number; minScore: number };
 
 export type FeedStats = {
+  availability: Partial<Record<Platform,string>>;
   todayFound: number;
   sentToday: Partial<Record<Platform, number>>;
   caps: Partial<Record<Platform, number>>;
@@ -109,6 +110,12 @@ export async function listProspects(q: FeedQuery): Promise<{ items: Prospect[]; 
   return {
     items: (data as Prospect[]) ?? [],
     stats: {
+      availability: {
+        linkedin: !s.linkedin.enabled?"Off":!apifyEnabled("linkedin")?"Paused · approval required":"Enabled",
+        x: !s.x.enabled?"Off":officialX()?(xConfigured()?"Enabled":"Setup needed"):apifyEnabled("x")?"Enabled":"Paused · approval required",
+        reddit: !s.reddit.enabled?"Off":redditConfigured()?"Enabled":"Setup needed",
+        hn:s.hn.enabled?"Enabled":"Off", bluesky:s.bluesky.enabled?"Enabled":"Off", jobboard:s.jobs.enabled?"Enabled":"Off",
+      },
       todayFound: found.count ?? 0,
       sentToday,
       caps: s.dailyCaps,

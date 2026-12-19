@@ -95,11 +95,18 @@ const stripHtml = (html: string) =>
 // Top-level comments in the newest "Who is hiring?" thread that mention contract
 // or freelance work. Full-time-only posts are left to the keyword filter + AI.
 export async function fetchHn(sinceUnix: number): Promise<RawPost[]> {
-  const stories = await fetch("https://hn.algolia.com/api/v1/search_by_date?tags=story,author_whoishiring&hitsPerPage=5", { signal: AbortSignal.timeout(10000) }).then((r) => r.json());
+  async function search(endpoint:string){
+    const response=await fetch(endpoint,{signal:AbortSignal.timeout(10000)});
+    if(!response.ok)throw Error("Hacker News returned "+response.status);
+    const data=await response.json();
+    if(!Array.isArray(data?.hits))throw Error("Invalid Hacker News response");
+    return data;
+  }
+  const stories = await search("https://hn.algolia.com/api/v1/search_by_date?tags=story,author_whoishiring&hitsPerPage=5");
   const thread = (stories.hits ?? []).find((h: { title?: string }) => h.title?.startsWith("Ask HN: Who is hiring?"));
-  if (!thread) return [];
+  if (!thread?.objectID) throw Error("Hacker News hiring thread unavailable");
   const url = `https://hn.algolia.com/api/v1/search_by_date?tags=comment,story_${thread.objectID}&numericFilters=created_at_i>${sinceUnix}&hitsPerPage=200`;
-  const data = await fetch(url, { signal: AbortSignal.timeout(10000) }).then((r) => r.json());
+  const data = await search(url);
   return ((data.hits ?? []) as Record<string, unknown>[])
     .filter((h) => String(h.parent_id) === String(thread.objectID))
     .map((h) => {
