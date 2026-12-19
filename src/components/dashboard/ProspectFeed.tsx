@@ -83,22 +83,25 @@ const wording = [
   ["Remote mentioned",/\b(remote|work from home|distributed team|anywhere)\b/i],
 ] as const;
 
-function LinkedInSearch(){
+function PlatformSearch({name}:{name:"LinkedIn"|"Reddit"}){
   const [skill,setSkill]=useState("web developer");
   const [intent,setIntent]=useState("");
   const phrase=skill.replace(/"/g,"").trim();
   const keywords=(intent?'"'+intent+'"':'("looking for" OR hiring OR seeking OR recommend)')+' "'+phrase+'"';
+  const href=name==="Reddit"
+    ?"https://www.reddit.com/search/?"+new URLSearchParams({q:keywords,sort:"new",t:"day",type:"posts"})
+    :"https://www.linkedin.com/search/results/content/?"+new URLSearchParams({keywords,sortBy:'"date_posted"'});
   return <aside className="mb-4 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-slate-800">
-    <strong>LinkedIn · Saved requests</strong>
-    <p className="mt-1">Search LinkedIn for fresh posts and save the ones you want to track. Date filters hide posts without a published date.</p>
+    <strong>{name} · Search by service</strong>
+    <p className="mt-1">Search {name} for fresh posts. Date filters hide posts without a published date.</p>
     <div className="mt-3 flex flex-wrap items-center gap-2">
-      <input aria-label="LinkedIn skill" placeholder="Skill or service" className={inputCls} maxLength={90} value={skill} onChange={e=>setSkill(e.target.value)}/>
-      <select aria-label="LinkedIn request wording" className={inputCls} value={intent} onChange={e=>setIntent(e.target.value)}>
+      <input aria-label={name+" skill"} placeholder="Skill or service" className={inputCls} maxLength={90} value={skill} onChange={e=>setSkill(e.target.value)}/>
+      <select aria-label={name+" request wording"} className={inputCls} value={intent} onChange={e=>setIntent(e.target.value)}>
         <option value="">Any request</option>
         {["Hiring","Looking for","Seeking","Recommend","Freelance","Contract"].map(name=><option key={name}>{name}</option>)}
       </select>
-      {phrase && <a className="rounded-lg bg-[#0A66C2] px-3 py-2 font-semibold text-white" target="_blank" rel="noopener noreferrer" href={"https://www.linkedin.com/search/results/content/?"+new URLSearchParams({keywords,sortBy:'"date_posted"'})}>Search LinkedIn ↗</a>}
-      <a className="underline" href="/dashboard/sales/add">Save a request</a>
+      {phrase && <a className="rounded-lg bg-[#0A66C2] px-3 py-2 font-semibold text-white" target="_blank" rel="noopener noreferrer" href={href}>Search {name} ↗</a>}
+      {name==="LinkedIn" && <a className="underline" href="/dashboard/sales/add">Save a request</a>}
     </div>
   </aside>;
 }
@@ -644,7 +647,8 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
         {selection==="hn" && <span>Monthly Who is hiring? thread · contract, consulting and part-time work</span>}
         <a href="/dashboard/sales/sources" className="ml-auto underline">Source details</a>
       </div>}
-      {q.platform==="linkedin" && (q.view==="new" || q.view==="shortlist") && <LinkedInSearch/>}
+      {q.platform==="reddit" && q.view==="new" && <PlatformSearch name="Reddit"/>}
+      {q.platform==="linkedin" && (q.view==="new" || q.view==="shortlist") && <PlatformSearch name="LinkedIn"/>}
       {error && <p className="mb-4 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg p-3">{error}</p>}
 
       <div className="space-y-3">

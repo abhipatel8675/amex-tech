@@ -38,7 +38,9 @@ type RedditChild = { data: Record<string, unknown> };
 
 function redditPost(d: Record<string, unknown>): RawPost | null {
   const permalink = str(d.permalink);
-  if (!permalink || d.stickied === true) return null;
+  if (!permalink || !/^\/r\/[\w]+\/comments\/[a-z0-9]+(?:\/|$)/i.test(permalink) ||
+      d.stickied === true || d.removed_by_category || d.author==="[deleted]" ||
+      ["[removed]","[deleted]"].includes(String(d.selftext))) return null;
   const author = str(d.author);
   return {
     platform: "reddit",
@@ -54,15 +56,21 @@ function redditPost(d: Record<string, unknown>): RawPost | null {
 }
 
 export async function fetchReddit(s: ProspectSettings["reddit"]): Promise<RawPost[]> {
+  if(!redditConfigured())throw Error("Reddit commercial access and OAuth credentials required");
+  const subs = [...new Set(s.subreddits.map(x=>x.trim().replace(/^r\//i,"").toLowerCase()).filter(Boolean))];
+  if(subs.some(x=>!/^[a-z0-9_]{2,21}$/.test(x)))throw Error("Check the Reddit community names in Search settings");
+  if(!subs.length&&!s.search.trim())throw Error("Choose a Reddit community or search phrase");
   const token = await redditToken();
   const headers = { Authorization: `Bearer ${token}`, "User-Agent": UA };
   const get = async (path: string) => {
     const res = await fetch(`https://oauth.reddit.com${path}`, { headers, signal: AbortSignal.timeout(15000) });
     if (!res.ok) throw new Error(`Reddit ${res.status} on ${path.split("?")[0]}`);
-    return ((await res.json()).data?.children ?? []) as RedditChild[];
+    const children=(await res.json()).data?.children;
+    if(!Array.isArray(children))throw Error("Invalid Reddit listing response");
+    return children as RedditChild[];
   };
 
-  const subs = s.subreddits.map((x) => x.replace(/^r\//i, "").trim()).filter(Boolean);
+
   const calls: Promise<RedditChild[]>[] = [];
   // Reddit caps a multireddit URL, so ask for the newest posts in chunks.
   for (let i = 0; i < subs.length; i += 25) calls.push(get(`/r/${subs.slice(i, i + 25).join("+")}/new?limit=100&raw_json=1`));
@@ -71,7 +79,8 @@ export async function fetchReddit(s: ProspectSettings["reddit"]): Promise<RawPos
   const results = await Promise.allSettled(calls);
   const ok = results.filter((r): r is PromiseFulfilledResult<RedditChild[]> => r.status === "fulfilled");
   if (!ok.length) throw (results[0] as PromiseRejectedResult).reason;
-  return ok.flatMap((r) => r.value.map((c) => redditPost(c.data))).filter((p): p is RawPost => p !== null);
+  const posts=ok.flatMap(r=>r.value.map(c=>redditPost(c.data))).filter((p):p is RawPost=>p!==null);
+  return [...new Map(posts.map(p=>[p.external_id||p.url,p])).values()];
 }
 
 // ---------- Hacker News (Algolia API; free) ----------
