@@ -9,7 +9,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, .88fr);
   align-items: center;
   grid-template-areas: "intro device" "details device";
-  grid-template-rows: 1fr 1fr;
+  grid-template-rows: auto auto;
   column-gap: clamp(1.65rem, 6vw, 6rem);
   width: min(1140px, calc(100% - 3rem));
   margin: auto;
@@ -28,9 +28,15 @@
 .links { display: flex; flex-wrap: wrap; gap: .55rem; }
 .links a { display: inline-flex; min-height: 44px; align-items: center; gap: .4rem; border: 1px solid #9c7850; border-radius: .45rem; padding: .45rem .7rem; color: #f4d394; font-size: .89rem; font-weight: 650; }
 .ipoShot { display: flex; align-items: center; gap: .6rem; margin-top: 1rem; color: #f4d394; width: fit-content; font-size: .85rem; }
-.ipoShot img, .thumbnails img { border-radius: .4rem; }
-.thumbnails { display: flex; gap: .55rem; margin-top: .9rem; }
-.thumbnails img { height: 112px; width: auto; object-fit: cover; }
+.ipoShot img { border-radius: .4rem; }
+.anchor { scroll-margin-top: 6rem; }
+.links a.install { background: #edcb8e; color: #19150e; }
+.links a:hover { border-color: #ffe0a7; }
+.trailer { margin: 1.25rem 0 0; max-width: 28rem; }
+.trailer video { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; background: #081d27; border-radius: .8rem; }
+.trailer figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem; margin-top: .5rem; color: #e9decd; font-size: .82rem; }
+.trailer a { display: inline-flex; align-items: center; gap: .2rem; color: #f4d394; }
+.trailer a:hover { text-decoration: underline; }
 .phone { grid-area: device; width: min(100%, 370px); justify-self: center; overflow: clip; background: #171614; border: 1px solid #9a7851; border-radius: 2.15rem; padding: .6rem; box-shadow: 0 1.25rem 4rem #0008; }
 .phoneTop, .phoneBottom { display: grid; place-items: center; height: 20px; }
 .phoneTop span, .phoneBottom span { height: 4px; border-radius: 999px; background: #6d6252; }
@@ -44,6 +50,7 @@
 .showcase :is(button, a, select):focus-visible { outline: 2px solid #a56a24; outline-offset: 3px; }
 @media (max-width: 760px) {
   .wrap { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: "intro" "device" "details"; row-gap: 1rem; width: calc(100% - 2rem); }
+  .wrap[data-app="game"] { grid-template-areas: "intro" "details" "device"; }
   .copy h2 { margin-bottom: 1rem; }
   .apps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; }
   .apps button { min-height: 50px; font-size: .8rem; padding: .35rem .25rem; justify-content: center; }
