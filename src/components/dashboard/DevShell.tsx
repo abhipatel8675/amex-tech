@@ -29,7 +29,6 @@ const GROUPS = {
     {href:"/dashboard/dev/pipeline/review",label:"My bids",icon:Send},
     {href:"/dashboard/dev/pipeline/connections",label:"Connections",icon:Plug}
      ]},{title:"WordPress",links:[{href:"/dashboard/dev/pipeline/wordpress",label:"WordPress Jobs",icon:Mail}]},
-    {title:"Upwork",links:[{href:"/dashboard/dev/pipeline/upwork",label:"Proposal drafts",icon:BookOpen}]},
     salesMenu,
     { title: "Email", links: [
       { href: "/dashboard/dev/cold-leads", label: "Cold leads", icon: ContactRound },
