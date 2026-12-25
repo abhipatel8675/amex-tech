@@ -57,7 +57,6 @@ def matches(brief,individual=False):
     records=json.loads((REF/"projects.json").read_text())["projects"]
     def signals(key):return [pattern for signal,pattern in LIBRARY[key] if re.search(r"\b(?:"+signal+r")\b",brief,re.I)]
     intent,broad=signals("matches"),signals("broad")
-    focused=[]
     existing={p["name"] for p in records if p["has_live_link"]}
     for p in records+[x for x in CASES if x["name"] not in existing]:
         if not p["citable_as_own_work"] or p["evidence"]!="VERIFIED" or not p["has_live_link"]:
@@ -81,8 +80,7 @@ def matches(brief,individual=False):
             if "://" not in url:url="https://"+url
             url={"https://zenscrollapp.com":"https://www.zenscrollapp.com","https://sawa-test.vercel.app":"https://sawa-test.vercel.app/en"}.get(url,url)
             candidates.append((score,p,url))
-            if specific:focused.append(candidates[-1])
-    ranked=sorted(candidates if platform else (focused or candidates),key=lambda row:-row[0])[:12]
+    ranked=sorted(candidates,key=lambda row:-row[0])
     if not ranked:return []
     def verified(row):
         _,project,url=row
@@ -92,15 +90,15 @@ def matches(brief,individual=False):
             case_url="https://amextechnology.com/portfolio/"+fallback
             if live(case_url):return project,case_url
         return None
-    with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
-        return [item for item in pool.map(verified,ranked) if item][:6]
+    with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool:
+        return [item for item in pool.map(verified,ranked) if item]
 
 def assemble(body,author,projects):
     body=" ".join(body.split())
     if EXCLUDED.search(body) or re.search(r"https?://|www\.|@|[$€£₹]|\b(?:USD|EUR|INR|GBP|I|my|me|our clients|we built|we have built|years of experience|upwork|top rated|based in|Abhi Patel)\b|\b\w+\.(?:com|org|io|net|app)\b|^(hi|hello|dear)\b",body,re.I):
         raise ValueError("Check generated text")
     opening,rest=re.split(r"(?<=[.!?])\s+",body,maxsplit=1)
-    links=list(dict.fromkeys(url for p,url in projects))[:6]
+    links=list(dict.fromkeys(url for p,url in projects))
     if projects:
         first,url=projects[0]
         proof=next((x["brief"] for x in CASES if x["url"]==url),LIBRARY["proof"].get(first["name"]))
@@ -108,13 +106,19 @@ def assemble(body,author,projects):
     def letter():
         tail=("\n\nPortfolio\n"+"\n".join(links) if links else "")+"\n\n"+author
         return opening+"\n\n"+rest+tail
-    while len(letter().encode("utf-16-le"))//2>1490:
+    def size():return len(letter().encode("utf-16-le"))//2
+    while size()>1500:
         pieces=re.split(r"(?<=[.!?])\s+",rest)
-        if len(pieces)>=3:
-            del pieces[-2]
-            rest=" ".join(pieces)
-        elif len(links)>1:links.pop()
-        else:raise ValueError("Too long")
+        if len(pieces)<3:break
+        del pieces[-2]
+        rest=" ".join(pieces)
+    if size()>1500:
+        remaining=links[1:]
+        links=links[:1]
+        for url in remaining:
+            links.append(url)
+            if size()>1500:links.pop()
+    if size()>1500:raise ValueError("Too long")
     return letter()
 
 
@@ -178,7 +182,7 @@ def wordpress_plan(brief):
 def main():
     email="--person-email" in sys.argv or "--company-email" in sys.argv
     individual="--individual" in sys.argv or "--person-email" in sys.argv
-    brief=sys.stdin.read(14000 if individual else 3000).strip()
+    brief=sys.stdin.read(14000 if individual else 5400).strip()
     if individual and not email:brief=individual_brief(brief)
     if not brief:raise ValueError()
     if "--match" in sys.argv:
@@ -195,7 +199,7 @@ def main():
                     ranked=True
             except (ValueError,subprocess.SubprocessError,OSError):
                 pass
-        print(json.dumps(dict(ranked=ranked,items=candidates[:6])))
+        print(json.dumps(dict(ranked=ranked,items=candidates)))
         return
     rules,author=individual_context() if individual else context()
     if not individual:rules="Use the buyer’s own terms. Start from the requested outcome or an observed symptom. Skip generic warnings and self-promotion. Explain the specific action and how to check it. Use only facts provided by the buyer. Ask one question whose answer changes the work."
@@ -210,6 +214,8 @@ def main():
         render=individual_letter if individual else assemble
         if email:
             print(individual_letter(response.stdout,"",[],True) if individual else assemble(response.stdout,"",[]).strip())
-        else:print(render(response.stdout,author,projects.result()))
+        else:
+            selected=projects.result()
+            print(render(response.stdout,author,selected[:6] if "--upwork" in sys.argv else selected))
 
 if __name__=="__main__":main()

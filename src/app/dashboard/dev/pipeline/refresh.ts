@@ -24,7 +24,7 @@ export async function lookupProject(id: number) {
   const response = await fetch(
     "https://www.freelancer.com/api/projects/0.1/projects/" +
       id +
-      "/?compact=true&owner_info=true",
+      "/?compact=true&owner_info=true&full_description=true",
     { cache: "no-store", signal: AbortSignal.timeout(8000) }
   );
   if (response.status === 404) return null;

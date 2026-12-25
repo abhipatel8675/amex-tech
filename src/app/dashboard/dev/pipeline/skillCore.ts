@@ -124,11 +124,10 @@ export function candidates(brief: string, skill: Skill, individual = false) {
       }
       if (!strong || score + 2 < 5) return [];
       if (p.url.startsWith("https://amextechnology.com/portfolio/")) score -= 2;
-      return [{ p, score, specific }];
+      return [{ p, score }];
     })
     .sort((a, b) => b.score - a.score);
-  const exact = platforms.length ? [] : ranked.filter((item) => item.specific);
-  return (exact.length ? exact : ranked).slice(0, 12).map(({ p }) => {
+  return ranked.map(({ p }) => {
     // Only known, checked destinations. Never follow arbitrary redirects.
     const url =
       p.url === "https://zenscrollapp.com"
@@ -183,7 +182,7 @@ export async function liveMatches(
       return (await check(url)) ? { ...p, url } : null;
     })
   );
-  return checked.filter((p): p is Work => p !== null).slice(0, 6);
+  return checked.filter((p): p is Work => p !== null);
 }
 export function assemble(text: string, author: string, works: Work[]) {
   const body = text.replace(/\s+/g, " ").trim();
@@ -195,7 +194,7 @@ export function assemble(text: string, author: string, works: Work[]) {
     return "";
   const [opening, ...rest] = body.split(/(?<=[.!?])\s+/);
   if (!rest.length) return "";
-  const links = [...new Map(works.map((w) => [w.url, w])).values()].slice(0, 6);
+  const links = [...new Map(works.map((w) => [w.url, w])).values()];
   const best = links[0];
   const proof =
     best &&
@@ -211,11 +210,16 @@ export function assemble(text: string, author: string, works: Work[]) {
     author;
   const letter = () =>
     opening + (proof ? " " + proof : "") + "\n\n" + rest.join(" ") + tail();
-  while (letter().length > 1490) {
-    if (rest.length >= 3) rest.splice(-2, 1);
-    else if (links.length > 1) links.pop();
-    else return "";
+  while (letter().length > 1500 && rest.length >= 3) rest.splice(-2, 1);
+  // Keep the proof URL and fit the remaining links in relevance order.
+  if (letter().length > 1500) {
+    const remaining = links.splice(1);
+    for (const item of remaining) {
+      links.push(item);
+      if (letter().length > 1500) links.pop();
+    }
   }
+  if (letter().length > 1500) return "";
   return letter();
 }
 

@@ -99,7 +99,7 @@ async function collectRequests() {
       return result.items.map((p) => ({
         platform: "jobboard",
         title: p.title,
-        body: p.budget + " " + p.brief,
+        body: p.budget + " " + (p.preview || p.brief.slice(0,700)),
         posted_at: new Date(p.posted).toISOString(),
         external_id: String(p.id),
         url: p.url,

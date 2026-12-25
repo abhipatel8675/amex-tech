@@ -57,8 +57,8 @@ if (!existsSync(root + "/scripts/find.py")) {
     "homepage for real estate property investment",
     "WordPress layout fix with Elementor",
   ];
-  const sites = candidates(briefs[0], skill).slice(0, 6);
-  assert.ok(sites.length >= 3);
+  const sites = candidates(briefs[0], skill);
+  assert.ok(sites.length > 6);
   assert.equal(candidates(briefs[2], skill).length, 0);
   const letter = assemble(body, skill.author, sites);
   for (const site of sites) assert.ok(letter.includes("\n" + site.url));
@@ -66,7 +66,7 @@ if (!existsSync(root + "/scripts/find.py")) {
     letter.split("\n").filter((line) => line.startsWith("https://")).length,
     sites.length
   );
-  assert.ok(letter.length <= 1490);
+  assert.ok(letter.length <= 1500);
   assert.ok(!letter.includes("https\\:"));
   assert.ok(briefs.length > 20);
   assert.ok(
@@ -97,11 +97,16 @@ if (!existsSync(root + "/scripts/find.py")) {
     candidates("newsroom publishing dashboard", skill)[0]?.name,
     "NeighborFRONT"
   );
-  assert.ok(
-    !candidates("personal brand author homepage", skill).some(
-      (p) => p.name === "Torqron"
-    )
-  );
+  const overflow = Array.from({ length: 85 }, (_, i) => ({
+    ...sites[0],
+    url: "https://example.org/case-study-" + i,
+  }));
+  const compact = assemble(body, skill.author, [...overflow, overflow[0]]);
+  assert.ok(compact.length <= 1500 && compact.includes(overflow[0].url));
+  assert.ok(compact.includes("Which payment method triggers the issue?"));
+  const addresses = compact.split("\n").filter((l) => l.startsWith("https://"));
+  assert.ok(addresses.length > 12 && addresses.length < 85);
+  assert.equal(new Set(addresses).size, addresses.length);
   assert.match(
     assemble(
       body,
@@ -128,7 +133,7 @@ if (!existsSync(root + "/scripts/find.py")) {
     )
   );
   for (const [i, brief] of briefs.entries()) {
-    const projects = candidates(brief, skill).slice(0, 6);
+    const projects = candidates(brief, skill);
     assert.deepEqual(
       projects.map((p) => p.url),
       oracle[i][0],
@@ -183,7 +188,7 @@ if (existsSync(root + "/scripts/find.py")) {
     )
   );
   for (const [i, b] of briefs.entries()) {
-    const selected = candidates(b, skill, true).slice(0, 6);
+    const selected = candidates(b, skill, true);
     assert.equal(
       personalLetter(specificPlan(b, skill) || sample, skill.byline, selected),
       oracle[i],

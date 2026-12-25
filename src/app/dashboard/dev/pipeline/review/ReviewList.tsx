@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation";
 import { countDays, dayKey, zone } from "./daily";
 import Link from "next/link";
+import { BidLinks } from "../BidLinks";
 import { compose } from "../compose";
 import { useState, useRef } from "react";
 
@@ -230,6 +231,7 @@ export function Editor({
               onChange={(e) => change(e.target.value)}
             />
           </label>
+          {!submitted && <BidLinks brief={d.title+"\n"+d.brief} text={message} />}
           <label className="block">
             Internal notes · never sent
             <textarea

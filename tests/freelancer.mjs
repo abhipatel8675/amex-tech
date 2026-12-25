@@ -28,3 +28,9 @@ assert.equal(listing({...hosting,submitdate:1},Date.now()),null)
 assert(listing({...hosting,submitdate:1},Date.now(),true))
 assert.equal(listing({...hosting,nonpublic:true},Date.now(),true),null)
 assert.equal(listing({...hosting,status:"closed"},Date.now(),true),null)
+
+const fullDescription="More details ".repeat(30)+"WordPress Elementor responsive layout"
+const expanded=listing({...p,preview_description:"Brief",description:fullDescription}, Date.now())
+assert.equal(expanded.brief,fullDescription)
+assert.equal(expanded.preview,"Brief")
+assert.equal(listing({...p,preview_description:"Short"},Date.now()).brief,"Short")

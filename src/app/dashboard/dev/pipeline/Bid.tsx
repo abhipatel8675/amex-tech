@@ -1,4 +1,5 @@
 "use client";
+import { BidLinks } from "./BidLinks";
 import { useRouter } from "next/navigation";
 import { Wallet, Timer, TrendingDown, RefreshCw } from "lucide-react";
 import { batchTerms, comparison } from "./batchTerms";
@@ -363,11 +364,7 @@ export function Bid({
                 required
               />
             </label>
-            {Array.from(new Set(message.match(/^https:\/\/[^\s<>]+$/gm) ?? [])).map((url) => (
-              <a key={url} className="block text-sm break-all text-[#76551a] underline" href={url} target="_blank" rel="noopener noreferrer">
-                {url} ↗
-              </a>
-            ))}
+            <BidLinks brief={brief} text={message} />
             {!name && (
               <p>
                 <a

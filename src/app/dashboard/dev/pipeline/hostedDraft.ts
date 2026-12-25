@@ -42,14 +42,15 @@ const output = Output.object({
 export async function hostedDraft(
   input: string,
   individual: boolean,
-  emailMode = false
+  emailMode = false,
+  upwork = false
 ) {
   const skill = loadSkill();
   if (!skill?.agency || !skill.individual) return "";
   const listing =
     individual && !emailMode
       ? personalBrief(input)
-      : input.slice(0, 3000).trim();
+      : input.slice(0, 5400).trim();
   const brief = listing
     .replace(/\b[\w.+-]+@[\w.-]+\.\w+\b/g, "[email removed]")
     .replace(/https?:\/\/\S+/gi, "[link removed]")
@@ -138,7 +139,11 @@ export async function hostedDraft(
           )
         : email;
     }
-    return assemble(clean, skill.author, examples);
+    return assemble(
+      clean,
+      skill.author,
+      upwork ? examples.slice(0, 6) : examples
+    );
   } catch (e) {
     const code =
       e instanceof Error && "statusCode" in e ? Number(e.statusCode) : 0;

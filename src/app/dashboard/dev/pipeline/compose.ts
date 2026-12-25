@@ -8,7 +8,12 @@ import { hostedDraft } from "./hostedDraft";
 let running = false;
 export async function compose(
   brief: string,
-  mode: "agency" | "individual" | "person-email" | "company-email" = "agency"
+  mode:
+    | "agency"
+    | "upwork"
+    | "individual"
+    | "person-email"
+    | "company-email" = "agency"
 ) {
   const email = mode === "person-email" || mode === "company-email";
   if (process.env.NODE_ENV === "production") {
@@ -18,11 +23,18 @@ export async function compose(
       (await currentUser())?.role !== "dev"
     )
       return "";
-    if (!email && mode !== "agency" && mode !== "individual") return "";
+    if (
+      !email &&
+      mode !== "agency" &&
+      mode !== "upwork" &&
+      mode !== "individual"
+    )
+      return "";
     return hostedDraft(
       brief,
       mode === "individual" || mode === "person-email",
-      email
+      email,
+      mode === "upwork"
     );
   }
   if (
@@ -44,11 +56,11 @@ export async function compose(
           path.resolve(process.cwd(), "scripts/amex_proposal.py"),
           ...(mode === "individual"
             ? ["--individual"]
-            : email
+            : email || mode === "upwork"
             ? ["--" + mode]
             : []),
         ],
-        { timeout: 45000, maxBuffer: 16384 },
+        { timeout: 45000, maxBuffer: 65536 },
         (error, output) => {
           const text = output.trim();
           resolve(
@@ -57,7 +69,7 @@ export async function compose(
         }
       );
       task.stdin?.on("error", () => resolve(""));
-      task.stdin?.end(brief.slice(0, mode === "individual" ? 14000 : 3000));
+      task.stdin?.end(brief.slice(0, mode === "individual" ? 14000 : 5400));
     });
   } finally {
     running = false;
@@ -78,20 +90,18 @@ export async function portfolioMatch(brief: string): Promise<Matches | null> {
       return null;
     const skill = loadSkill();
     if (!skill) return null;
-    const items = await liveMatches(brief.slice(0, 3000), skill);
+    const items = await liveMatches(brief.slice(0, 5400), skill);
     return {
       ranked: false,
-      items: items
-        .slice(0, 6)
-        .map(({ name, stack, url }) => ({
-          name:
-            name +
-            (url.startsWith("https://amextechnology.com/portfolio/")
-              ? " (case study)"
-              : ""),
-          stack,
-          url,
-        })),
+      items: items.map(({ name, stack, url }) => ({
+        name:
+          name +
+          (url.startsWith("https://amextechnology.com/portfolio/")
+            ? " (case study)"
+            : ""),
+        stack,
+        url,
+      })),
     };
   }
   if (
@@ -113,7 +123,7 @@ export async function portfolioMatch(brief: string): Promise<Matches | null> {
           path.resolve(process.cwd(), "scripts/amex_proposal.py"),
           "--match",
         ],
-        { timeout: 42000, maxBuffer: 16384 },
+        { timeout: 42000, maxBuffer: 65536 },
         (err, out) => {
           if (err) return resolve(null);
           try {
@@ -124,7 +134,7 @@ export async function portfolioMatch(brief: string): Promise<Matches | null> {
         }
       );
       task.stdin?.on("error", () => resolve(null));
-      task.stdin?.end(brief.slice(0, 3000));
+      task.stdin?.end(brief.slice(0, 5400));
     });
   } finally {
     running = false;

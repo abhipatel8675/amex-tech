@@ -5,7 +5,7 @@ let running: Promise<Snapshot> | undefined;
 let latest: Snapshot | undefined;
 async function read(force: boolean) {
   const cache = getCache();
-  const key = "amex-freelancer-active-v6";
+  const key = "amex-freelancer-active-v7";
   const last =
     latest ?? ((await cache.get(key).catch(() => null)) as Snapshot | null);
   if (

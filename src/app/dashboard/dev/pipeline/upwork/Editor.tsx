@@ -42,7 +42,7 @@ export default function Editor({ initial }: { initial: Draft[] }) {
     try {
       if (action === "generate") {
         const text = cover(
-          await compose([d.title, d.brief].filter(Boolean).join("\n"), "agency")
+          await compose([d.title, d.brief].filter(Boolean).join("\n"), "upwork")
         );
         if (text) edit("letter", text);
         else
