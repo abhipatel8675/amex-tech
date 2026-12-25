@@ -31,8 +31,15 @@ let email = "user@example.org",
   value = "",
   fail = false;
 const sent = [];
+const post = {
+  url: "https://news.ycombinator.com/item?id=42",
+  title: "Example",
+  brief: "Apply via email to client@example.org",
+  to: "client@example.org",
+};
 const mocks = {
-  "../hosted": {hosted:false},
+  "../email-feed/source": { listings: async () => [post] },
+  "../hosted": { hosted: false },
   "next/headers": {
     headers: () => ({ get: () => "localhost:3000" }),
     cookies: () => ({
@@ -95,3 +102,37 @@ assert.equal(sent.length, 2);
 await api.disconnectMailbox();
 assert.equal((await api.jobBoard()).direct, false);
 assert.match(await submit(), /Reconnect/);
+
+fail = false;
+await api.connectMailbox("mock");
+const feed = "hacker-news";
+const job = (await api.emailBoard(feed)).jobs[0];
+const send = (recipient = job.to, subject = "Test") =>
+  api.sendPost(
+    feed,
+    job.url,
+    job.version,
+    recipient,
+    subject,
+    "Example application ".repeat(6)
+  );
+assert.match(await send("other@example.org"), /changed/);
+assert.match(
+  await send(job.to, "Test\nBcc: other@example.org"),
+  /Check the subject/
+);
+post.brief += " updated";
+assert.match(await send(), /changed/);
+post.brief = job.brief;
+assert.equal(sent.length, 2);
+assert.deepEqual((await Promise.all([send(), send()])).sort(), [
+  "Check sent mail",
+  "Sent",
+]);
+assert.equal(sent.length, 3);
+assert.equal((await api.emailBoard(feed)).jobs[0].status, "Sent");
+await api.disconnectMailbox();
+assert.match(await send(), /Reconnect/);
+console.log(
+  "Zoho simulated delivery, changed posts, recipient checks and duplicate protection passed"
+);

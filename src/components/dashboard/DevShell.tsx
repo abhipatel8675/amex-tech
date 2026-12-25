@@ -29,7 +29,9 @@ const GROUPS = {
     {href:"/dashboard/dev/pipeline/review",label:"My bids",icon:Send},
     {href:"/dashboard/dev/pipeline/connections",label:"Connections",icon:Plug}
      ]},{title:"WordPress",links:[{href:"/dashboard/dev/pipeline/wordpress",label:"WordPress Jobs",icon:Mail}]},
-    salesMenu,
+    {title:"Hacker News",links:[{href:"/dashboard/dev/pipeline/hacker-news",label:"Hacker News feed",icon:Mail}]},
+    {title:"Bluesky",links:[{href:"/dashboard/dev/pipeline/bluesky",label:"Bluesky feed",icon:Mail}]},
+    {...salesMenu,links:salesMenu.links.filter(link=>link.href!=="/dashboard/sales")},
     { title: "Email", links: [
       { href: "/dashboard/dev/cold-leads", label: "Cold leads", icon: ContactRound },
       { href: "/dashboard/dev/queue", label: "Review emails", icon: Mail },

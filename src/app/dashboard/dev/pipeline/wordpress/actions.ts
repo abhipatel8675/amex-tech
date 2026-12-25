@@ -7,10 +7,14 @@ import nodemailer from "nodemailer";
 import { mkdirSync, writeFileSync, readFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import { cookies, headers } from "next/headers";
-import { randomUUID } from "node:crypto";
+import { listings } from "../email-feed/source";
+import type { Feed } from "../email-feed/selection";
+import { createHash, randomUUID } from "node:crypto";
 import { hosted, workspace, seal, open } from "../hosted";
-const cookie = hosted ? "__Secure-amex-wp-mail" : "amex_wp_mail";
-const scope = "/dashboard/dev/pipeline/wordpress";
+const cookie = hosted
+  ? "__Secure-amex-applications-mail"
+  : "amex_applications_mail";
+const scope = "/dashboard/dev/pipeline";
 type Session = { owner: string; pass: string; expires: number };
 const memory = globalThis as typeof globalThis & {
   wpSessions?: Map<string, Session>;
@@ -152,8 +156,7 @@ export async function sendApplication(
   subject: string,
   body: string
 ) {
-  const from = mailbox,
-    pass = await credentials(await access());
+  const pass = await credentials(await access());
   if (!pass) return "Reconnect Zoho before sending.";
   if (
     !validJob(url) ||
@@ -173,6 +176,71 @@ export async function sendApplication(
     !(await wordpressJobs(true)).some((j) => j.url === url)
   )
     return "Listing changed. Check the original before applying.";
+  return deliverEmail(pass, url, to, subject, body);
+}
+function postFile(url: string, dir: string) {
+  return path.join(
+    dir,
+    "post-" + createHash("sha256").update(url).digest("hex") + ".json"
+  );
+}
+function revision(brief: string) {
+  return createHash("sha256").update(brief).digest("hex");
+}
+export async function emailBoard(feed: Feed) {
+  const direct = !!(await credentials(await access()));
+  const rows = await listings(feed);
+  const load = (dir: string) =>
+    rows.map((row) => {
+      let status = "";
+      const f = postFile(row.url, dir);
+      if (existsSync(f)) {
+        status = "Check sent mail";
+        try {
+          if (JSON.parse(readFileSync(f, "utf8")).sent) status = "Sent";
+        } catch {}
+      }
+      return { ...row, status, version: revision(row.brief) };
+    });
+  const jobs = hosted
+    ? await workspace(async ({ dir }) => load(dir), "wordpress")
+    : load(root);
+  return { jobs, direct };
+}
+export async function sendPost(
+  feed: Feed,
+  url: string,
+  version: string,
+  to: string,
+  subject: string,
+  body: string
+) {
+  const pass = await credentials(await access());
+  if (!pass) return "Reconnect Zoho before sending.";
+  if (
+    typeof subject !== "string" ||
+    !subject.trim() ||
+    subject.length > 180 ||
+    /[\r\n]/.test(subject) ||
+    typeof body !== "string" ||
+    body.trim().length < 80 ||
+    body.length > 5000
+  )
+    return "Check the subject and message.";
+  const row = (await listings(feed)).find((x) => x.url === url);
+  if (!row || row.to !== to || version !== revision(row.brief))
+    return "Listing changed. Refresh before applying.";
+  return deliverEmail(pass, url, to, subject, body, true);
+}
+async function deliverEmail(
+  pass: string,
+  url: string,
+  to: string,
+  subject: string,
+  body: string,
+  post = false
+) {
+  const from = mailbox;
   const transport = transportFor(pass);
   try {
     await transport.verify();
@@ -181,7 +249,7 @@ export async function sendApplication(
   }
   const deliver = async (dir: string, commit: () => Promise<void>) => {
     mkdirSync(dir, { recursive: true, mode: 0o700 });
-    const f = file(url, dir),
+    const f = post ? postFile(url, dir) : file(url, dir),
       record = { from, to, subject, body, url, time: new Date().toISOString() };
     try {
       writeFileSync(f, JSON.stringify(record), { flag: "wx", mode: 0o600 });

@@ -63,8 +63,8 @@ export default async function DevOverviewPage() {
           <h1 className="text-3xl font-bold mb-1">Overview</h1>
           <p className="text-slate-600">Leads, follow-ups and orders at a glance.</p>
         </div>
-        <Link href="/dashboard/sales" className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white hover:bg-slate-700">
-          Open buyer requests <ArrowRight size={16} aria-hidden="true" />
+        <Link href="/dashboard/dev/pipeline" className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white hover:bg-slate-700">
+          Find projects <ArrowRight size={16} aria-hidden="true" />
         </Link>
       </div>
 
