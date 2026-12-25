@@ -27,6 +27,9 @@ if (!existsSync(root + "/scripts/find.py")) {
   const body =
     "A retry can create duplicate orders. We will compare the checkout events and test recovery. Which payment method triggers the issue?";
   const briefs = [
+    "Homepage redesign with better visual hierarchy and conversions",
+    "Website redesign for WordPress",
+    "Homepage redesign no links",
     "Shopify checkout payment retries",
     "WordPress WooCommerce website",
     "AI chatbot for lead capture",
@@ -40,6 +43,20 @@ if (!existsSync(root + "/scripts/find.py")) {
     "Illustration with watercolor",
     "AI receptionist voice agent",
   ];
+  const sites = candidates(briefs[0], skill).slice(0, 6);
+  assert.ok(sites.length >= 3);
+  assert.equal(candidates(briefs[2], skill).length, 0);
+  const letter = assemble(body, skill.author, sites);
+  for (const site of sites)
+    assert.ok(
+      letter.includes(site.name + " — " + site.sector + "\n" + site.url)
+    );
+  assert.equal(
+    letter.split("\n").filter((line) => line.startsWith("https://")).length,
+    sites.length
+  );
+  assert.ok(letter.length <= 1490);
+  assert.ok(!letter.includes("https\\:"));
   const oracle = JSON.parse(
     python(
       "-c",

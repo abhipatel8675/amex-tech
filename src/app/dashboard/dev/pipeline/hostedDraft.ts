@@ -30,7 +30,7 @@ const output = Output.object({
             (name === "question"
               ? "End with a single question addressed to the buyer."
               : name === "opening"
-              ? "Describe the project risk or symptom without guessing a cause."
+              ? "Open with a specific design or implementation choice tied to the brief."
               : "Use the requested voice and plain language."),
         },
       ])
@@ -62,7 +62,7 @@ export async function hostedDraft(
   )
     return "";
   const noLinks =
-    /\b(?:no|without|do not (?:include|send|share)) (?:any )?(?:portfolio |external )?(?:links?|urls?|examples|samples)\b/i.test(
+    /\b(?:no|without|do not (?:include|send|share)|don['’]t (?:include|send|share)) (?:any )?(?:portfolio |external )?(?:links?|urls?|examples|samples|portfolio)\b/i.test(
       brief
     );
   const plan = individual && !emailMode ? specificPlan(listing, skill) : "";
@@ -81,7 +81,15 @@ export async function hostedDraft(
                     "independent professional responding to this job in the requested field"
                   )
                 : skill.individual
-              : skill.agency) +
+              : skill.agency
+                  .replace(
+                    skill.rules || "___NO_RULES___",
+                    "Use the buyer’s own terms. Start from the requested outcome or an observed symptom. Skip generic warnings and self-promotion. Explain the specific action and how to check it. Use only facts provided by the buyer. Ask one question whose answer changes the work."
+                  )
+                  .replace(
+                    /Begin with one sentence about a concrete project risk[\s\S]*$/,
+                    "Open with one concrete choice about the requested work and explain how it serves the buyer. Avoid predicting failure, diagnosing an unseen site or inventing scope, deliverable counts, timelines, tests or outcomes. For homepage work, describe the first screen and the visitor action. Vary sentence openings. Use agency voice with we. Give two practical steps, a check tied to the request and one question that changes scope. Omit greeting, biography, links, signature, credentials and prices."
+                  )) +
             (emailMode
               ? " Write one concise email body. Open with a concrete detail of this project. Never invent experience, location, results or availability. Omit greeting, links and signature. " +
                 (individual

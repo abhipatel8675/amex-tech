@@ -28,6 +28,12 @@ export function loadSkill(value = process.env.AMEX_PROPOSAL_PACK) {
   ) as Skill;
 }
 export function candidates(brief: string, skill: Skill, individual = false) {
+  if (
+    /\b(?:no|without|do not (?:include|send|share)|don['’]t (?:include|send|share)) (?:any )?(?:portfolio |external )?(?:links?|urls?|examples|samples|portfolio)\b/i.test(
+      brief
+    )
+  )
+    return [];
   const q = new Set(
     (brief.toLowerCase().match(/[a-z0-9.+#]+/g) || []).filter(
       (w) => w.length > 1 && !skill.stop.includes(w)
@@ -47,6 +53,11 @@ export function candidates(brief: string, skill: Skill, individual = false) {
     want.splice(want.indexOf("mobile"), 1);
     q.delete("mobile");
   }
+  const homepage =
+    !individual &&
+    /\b(home ?page|landing page|web(?:site)? (?:re)?design|website revamp|hero section)\b/i.test(
+      brief
+    );
   return skill.projects
     .flatMap((p) => {
       if (platforms.length && !platforms.some((t) => p.tags.includes(t)))
@@ -67,11 +78,31 @@ export function candidates(brief: string, skill: Skill, individual = false) {
           score += 2;
         } else if (re.test(p.name + " " + p.brief)) score++;
       }
+      if (
+        homepage &&
+        /corporate|personal branding|conversion landing|intake site|book-launch|marketing page/i.test(
+          p.sector + " " + p.brief.slice(0, 100)
+        )
+      ) {
+        strong++;
+        score += /conversion landing|corporate|intake site/i.test(p.sector)
+          ? 10
+          : 7;
+      }
       return strong && score + 2 >= 5 ? [{ p, score }] : [];
     })
     .sort((a, b) => b.score - a.score)
     .slice(0, 8)
-    .map((x) => x.p);
+    .map(({ p }) => {
+      // Only known, checked destinations. Never follow arbitrary redirects.
+      const url =
+        p.url === "https://zenscrollapp.com"
+          ? "https://www.zenscrollapp.com"
+          : p.url === "https://sawa-test.vercel.app"
+          ? "https://sawa-test.vercel.app/en"
+          : p.url;
+      return { ...p, url };
+    });
 }
 export async function liveMatches(
   brief: string,
@@ -122,40 +153,19 @@ export function assemble(text: string, author: string, works: Work[]) {
     return "";
   const [opening, ...rest] = body.split(/(?<=[.!?])\s+/);
   if (!rest.length) return "";
-  let proof = "";
-  const p = works[0];
-  if (p) {
-    let fact = p.brief.split(/(?<=[.!?])\s+/)[0];
-    if (fact.length > 240) fact = fact.split(/[,;—]/)[0];
-    proof =
-      " Our work on " +
-      p.name +
-      " included " +
-      p.stack.trim().replace(/\.+$/, "") +
-      ".";
-    if (fact && fact.length <= 220 && !/https?:\/\/|@|[$€£₹]/.test(fact)) {
-      proof =
-        " Our work includes " +
-        p.name +
-        " (" +
-        p.stack.replaceAll(" · ", ", ") +
-        ").";
-      if (p.tags.includes("shopify") && /product configuration/i.test(fact))
-        proof =
-          " We built a Shopify storefront for " +
-          p.name +
-          " with made-to-order product configuration.";
-    }
-  }
-  const links = [...new Set(works.map((p) => p.url))];
-  const tail =
-    (links.length ? "\n\nPortfolio\n" + links.join("\n") : "") +
+  const links = [...new Map(works.map((w) => [w.url, w])).values()].slice(0, 6);
+  const tail = () =>
+    (links.length
+      ? "\n\nPortfolio\n" +
+        links.map((w) => w.name + " — " + w.sector + "\n" + w.url).join("\n\n")
+      : "") +
     "\n\n" +
     author;
-  const letter = () => opening + proof + "\n\n" + rest.join(" ") + tail;
+  const letter = () => opening + "\n\n" + rest.join(" ") + tail();
   while (letter().length > 1490) {
-    if (rest.length < 3) return "";
-    rest.splice(-2, 1);
+    if (rest.length >= 3) rest.splice(-2, 1);
+    else if (links.length > 1) links.pop();
+    else return "";
   }
   return letter();
 }

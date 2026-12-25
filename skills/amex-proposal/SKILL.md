@@ -11,6 +11,6 @@ Use agency voice for Freelancer and a personal WordPress email for job applicati
 
 1. Identify the requested platform, issue, deliverable and acceptance check. Respect closed listings and requests to omit links.
 2. Match platform, stack and service tags first. Use description overlap only to rank relevant work. Leave examples out when there is no strong match.
-3. Write a short technical approach in a single voice. Open with a concrete project risk or first step. Cover verification and ask one useful scope question. Keep rates in the bid field.
-4. Check facts and links against the published portfolio. Never invent experience, credentials, deadlines or prior outcomes. Keep private client material out of the proposal.
+3. Write a short technical approach in a single voice. Open with a concrete decision and its benefit to this client. Avoid predicting failure or inventing deliverables, experiments, quantities or results. Cover verification and ask one useful scope question. Keep rates in the bid field.
+4. For a homepage brief, match the site purpose and conversion path. Preserve explicit platform requirements. Give up to six distinct relevant examples, including each project name and its category followed by its full plain HTTPS address on a separate line. Never add a backslash or Markdown wrapper. Trim prose before dropping links. Check facts and links against the published portfolio. Never invent experience, credentials, deadlines or prior outcomes. Keep private client material out of the proposal.
 5. Save as a draft. Require a fresh user review and confirmation for each submission. Check uncertain attempts before considering any retry.

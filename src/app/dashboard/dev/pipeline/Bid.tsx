@@ -363,6 +363,11 @@ export function Bid({
                 required
               />
             </label>
+            {Array.from(new Set(message.match(/^https:\/\/[^\s<>]+$/gm) ?? [])).map((url) => (
+              <a key={url} className="block text-sm break-all text-[#76551a] underline" href={url} target="_blank" rel="noopener noreferrer">
+                {url} ↗
+              </a>
+            ))}
             {!name && (
               <p>
                 <a

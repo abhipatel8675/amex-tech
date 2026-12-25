@@ -35,6 +35,7 @@ def live(url):
     return False
 
 def matches(brief,individual=False):
+    if re.search(r"\b(?:no|without|do not (?:include|send|share)|don['’]t (?:include|send|share)) (?:any )?(?:portfolio |external )?(?:links?|urls?|examples|samples|portfolio)\b",brief,re.I):return []
     finder=runpy.run_path(str(ROOT/"scripts/find.py"))
     q=finder["tokens"](brief)
     want=finder["wanted_tags"](q)
@@ -46,6 +47,7 @@ def matches(brief,individual=False):
         want.discard("mobile")
         q.discard("mobile")
     overrides=json.loads((REF/"link-overrides.json").read_text())
+    homepage=not individual and re.search(r"\b(home ?page|landing page|web(?:site)? (?:re)?design|website revamp|hero section)\b",brief,re.I)
     candidates=[]
     for p in json.loads((REF/"projects.json").read_text())["projects"]:
         if not p["citable_as_own_work"] or p["evidence"]!="VERIFIED" or not p["has_live_link"]:
@@ -56,8 +58,13 @@ def matches(brief,individual=False):
         if individual and not relevance(brief,p):
             continue
         score,strong=finder["score"](p,q,want)
+        if homepage and re.search(r"corporate|personal branding|conversion landing|intake site|book-launch|marketing page",p["sector"]+" "+p["brief"][:100],re.I):
+            strong=True
+            score+=10 if re.search(r"conversion landing|corporate|intake site",p["sector"],re.I) else 7
         if strong and score>=5:
-            candidates.append((score,p,url if "://" in url else "https://"+url))
+            if "://" not in url:url="https://"+url
+            url={"https://zenscrollapp.com":"https://www.zenscrollapp.com","https://sawa-test.vercel.app":"https://sawa-test.vercel.app/en"}.get(url,url)
+            candidates.append((score,p,url))
     ranked=sorted(candidates,key=lambda row:-row[0])[:8]
     if not ranked:return []
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
@@ -68,25 +75,18 @@ def assemble(body,author,projects):
     if EXCLUDED.search(body) or re.search(r"https?://|www\.|@|[$€£₹]|\b(?:USD|EUR|INR|GBP|I|my|me|our clients|we built|we have built|years of experience|upwork|top rated|based in|Abhi Patel)\b|\b\w+\.(?:com|org|io|net|app)\b|^(hi|hello|dear)\b",body,re.I):
         raise ValueError("Check generated text")
     opening,rest=re.split(r"(?<=[.!?])\s+",body,maxsplit=1)
-    proof=""
-    links=[]
-    if projects:
-        p=projects[0][0]
-        fact=re.split(r"(?<=[.!?])\s+",p["brief"])[0]
-        if len(fact)>240: fact=re.split(r"[,;—]",fact)[0]
-        proof=" Our work on "+p["name"]+" included "+p["stack"].strip().rstrip(".")+"."
-        if fact and len(fact)<=220 and not re.search(r"https?://|@|[$€£₹]",fact):
-            proof=" Our work includes "+p["name"]+" ("+p["stack"].replace(" · ",", ")+")."
-            if "shopify" in p["tags"] and "product configuration" in fact.lower():
-                proof=" We built a Shopify storefront for "+p["name"]+" with made-to-order product configuration."
-        links=list(dict.fromkeys(url for _,url in projects))
-    tail=("\n\nPortfolio\n"+"\n".join(links) if links else "")+"\n\n"+author
-    while len(opening+proof+"\n\n"+rest+tail)>1490:
+    links=list({url:p["name"]+" — "+p["sector"]+"\n"+url for p,url in projects}.values())[:6]
+    def letter():
+        tail=("\n\nPortfolio\n"+"\n\n".join(links) if links else "")+"\n\n"+author
+        return opening+"\n\n"+rest+tail
+    while len(letter().encode("utf-16-le"))//2>1490:
         pieces=re.split(r"(?<=[.!?])\s+",rest)
-        if len(pieces)<3: raise ValueError("Too long")
-        del pieces[-2]
-        rest=" ".join(pieces)
-    return opening+proof+"\n\n"+rest+tail
+        if len(pieces)>=3:
+            del pieces[-2]
+            rest=" ".join(pieces)
+        elif len(links)>1:links.pop()
+        else:raise ValueError("Too long")
+    return letter()
 
 
 def relevance(brief,project):
@@ -169,6 +169,7 @@ def main():
         print(json.dumps(dict(ranked=ranked,items=candidates[:3])))
         return
     rules,author=individual_context() if individual else context()
+    if not individual:rules="Use the buyer’s own terms. Start from the requested outcome or an observed symptom. Skip generic warnings and self-promotion. Explain the specific action and how to check it. Use only facts provided by the buyer. Ask one question whose answer changes the work."
     if individual and not email:
         plan=wordpress_plan(brief)
         if plan:
