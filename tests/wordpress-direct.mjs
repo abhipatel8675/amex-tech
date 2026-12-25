@@ -5,6 +5,7 @@ import path from "node:path";
 import ts from "typescript";
 import { createRequire } from "node:module";
 import * as listing from "../src/app/dashboard/dev/pipeline/wordpress/listing.ts";
+import * as sender from "../src/app/dashboard/dev/pipeline/email-feed/sender.ts";
 const require = createRequire(import.meta.url);
 assert(listing.manualReason("professionals based in Latin America"));
 assert(listing.manualReason("Submit your CV"));
@@ -38,6 +39,7 @@ const post = {
   to: "client@example.org",
 };
 const mocks = {
+  "../email-feed/sender": sender,
   "../email-feed/source": { listings: async () => [post] },
   "../hosted": { hosted: false },
   "next/headers": {
@@ -107,15 +109,17 @@ fail = false;
 await api.connectMailbox("mock");
 const feed = "hacker-news";
 const job = (await api.emailBoard(feed)).jobs[0];
-const send = (recipient = job.to, subject = "Test") =>
+const send = (recipient = job.to, subject = "Test", identity = "company") =>
   api.sendPost(
     feed,
     job.url,
     job.version,
     recipient,
     subject,
-    "Example application ".repeat(6)
+    "Example application ".repeat(6) + "\nhttps://amextechnology.com/portfolio",
+    identity
   );
+assert.match(await send(job.to, "Test", "spoof"), /Choose/);
 assert.match(await send("other@example.org"), /changed/);
 assert.match(
   await send(job.to, "Test\nBcc: other@example.org"),
@@ -130,6 +134,24 @@ assert.deepEqual((await Promise.all([send(), send()])).sort(), [
   "Sent",
 ]);
 assert.equal(sent.length, 3);
+assert.ok(sent[2].text.endsWith("https://amextechnology.com/portfolio"));
+assert.equal(sent[2].from.name, "Amex Technology");
+assert.equal(await send(job.to, "Test", "person"), "Check sent mail");
+post.url = "https://news.ycombinator.com/item?id=45";
+assert.equal(
+  await api.sendPost(
+    feed,
+    post.url,
+    job.version,
+    job.to,
+    "Example",
+    "A test message ".repeat(8),
+    "person"
+  ),
+  "Sent"
+);
+assert.equal(sent[3].from.name, "Abhi Patel");
+assert.equal(sent[2].from.address, sent[3].from.address);
 assert.equal((await api.emailBoard(feed)).jobs[0].status, "Sent");
 await api.disconnectMailbox();
 assert.match(await send(), /Reconnect/);

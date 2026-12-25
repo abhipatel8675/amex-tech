@@ -8,8 +8,9 @@ import { hostedDraft } from "./hostedDraft";
 let running = false;
 export async function compose(
   brief: string,
-  mode: "agency" | "individual" = "agency"
+  mode: "agency" | "individual" | "person-email" | "company-email" = "agency"
 ) {
+  const email = mode === "person-email" || mode === "company-email";
   if (process.env.NODE_ENV === "production") {
     if (
       typeof brief !== "string" ||
@@ -17,15 +18,18 @@ export async function compose(
       (await currentUser())?.role !== "dev"
     )
       return "";
-    if (mode !== "agency" && mode !== "individual") return "";
-    return hostedDraft(brief, mode === "individual");
+    if (!email && mode !== "agency" && mode !== "individual") return "";
+    return hostedDraft(
+      brief,
+      mode === "individual" || mode === "person-email",
+      email
+    );
   }
   if (
     !localReview ||
     process.platform !== "darwin" ||
     typeof brief !== "string" ||
     !brief.trim() ||
-    running ||
     (await currentUser())?.role !== "dev" ||
     running
   )
@@ -38,7 +42,11 @@ export async function compose(
         [
           "-IB",
           path.resolve(process.cwd(), "scripts/amex_proposal.py"),
-          ...(mode === "individual" ? ["--individual"] : []),
+          ...(mode === "individual"
+            ? ["--individual"]
+            : email
+            ? ["--" + mode]
+            : []),
         ],
         { timeout: 45000, maxBuffer: 16384 },
         (error, output) => {

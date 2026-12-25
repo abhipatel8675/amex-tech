@@ -8,7 +8,7 @@ import {
   type jobBoard,
 } from "./actions";
 import { mailbox, manualReason, applicationChecks } from "./listing";
-import { compose } from "../compose";
+import { writeEmail } from "../email-feed/writer";
 import type { Draft } from "./Applications";
 type Job = Awaited<ReturnType<typeof jobBoard>>["jobs"][number];
 
@@ -17,7 +17,7 @@ export function Connection({ direct }: { direct: boolean }) {
   const [error, setError] = useState("");
   const field = useRef<HTMLInputElement>(null);
   return (
-    <div className="rounded-xl bg-[#f7f4eb] p-4 space-y-2 text-sm">
+    <div className="rounded-xl bg-[#f7f4eb] px-4 py-3 flex flex-wrap items-center gap-3 text-sm">
       <strong>
         {mailbox} · {direct ? "Connected" : "Connect Zoho to apply directly"}
       </strong>
@@ -146,7 +146,7 @@ export function ApplyAll({
           seen.add(target.to.toLowerCase());
           const body = draft.body.trim()
             ? draft.body
-            : await compose(job.title + "\n" + job.brief, "individual");
+            : await writeEmail(job.title + "\n" + job.brief, "person", true);
           if (!body) {
             patch(item, {
               note: "Draft unavailable. Open this job individually.",

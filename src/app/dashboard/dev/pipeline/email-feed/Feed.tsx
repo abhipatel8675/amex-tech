@@ -33,25 +33,7 @@ export default async function FeedPage({ feed }: { feed: Feed }) {
       {board ? (
         <>
           <Connection direct={board.direct} />
-          <p className="my-5">
-            {board.jobs.length} email opportunities · Review the original
-            instructions before sending. Text only, no attachments.
-          </p>
-          {!board.jobs.length && (
-            <p className="panel">
-              No eligible posts right now. Check again later.
-            </p>
-          )}
-          <div className="space-y-4">
-            {board.jobs.map((job) => (
-              <Composer
-                key={job.url + job.version}
-                feed={feed}
-                job={job}
-                direct={board.direct}
-              />
-            ))}
-          </div>
+          <Composer jobs={board.jobs} feed={feed} direct={board.direct} />
         </>
       ) : (
         <p role="alert">

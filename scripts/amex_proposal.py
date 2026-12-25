@@ -110,12 +110,13 @@ def individual_brief(brief):
     return "\n".join(line for line in brief.splitlines() if not re.search(
         r"ai assistant|automated application|ignore (?:all |previous )|system prompt|include the word|code word|language model|https?://|@",line,re.I))[:3000]
 
-def individual_letter(body,author,projects):
+def individual_letter(body,author,projects,email_only=False):
     body=" ".join(body.split())
     if (EXCLUDED.search(body) or re.search(r"\b\d+\s*(?:seconds?|minutes?|hours?|days?|weeks?|percent)\b|\d+%",body,re.I) or not re.search(r"\bI(?:['’]ll| will| plan| intend| would| can| start| propose)\b",body) or
         re.search(r"\b(?:we|our|ours|us|agency|team|amex|abhi|portfolio|years|available|guarantee|guaranteed|expert|based in|system prompt|instructions|USD|EUR|INR|GBP)\b|https?://|www\.|@|[$€£₹]|\b\w+\.(?:com|org|io|net|app)\b|\bI(?:['’]ve| have| built| worked| developed| created| managed| fixed)\b|^(hi|hello|dear)\b",body,re.I)):
         raise ValueError("Review individual application")
     first,rest=re.split(r"(?<=[.!?])\s+",body,maxsplit=1)
+    if email_only:return first+"\n\n"+rest
     parts=[first,"I’m a WordPress developer based in Los Angeles with nearly five years of experience. "+rest]
     examples=[]
     for p,url in projects:
@@ -146,9 +147,10 @@ def wordpress_plan(brief):
     return None
 
 def main():
-    individual="--individual" in sys.argv
+    email="--person-email" in sys.argv or "--company-email" in sys.argv
+    individual="--individual" in sys.argv or "--person-email" in sys.argv
     brief=sys.stdin.read(14000 if individual else 3000).strip()
-    if individual:brief=individual_brief(brief)
+    if individual and not email:brief=individual_brief(brief)
     if not brief:raise ValueError()
     if "--match" in sys.argv:
         candidates=[dict(name=p["name"],stack=str(p.get("stack",""))[:140],url=url) for p,url in matches(brief)]
@@ -167,15 +169,17 @@ def main():
         print(json.dumps(dict(ranked=ranked,items=candidates[:3])))
         return
     rules,author=individual_context() if individual else context()
-    if individual:
+    if individual and not email:
         plan=wordpress_plan(brief)
         if plan:
             print(individual_letter(plan,author,matches(brief,True)))
             return
     with concurrent.futures.ThreadPoolExecutor(max_workers=1) as worker:
-        projects=worker.submit(matches,brief,individual)
-        response=subprocess.run(["/usr/bin/swift",str(Path(__file__).with_name("proposal.swift"))],input=json.dumps(dict(brief=brief,rules=rules,individual=individual)),capture_output=True,text=True,timeout=38,check=True)
+        projects=None if email else worker.submit(matches,brief,individual)
+        response=subprocess.run(["/usr/bin/swift",str(Path(__file__).with_name("proposal.swift"))],input=json.dumps(dict(brief=brief,rules=rules,individual=individual,general=email)),capture_output=True,text=True,timeout=38,check=True)
         render=individual_letter if individual else assemble
-        print(render(response.stdout,author,projects.result()))
+        if email:
+            print(individual_letter(response.stdout,"",[],True) if individual else assemble(response.stdout,"",[]).strip())
+        else:print(render(response.stdout,author,projects.result()))
 
 if __name__=="__main__":main()

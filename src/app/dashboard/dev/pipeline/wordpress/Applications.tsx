@@ -2,7 +2,7 @@
 import { useState, useTransition, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { applicationDetails, sendApplication, type jobBoard } from "./actions";
-import { compose } from "../compose";
+import { writeEmail } from "../email-feed/writer";
 import { ApplyAll, Connection } from "./ApplyAll";
 import {
   profile,
@@ -73,7 +73,7 @@ function Editor({
     run(true);
     tell("");
     try {
-      const text = await compose(job.title + "\n" + job.brief, "individual");
+      const text = await writeEmail(job.title + "\n" + job.brief, "person", true);
       if (!text) throw Error();
       const answers = draft.answers?.trim();
       const signature = text.lastIndexOf("\n\n— Abhi Patel");
@@ -242,7 +242,7 @@ function Editor({
               ? "Working…"
               : draft.body
               ? "Rewrite as Abhi Patel"
-              : "Write as Abhi Patel"}
+              : "Email Writer · Abhi Patel"}
           </button>
         )}
         <button

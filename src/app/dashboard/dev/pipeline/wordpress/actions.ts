@@ -4,9 +4,16 @@ import { localReview } from "@/lib/localOutreach";
 import { destination, validJob, mailbox } from "./listing";
 import { wordpressJobs } from "@/lib/prospects/sources";
 import nodemailer from "nodemailer";
-import { mkdirSync, writeFileSync, readFileSync, existsSync } from "node:fs";
+import {
+  readdirSync,
+  mkdirSync,
+  writeFileSync,
+  readFileSync,
+  existsSync,
+} from "node:fs";
 import path from "node:path";
 import { cookies, headers } from "next/headers";
+import { names, type Sender } from "../email-feed/sender";
 import { listings } from "../email-feed/source";
 import type { Feed } from "../email-feed/selection";
 import { createHash, randomUUID } from "node:crypto";
@@ -213,7 +220,8 @@ export async function sendPost(
   version: string,
   to: string,
   subject: string,
-  body: string
+  body: string,
+  sender: Sender
 ) {
   const pass = await credentials(await access());
   if (!pass) return "Reconnect Zoho before sending.";
@@ -227,10 +235,11 @@ export async function sendPost(
     body.length > 5000
   )
     return "Check the subject and message.";
+  if (sender !== "person" && sender !== "company") return "Choose a sender.";
   const row = (await listings(feed)).find((x) => x.url === url);
   if (!row || row.to !== to || version !== revision(row.brief))
     return "Listing changed. Refresh before applying.";
-  return deliverEmail(pass, url, to, subject, body, true);
+  return deliverEmail(pass, url, to, subject, body, sender);
 }
 async function deliverEmail(
   pass: string,
@@ -238,7 +247,7 @@ async function deliverEmail(
   to: string,
   subject: string,
   body: string,
-  post = false
+  sender?: Sender
 ) {
   const from = mailbox;
   const transport = transportFor(pass);
@@ -249,8 +258,16 @@ async function deliverEmail(
   }
   const deliver = async (dir: string, commit: () => Promise<void>) => {
     mkdirSync(dir, { recursive: true, mode: 0o700 });
-    const f = post ? postFile(url, dir) : file(url, dir),
-      record = { from, to, subject, body, url, time: new Date().toISOString() };
+    const f = sender ? postFile(url, dir) : file(url, dir),
+      record = {
+        from,
+        sender,
+        to,
+        subject,
+        body,
+        url,
+        time: new Date().toISOString(),
+      };
     try {
       writeFileSync(f, JSON.stringify(record), { flag: "wx", mode: 0o600 });
     } catch {
@@ -259,7 +276,7 @@ async function deliverEmail(
     try {
       await commit();
       const info = await transport.sendMail({
-        from: { name: "Abhi Patel", address: from },
+        from: { name: names[sender ?? "person"], address: from },
         to: { name: "", address: to },
         subject,
         text: body,
@@ -286,4 +303,26 @@ async function deliverEmail(
   } catch {
     return "Check sent mail";
   }
+}
+
+export async function mailCounts() {
+  await access();
+  const load = (dir: string) => {
+    const totals = { sent: 0, pending: 0 };
+    if (!existsSync(dir)) return totals;
+    for (const f of readdirSync(dir)) {
+      if (!f.endsWith(".json") || (hosted && !/^(wp-|post-)/.test(f))) continue;
+      try {
+        if (JSON.parse(readFileSync(path.join(dir, f), "utf8")).sent)
+          totals.sent++;
+        else totals.pending++;
+      } catch {
+        totals.pending++;
+      }
+    }
+    return totals;
+  };
+  return hosted
+    ? workspace(async ({ dir }) => load(dir), "wordpress")
+    : load(root);
 }

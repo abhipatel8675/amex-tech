@@ -1,0 +1,121 @@
+.wrap,
+.wrap fieldset,
+.grid > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.bar,
+.tags {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 16px 0;
+}
+.bar label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: auto;
+}
+.wrap input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  accent-color: #80591a;
+  padding: 0;
+  margin: 3px 0;
+  cursor: pointer;
+  appearance: auto;
+}
+.card {
+  background: white;
+  border: 1px solid #dfded5;
+  padding: 20px;
+  border-radius: 16px;
+  margin: 14px 0;
+  overflow-wrap: anywhere;
+}
+.card[data-selected="true"] {
+  border-color: #ad8339;
+  box-shadow: 0 0 0 1px #ad8339;
+}
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: start;
+}
+.title {
+  display: block;
+  font-size: 18px;
+  line-height: 1.35;
+  margin-bottom: 6px;
+}
+.tags {
+  gap: 6px;
+  margin: 9px 0;
+}
+.tags span {
+  font-size: 13px;
+  padding: 4px 9px;
+  background: #edf6f2;
+  color: #145a4f;
+  border-radius: 7px;
+}
+.card summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: #785619;
+  margin-top: 12px;
+  margin-left: 32px;
+  font-size: 14px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 24px;
+  padding-top: 18px;
+  border-top: 1px solid #eee;
+  margin-top: 16px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.grid label {
+  display: block;
+  margin-bottom: 12px;
+}
+.dialog {
+  margin: auto;
+  width: min(92vw, 760px);
+  max-height: 88dvh;
+  overflow: auto;
+  padding: 22px;
+  border-radius: 20px;
+  background: #f8f7f4;
+  color: #191919;
+}
+.dialog::backdrop {
+  background: #19191980;
+}
+@media (max-width: 840px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .row {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 10px;
+  }
+  .row a {
+    grid-column: 2;
+  }
+  .card {
+    padding: 14px;
+  }
+  .card summary {
+    margin-left: 28px;
+  }
+  .title {
+    font-size: 16px;
+  }
+}

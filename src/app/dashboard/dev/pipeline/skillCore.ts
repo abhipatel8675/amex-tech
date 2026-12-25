@@ -213,7 +213,12 @@ export function specificPlan(brief: string, skill: Skill) {
     ? skill.plans[2]
     : "";
 }
-export function personalLetter(text: string, byline: string, projects: Work[]) {
+export function personalLetter(
+  text: string,
+  byline: string,
+  projects: Work[],
+  emailBodyOnly = false
+) {
   const body = text.replace(/\s+/g, " ").trim();
   if (
     !/\bI(?:['’]ll| will| plan| intend| would| can| start| propose)\b/.test(
@@ -226,6 +231,7 @@ export function personalLetter(text: string, byline: string, projects: Work[]) {
     return "";
   const [first, ...rest] = body.split(/(?<=[.!?])\s+/);
   if (!rest.length) return "";
+  if (emailBodyOnly) return [first, rest.join(" ")].join("\n\n");
   const parts = [
     first,
     "I’m a WordPress developer based in Los Angeles with nearly five years of experience. " +

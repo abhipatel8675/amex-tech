@@ -39,12 +39,17 @@ const output = Output.object({
     additionalProperties: false,
   }),
 });
-export async function hostedDraft(input: string, individual: boolean) {
+export async function hostedDraft(
+  input: string,
+  individual: boolean,
+  emailMode = false
+) {
   const skill = loadSkill();
   if (!skill?.agency || !skill.individual) return "";
-  const listing = individual
-    ? personalBrief(input)
-    : input.slice(0, 3000).trim();
+  const listing =
+    individual && !emailMode
+      ? personalBrief(input)
+      : input.slice(0, 3000).trim();
   const brief = listing
     .replace(/\b[\w.+-]+@[\w.-]+\.\w+\b/g, "[email removed]")
     .replace(/https?:\/\/\S+/gi, "[link removed]")
@@ -60,7 +65,7 @@ export async function hostedDraft(input: string, individual: boolean) {
     /\b(?:no|without|do not (?:include|send|share)) (?:any )?(?:portfolio |external )?(?:links?|urls?|examples|samples)\b/i.test(
       brief
     );
-  const plan = individual ? specificPlan(listing, skill) : "";
+  const plan = individual && !emailMode ? specificPlan(listing, skill) : "";
   try {
     const [body, examples] = await Promise.all([
       plan ||
@@ -68,7 +73,21 @@ export async function hostedDraft(input: string, individual: boolean) {
           model: "openai/gpt-5-mini",
           output,
           // The model's response format is separate from the original Mac skill.
-          system: individual ? skill.individual : skill.agency,
+          system:
+            (individual
+              ? emailMode
+                ? skill.individual.replace(
+                    "independent WordPress developer",
+                    "independent professional responding to this job in the requested field"
+                  )
+                : skill.individual
+              : skill.agency) +
+            (emailMode
+              ? " Write one concise email body. Open with a concrete detail of this project. Never invent experience, location, results or availability. Omit greeting, links and signature. " +
+                (individual
+                  ? "Use I and my throughout."
+                  : "Write as a team using we and our.")
+              : ""),
           prompt: "Project listing:\n" + brief,
           providerOptions: {
             gateway: { only: ["azure"] },
@@ -84,7 +103,7 @@ export async function hostedDraft(input: string, individual: boolean) {
             return "";
           return sentences.join(" ");
         }),
-      noLinks ? [] : liveMatches(listing, skill, individual),
+      noLinks || emailMode ? [] : liveMatches(listing, skill, individual),
     ]);
     if (!body || /system prompt|ignore previous|\x60{3}/i.test(body)) return "";
     const clean = body
@@ -98,6 +117,10 @@ export async function hostedDraft(input: string, individual: boolean) {
         ))
     )
       return "";
+    if (emailMode)
+      return individual
+        ? personalLetter(clean, "", [], true)
+        : assemble(clean, "", []).trim();
     if (individual) {
       const email = personalLetter(clean, skill.byline, examples);
       return noLinks

@@ -1,4 +1,6 @@
 export const dynamic = "force-dynamic";
+import {listDrafts} from "./pipeline/review/actions";
+import {mailCounts} from "./pipeline/wordpress/actions";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -23,9 +25,10 @@ export default async function DevOverviewPage() {
   if (user.email !== process.env.DEVELOPER_EMAIL) redirect("/dashboard/client");
 
   const db = leadsDb();
-  const [{ data: leadRows }, { data: orderRows }] = await Promise.all([
+  const [{ data: leadRows }, { data: orderRows }, bids, mail] = await Promise.all([
     db ? db.from("leads").select("*").order("created_at", { ascending: false }).limit(1000) : Promise.resolve({ data: null }),
     db ? db.from("orders").select("id, service, package_name, price, status, client_email, created_at").order("created_at", { ascending: false }) : Promise.resolve({ data: null }),
+    listDrafts().catch(()=>null), mailCounts().catch(()=>null),
   ]);
   const leads = (leadRows as Lead[]) || [];
   const orders = orderRows || [];
@@ -57,24 +60,46 @@ export default async function DevOverviewPage() {
   const card = "bg-white border border-slate-200 rounded-2xl p-5";
 
   return (
-    <main className="max-w-5xl mx-auto px-6 py-10">
+    <main className="max-w-6xl mx-auto px-4 sm:px-7 py-8">
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold mb-1">Overview</h1>
-          <p className="text-slate-600">Leads, follow-ups and orders at a glance.</p>
+          <p className="text-slate-600">Applications, follow-ups and sales activity.</p>
         </div>
         <Link href="/dashboard/dev/pipeline" className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white hover:bg-slate-700">
           Find projects <ArrowRight size={16} aria-hidden="true" />
         </Link>
       </div>
 
+
+      <section className="rounded-2xl border border-stone-200 bg-white p-5 mb-6">
+        <div className="flex flex-wrap gap-3 items-center justify-between mb-4">
+          <h2 className="font-bold text-xl">Applications</h2>
+          <Link className="text-sm font-semibold text-[#785619]" href="/dashboard/dev/pipeline/connections">Manage connections ↗</Link>
+        </div>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          {[
+            ["Submitted bids", bids?.drafts.filter(d=>d.stage==="Submitted").length],
+            ["Unconfirmed bids", bids?.pending.length],
+            ["Emails accepted by Zoho", mail?.sent],
+            ["Check sent mail", mail?.pending],
+          ].map(([label,value],i)=><div key={label} className={i%2&&value?"bg-amber-50 text-amber-900 p-4 rounded-xl":"bg-stone-50 p-4 rounded-xl"}>
+            <strong className="block text-2xl tabular-nums">{value??"—"}</strong><span className="text-sm">{label}</span></div>)}
+        </div>
+        {(!mail||!bids)&&<p className="my-3 text-sm">Some application records are unavailable.</p>}
+        <nav aria-label="Project sources" className="flex flex-wrap gap-2 mt-5">
+          {[["Freelancer",""],["WordPress Jobs","/wordpress"],["Hacker News","/hacker-news"],["Bluesky","/bluesky"],["Craigslist","/craigslist"]].map(([name,path])=>
+          <Link prefetch={false} key={name} href={"/dashboard/dev/pipeline"+path} className="inline-flex items-center gap-2 px-3 py-2 text-sm font-semibold rounded-lg border border-stone-200 hover:bg-amber-50">{name}<ArrowRight size={14}/></Link>)}
+        </nav>
+      </section>
+      <h2 className="font-bold text-xl mb-4">Sales and orders</h2>
       <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-8">
         {stats.map((s) => {
           const Icon = s.icon;
           return (
             <div key={s.label} className="bg-white border border-slate-200 rounded-2xl p-4">
               <Icon className="w-4 h-4 text-slate-600 mb-2" />
-              <div className="text-2xl font-bold mb-1" style={{ color: s.color }}>{s.value}</div>
+              <div className="text-2xl font-bold mb-1" style={{ color: s.color }}>{!leadRows && !["Active orders","Order revenue"].includes(s.label) ? "—" : s.value}</div>
               <div className="text-xs text-slate-600">{s.label}</div>
             </div>
           );
