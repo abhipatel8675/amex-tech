@@ -661,7 +661,7 @@ export default function Board({
                     <Bookmark size={18} />
                   </button>
                 )}
-                {c.source === "WordPress Jobs" && (
+                {process.env.NODE_ENV==="development" && c.source === "WordPress Jobs" && (
                   <Link
                     className="action"
                     href={base + "/wordpress?job=" + encodeURIComponent(c.url)}

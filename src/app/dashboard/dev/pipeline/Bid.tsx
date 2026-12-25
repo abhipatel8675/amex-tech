@@ -119,7 +119,7 @@ export function FreelancerConnection({
               on your own computer.
             </p>
             <p className="text-sm">
-              Your token stays in local server memory for this session, up to 8
+              Your connection is limited to this browser session for up to 8
               hours. It goes only to Freelancer for verification and bids you
               confirm. Disconnect to end this session.
             </p>
@@ -337,14 +337,14 @@ export function Bid({
                   if (
                     !message ||
                     window.confirm(
-                      "Replace your proposal with a local AI draft?"
+                      "Replace your proposal with a suggested draft?"
                     )
                   )
                     void generate();
                 }}
               >
                 {writing
-                  ? "Writing on your Mac…"
+                  ? "Writing proposal…"
                   : "✦ Write with Amex Proposal"}
               </button>
             )}

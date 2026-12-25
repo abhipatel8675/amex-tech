@@ -3,11 +3,26 @@ import { currentUser } from "@/lib/access";
 import { localReview } from "@/lib/localOutreach";
 import { execFile } from "node:child_process";
 import path from "node:path";
+import { getProjects } from "@/lib/portfolio/data";
+import { shortlist, draftProposal } from "./proposalSkill";
 let running = false;
 export async function compose(
   brief: string,
   mode: "agency" | "individual" = "agency"
 ) {
+  if (process.env.NODE_ENV === "production") {
+    if (
+      typeof brief !== "string" ||
+      !brief.trim() ||
+      (await currentUser())?.role !== "dev"
+    )
+      return "";
+    return draftProposal(
+      brief.slice(0, 3000),
+      await getProjects(),
+      mode === "individual"
+    );
+  }
   if (
     !localReview ||
     process.platform !== "darwin" ||
@@ -49,6 +64,18 @@ type Matches = {
   items: { name: string; url: string; stack: string }[];
 };
 export async function portfolioMatch(brief: string): Promise<Matches | null> {
+  if (process.env.NODE_ENV === "production") {
+    if (
+      typeof brief !== "string" ||
+      !brief.trim() ||
+      (await currentUser())?.role !== "dev"
+    )
+      return null;
+    return {
+      ranked: false,
+      items: shortlist(brief.slice(0, 3000), await getProjects()),
+    };
+  }
   if (
     !localReview ||
     process.platform !== "darwin" ||

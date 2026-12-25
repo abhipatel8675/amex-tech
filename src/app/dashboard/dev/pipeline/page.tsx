@@ -21,7 +21,7 @@ import Board, { type Opportunity } from "./Board";
 export const dynamic = "force-dynamic";
 
 export default async function Pipeline() {
-  if (!localReview) notFound();
+  if ((!localReview && process.env.NODE_ENV!=="production")) notFound();
   if ((await currentUser())?.role !== "dev") redirect("/dashboard");
   const [
     { report, stats, rows, checked, feedInfo },
@@ -127,7 +127,7 @@ async function collectRequests() {
     "Freelancer contests": freelancerContests,
   };
   const [report, results] = await Promise.all([
-    readReview(),
+    localReview ? readReview() : Promise.resolve(null),
     Promise.allSettled(Object.values(feeds).map((f) => f())),
   ]);
   const items = new Map<string, Opportunity>();

@@ -88,7 +88,7 @@ const api = {};
 const reloadRoute = () =>
   new Function("require", "exports", "fetch", "process", js)(
     (key) =>
-      key === "@/lib/access"
+      key === "../hosted" ? {hosted:false,workspace:fn=>fn({dir:path.join(root,".bid-review"),commit:async()=>{}})} : key === "@/lib/access"
         ? { currentUser: async () => ({ role }) }
         : key === "@/lib/localOutreach"
         ? { localReview: true }

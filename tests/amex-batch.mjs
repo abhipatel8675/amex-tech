@@ -45,6 +45,7 @@ for (const invalid of [
 for (const invalid of ["15–25 USD / week", "0–100 INR", "40–30 EUR", ""])
   assert.equal(terms.batchTerms(invalid, null), null);
 const api = load("review/actions", {
+  "../hosted":{hosted:false,workspace:fn=>fn({dir:path.join(root,".bid-review"),commit:async()=>{}})},
   "../batchTerms": terms,
   "@/lib/access": {
     currentUser: async () => ({ role: "dev", email: "dev@example.org" }),

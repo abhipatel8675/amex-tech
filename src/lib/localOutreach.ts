@@ -18,7 +18,7 @@ export const localReview =
   process.env.NODE_ENV === "development" &&
   process.env.AMEX_LOCAL_REVIEW === "1";
 export async function readReview(): Promise<Review | null> {
-  if (!localReview) return null;
+  if (!localReview || process.env.NODE_ENV==="production") return null;
   try {
     const { stdout } = await promisify(execFile)(
       process.execPath,

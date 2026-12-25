@@ -38,7 +38,11 @@ export default function PortfolioMatch({
           }
         }}
       >
-        {busy ? "Checking portfolio…" : "Match portfolio with AI"}
+        {busy
+          ? "Checking portfolio…"
+          : process.env.NODE_ENV === "production"
+          ? "Match portfolio"
+          : "Match portfolio with AI"}
       </button>
       <div role="status">
         {result === null
@@ -47,10 +51,8 @@ export default function PortfolioMatch({
             (result.items.length ? (
               <>
                 <p>
-                  {result.ranked
-                    ? "On-device AI selection"
-                    : "Catalogue matches"}{" "}
-                  · Verified work
+                  {result.ranked ? "AI selection" : "Catalogue matches"} ·
+                  Verified work
                 </p>
                 {result.items.map((item) => (
                   <div key={item.url}>

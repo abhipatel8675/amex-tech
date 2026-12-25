@@ -119,7 +119,7 @@ export function Editor({
             set(result);
             onSaved?.(result);
             edit(false);
-            say("Saved on this local server.");
+            say("Draft saved.");
           } catch {
             say(
               "Could not save. Check the fields and refresh if another reviewer saved changes."
@@ -213,7 +213,7 @@ export function Editor({
               }}
             >
               {writing
-                ? "Writing on your Mac…"
+                ? "Writing proposal…"
                 : "✦ Rewrite with Amex Proposal"}
             </button>
           )}

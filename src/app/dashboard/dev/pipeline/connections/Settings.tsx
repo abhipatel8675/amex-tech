@@ -15,8 +15,9 @@ export default function Settings() {
       <aside className="note">
         <ShieldCheck size={20} />
         <p>
-          Only this browser session can use the connection. Reviewers can edit
-          drafts without accessing your token. Each live bid requires your
+          Only this browser session can use the connection. On the hosted
+          dashboard, sign in and reconnect Freelancer on each device. Drafts are
+          shared through private storage. Each live bid requires your
           confirmation.
         </p>
       </aside>

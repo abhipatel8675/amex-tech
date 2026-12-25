@@ -7,7 +7,11 @@ import Insights from "./Insights";
 import "./insights.css";
 export const dynamic = "force-dynamic";
 export default async function Page() {
-  if (!localReview || (await currentUser())?.role !== "dev") notFound();
+  if (
+    (!localReview && process.env.NODE_ENV !== "production") ||
+    (await currentUser())?.role !== "dev"
+  )
+    notFound();
   const feed = await freelancerFeed().catch(() => null);
   const projects =
     feed?.items

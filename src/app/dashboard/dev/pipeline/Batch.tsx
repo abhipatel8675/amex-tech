@@ -223,7 +223,7 @@ export default function Batch({
           <>
             <p className="text-sm my-3">
               Select up to 30 new fixed-price or hourly projects. Amex Proposal
-              writes one draft at a time on your Mac. No bids are sent.
+              writes one draft at a time. No bids are sent.
             </p>
             <small>
               Each draft uses the listed minimum. Check bids on a project first

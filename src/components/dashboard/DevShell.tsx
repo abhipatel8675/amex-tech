@@ -23,12 +23,12 @@ const GROUPS = {
       { href: "/dashboard/dev/leads", label: "Inquiries", icon: Users },
       { href: "/dashboard/dev/orders", label: "Orders", icon: Package },
     ] },
-    ...(process.env.NODE_ENV==="development"?[{title:"Freelancer",links:[
+    {title:"Freelancer",links:[
     {href:"/dashboard/dev/pipeline",label:"Find projects",icon:Compass},
     {href:"/dashboard/dev/pipeline/insights",label:"Bid dashboard",icon:ChartNoAxesCombined},
     {href:"/dashboard/dev/pipeline/review",label:"My bids",icon:Send},
     {href:"/dashboard/dev/pipeline/connections",label:"Connections",icon:Plug}
-     ]},{title:"WordPress",links:[{href:"/dashboard/dev/pipeline/wordpress",label:"WordPress Jobs",icon:Mail}]}]:[]),
+     ]},...(process.env.NODE_ENV==="development"?[{title:"WordPress",links:[{href:"/dashboard/dev/pipeline/wordpress",label:"WordPress Jobs",icon:Mail}]}]:[]),
     salesMenu,
     { title: "Email", links: [
       { href: "/dashboard/dev/cold-leads", label: "Cold leads", icon: ContactRound },
