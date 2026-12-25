@@ -112,13 +112,20 @@ const hostedDraft = load(base + "hostedDraft", {
     liveMatches: async () => [sample],
   },
   ai: {
+    ...require("ai"),
     generateText: async (options) => {
       prompts.push(options);
       return {
         finishReason: "stop",
-        text: options.system.startsWith("personal")
-          ? "Checkout freezes on mobile. I’ll verify a staging order and compare logs. Which gateway is affected?"
-          : "Checkout freezes on mobile. We will test the cart and reproduce the issue on staging. Which gateway is affected?",
+        output: {
+          opening: "Checkout freezes on mobile.",
+          firstStep: options.system.startsWith("personal")
+            ? "I’ll check the staging site."
+            : "We will check the staging site.",
+          secondStep: "The next step is a test order.",
+          verification: "The payment receipt should show one order.",
+          question: "Which gateway is affected?",
+        },
       };
     },
   },
