@@ -28,8 +28,9 @@ function load(file, imports = {}) {
 const data = new Map();
 let publicBucket = false;
 const bucket = {
-  list: async () => ({
+  list: async (folder) => ({
     data: [...data.keys()]
+      .filter((k) => k.startsWith(folder + "/"))
       .sort()
       .reverse()
       .slice(0, 1)
@@ -151,4 +152,36 @@ for (const options of prompts) {
 }
 console.log(
   "Hosted storage, duplicate prevention and both proposal modes passed"
+);
+let role = "sales";
+const upwork = load(base + "upwork/actions", {
+  "../hosted": host,
+  "./model": load(base + "upwork/model"),
+  "@/lib/localOutreach": { localReview: false },
+  "@/lib/access": { currentUser: async () => ({ role }) },
+});
+const example = {
+  title: "Sample",
+  id: "",
+  version: 0,
+  url: "https://www.upwork.com/jobs/~012345",
+  brief: "Private sample listing",
+  notes: "private test note",
+  letter: "",
+};
+await assert.rejects(upwork.drafts());
+await assert.rejects(upwork.save(example));
+role = "dev";
+assert.deepEqual(await upwork.drafts(), []);
+const saved = (await upwork.save(example)).rows[0];
+assert.deepEqual(await upwork.drafts(), [saved]);
+assert.ok((await upwork.save(example)).error);
+assert.equal(
+  (await upwork.save({ ...saved, letter: "Draft" })).rows[0].version,
+  2
+);
+await assert.rejects(upwork.save(saved));
+assert.ok([...data.values()].every((v) => !v.includes(example.notes)));
+console.log(
+  "Upwork authorization, draft storage, isolation and stale edits passed"
 );
