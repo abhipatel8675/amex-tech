@@ -1,0 +1,623 @@
+.studio {
+  --ink: #111111;
+  --muted: #55534c;
+  --accent: #76551a;
+  --edge: #dadcd1;
+  color: var(--ink);
+  background: #f7f6f2;
+  min-height: 100dvh;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.studioNav {
+  background: white;
+  border-bottom: 1px solid var(--edge);
+}
+.studio :is(.navInner, .view) {
+  width: min(1060px, 93%);
+  margin: auto;
+}
+.studio .navInner,
+.studio .brand,
+.studio nav,
+.studio nav a,
+.studio .line,
+.studio .filters,
+.studio .tools,
+.studio .metrics a,
+.studio .note,
+.studio .project summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.studio :is(.navInner, .brand, .line) {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 16px 0;
+}
+.studio .brand {
+  padding: 0;
+  gap: 24px;
+}
+.studio nav {
+  gap: 4px;
+}
+.studio nav a,
+.studio .back,
+.studio .textLink,
+.studio .outlineBtn,
+.studio .action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 10px 14px;
+}
+.studio :is(.back, .textLink) {
+  padding: 0;
+  font-size: 13px;
+}
+.studio nav a:hover,
+.studio .save:hover {
+  background: #efeee6;
+}
+.studio nav a[aria-current] {
+  color: var(--accent);
+  background: #f6edd7;
+}
+.studio .action {
+  background: var(--accent);
+  color: white;
+  white-space: nowrap;
+}
+.studio .action:hover {
+  background: #604413;
+}
+.studio .outlineBtn {
+  border: 1px solid var(--edge);
+  background: white;
+}
+.studio .textLink {
+  color: var(--accent);
+}
+.studio .textLink:hover {
+  text-decoration: underline;
+}
+.studio .view {
+  padding: 30px 0 80px;
+}
+.studio .narrow {
+  max-width: 680px;
+}
+.studio h1,
+.studio h2 {
+  letter-spacing: -0.035em;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.studio h1 {
+  font-size: clamp(28px, 4vw, 38px);
+  margin: 6px 0;
+}
+.studio h2 {
+  font-size: 22px;
+}
+.studio .eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.studio .hero {
+  position: relative;
+  background: #191816;
+  border-radius: 22px;
+  overflow: hidden;
+  color: white;
+}
+.studio .hero > div {
+  position: relative;
+  padding: 32px 4%;
+}
+.studio .sky {
+  position: absolute;
+  inset: 0 0 0 auto;
+  height: 100%;
+  width: 54%;
+  mask-image: linear-gradient(90deg, transparent, #000 28%);
+}
+.studio .hero .eyebrow {
+  color: #f2d292;
+}
+.studio .hero .action {
+  background: white;
+  color: #171613;
+  margin-top: 16px;
+}
+.studio .metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin: 18px 0 10px;
+}
+.studio :is(.metrics a, .panel, #connect-freelancer, .view > details) {
+  background: white;
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  box-shadow: 0 3px 8px #1a194003;
+}
+.studio .metrics a {
+  padding: 18px 7%;
+  gap: 16px;
+}
+.studio .metrics a:hover {
+  border-color: #9a722a;
+}
+.studio small {
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 13px;
+  display: block;
+}
+.studio .metrics b {
+  font-size: 27px;
+  line-height: 1.15;
+}
+.studio .tile,
+.studio .save {
+  background: #f7eed6;
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  width: 42px;
+  height: 42px;
+  flex: none;
+}
+.studio :is(.metrics a:nth-child(2), .project:nth-child(3n + 2)) .tile {
+  background: #fff0df;
+  color: #ab561e;
+}
+.studio :is(.metrics a:nth-child(3), .project:nth-child(3n)) .tile {
+  background: #dff7f1;
+  color: #087767;
+}
+.studio .panel {
+  margin-top: 6px;
+  padding: 0 22px;
+}
+.studio .panel > * + * {
+  border-top: 1px solid var(--edge);
+}
+.studio .project {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 16px;
+  padding: 18px 0;
+}
+.studio .project summary {
+  cursor: pointer;
+  min-height: 44px;
+  list-style: none;
+}
+.studio .project summary > div {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.studio .project summary:hover b {
+  color: var(--accent);
+}
+.studio .project details[open] summary > svg {
+  transform: rotate(180deg);
+}
+.studio .project:has(details[open]) {
+  grid-template-columns: 1fr;
+}
+.studio .tools {
+  justify-content: flex-end;
+  gap: 5px;
+}
+.studio .save {
+  background: transparent;
+  color: var(--muted);
+}
+.studio .detail {
+  display: grid;
+  gap: 12px;
+  padding: 16px 0;
+  overflow-wrap: anywhere;
+}
+.studio .detail p {
+  white-space: pre-line;
+}
+.studio .sub {
+  color: var(--muted);
+  margin-bottom: 22px;
+}
+.studio .note {
+  background: #f7f2e6;
+  color: #59431d;
+  padding: 16px;
+  border-radius: 12px;
+  margin: 18px 0;
+}
+.studio .note svg {
+  flex: none;
+}
+.studio .filters {
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.studio :is(input, select, textarea) {
+  min-width: 0;
+  border: 1px solid #cdcac0;
+  border-radius: 10px;
+  background: white;
+  padding: 10px 12px;
+  color: var(--ink);
+}
+.studio label > * {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+}
+.studio .filters :is(label, input) {
+  flex: 1;
+}
+.studio .tag {
+  color: var(--accent);
+  background: #f6edd7;
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 13px;
+}
+.studio button {
+  cursor: pointer;
+}
+.studio button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.studio [role="alert"] {
+  color: #a22c34;
+  margin-top: 10px;
+}
+.studio dialog {
+  margin: auto;
+  line-height: 1.5;
+}
+@media (max-width: 1040px) {
+  .studio .brand,
+  .studio nav {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .studio .navInner {
+    padding-bottom: 10px;
+  }
+  .studio nav a {
+    padding: 9px;
+  }
+  .studio .view {
+    padding-top: 18px;
+  }
+}
+@media (max-width: 750px) {
+  .studio .hero > div {
+    padding: 23px;
+  }
+  .studio .metrics {
+    gap: 8px;
+  }
+  .studio .metrics a {
+    gap: 8px;
+    padding: 12px;
+  }
+  .studio .panel {
+    padding: 0 14px;
+  }
+  .studio .project {
+    gap: 8px;
+  }
+  .studio .project summary {
+    gap: 8px;
+  }
+}
+@media (max-width: 610px) {
+  .studio nav a {
+    flex-direction: column;
+    font-size: 11px;
+    padding: 7px 4px;
+    gap: 3px;
+  }
+  .studio .sky {
+    opacity: 0.75;
+    width: 48%;
+  }
+  .studio .hero h1 {
+    font-size: 24px;
+  }
+  .studio .hero > div {
+    padding: 18px 14px;
+  }
+  .studio .metrics a {
+    display: block;
+    padding: 10px;
+  }
+  .studio .metrics .tile {
+    width: 30px;
+    height: 30px;
+    margin-bottom: 6px;
+  }
+  .studio small {
+    font-size: 12px;
+  }
+  .studio .project {
+    grid-template-columns: 1fr;
+  }
+  .studio .tools:empty {
+    display: none;
+  }
+  .studio .filters > * {
+    width: 100%;
+    flex-basis: 100%;
+  }
+  .studio .line {
+    gap: 8px;
+  }
+  .studio h2 {
+    font-size: 19px;
+  }
+  .studio .brand {
+    gap: 6px;
+  }
+  .studio .back {
+    font-size: 11px;
+  }
+}
+.studio .briefBox {
+  padding: 16px 18px;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  background: #fbfaf6;
+}
+.studio .briefBox h3 {
+  font-weight: 650;
+  margin-bottom: 6px;
+}
+.studio .briefBox p {
+  line-height: 1.65;
+  color: #504d43;
+}
+.studio .detail > a {
+  justify-self: start;
+}
+.studio .daily > div {
+  padding: 22px 4%;
+}
+.studio .dailyActions,
+.studio .myBids {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.studio .dailyActions {
+  margin-top: 15px;
+}
+.studio .dailyActions .action {
+  margin: 0;
+}
+.studio .myBids {
+  font-weight: 600;
+  font-size: 14px;
+  gap: 6px;
+  color: white;
+}
+.studio .myBids:hover {
+  text-decoration: underline;
+}
+.studio .daily .sky {
+  width: 45%;
+}
+.studio .daily dialog .action {
+  color: white;
+  background: var(--accent);
+}
+@media (max-width: 700px) {
+  .studio .daily .sky {
+    width: 38%;
+    opacity: 0.52;
+  }
+  .studio .dailyActions {
+    gap: 11px;
+  }
+  .studio .daily .myBids {
+    font-size: 13px;
+  }
+}
+.studio .view > .competitionHelp {
+  background: none;
+  border: none;
+  box-shadow: none;
+  color: #76551a;
+  font-size: 13px;
+  margin: 6px 0 14px;
+}
+.studio .competitionHelp summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.studio .competitionHelp p {
+  max-width: 74ch;
+  line-height: 1.6;
+  color: var(--muted);
+  margin-top: 6px;
+}
+.studio .project .tools {
+  align-self: center;
+}
+
+.studio .action,
+.studio .daily dialog .action {
+  background: var(--primary);
+  color: white;
+}
+.studio .action:hover:not(:disabled) {
+  background: #71501c;
+}
+.studio .hero.daily .dailyActions > .action {
+  background: #f2d292;
+  color: #171613;
+}
+.studio .tools {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.studio :is(input, select, textarea) {
+  accent-color: #76551a;
+}
+.studio :focus-visible {
+  outline: 2px solid #9a722a;
+  outline-offset: 3px;
+}
+.studio .project .tools .textLink {
+  white-space: nowrap;
+}
+@media (max-width: 850px) {
+  .studio .project {
+    grid-template-columns: 1fr;
+  }
+  .studio .project .tools {
+    justify-content: flex-start;
+  }
+}
+
+.studio .bidToolbar,
+.studio .bidTabs,
+.studio .bidTabs button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.studio .bidToolbar {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding-top: 6px;
+}
+.studio .bidToolbar input {
+  flex: 1 1 235px;
+  max-width: 340px;
+  font-size: 14px;
+}
+.studio .bidTabs {
+  padding: 4px;
+  border-radius: 13px;
+  background: #ebe9e1;
+  gap: 2px;
+}
+.studio .bidTabs button {
+  justify-content: center;
+  padding: 9px 14px;
+  color: #514f47;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.studio .bidTabs span {
+  font-size: 12px;
+  padding: 1px 7px;
+  border-radius: 12px;
+  background: #fff;
+}
+.studio .bidTabs button:last-child span {
+  color: #764a0c;
+  background: #fae6be;
+}
+.studio .bidTabs button[aria-pressed="true"] {
+  background: #191816;
+  color: white;
+}
+.studio .bidTabs button[aria-pressed="true"] span {
+  background: #f2d292;
+  color: #211d15;
+}
+.studio .pendingList {
+  background: white;
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.studio .pendingList header {
+  background: #faf6ec;
+  padding: 18px 22px;
+}
+.studio .pendingList header h2 {
+  font-size: 17px;
+}
+.studio .pendingList header p {
+  color: var(--muted);
+  font-size: 14px;
+  margin-top: 3px;
+}
+.studio .pendingList article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px 24px;
+  border-top: 1px solid var(--edge);
+  padding: 20px 22px;
+  overflow-wrap: anywhere;
+}
+.studio .pendingList article small {
+  margin-top: 4px;
+}
+.studio .bidCheckRow small {
+  max-width: 14rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.studio .bidCheck {
+  display: contents;
+}
+.studio .bidCheck small {
+  grid-column: 1/-1;
+  color: #76551a;
+}
+.studio .bidCheck small:empty {
+  display: none;
+}
+@media (max-width: 730px) {
+  .studio .pendingList article {
+    grid-template-columns: 1fr auto;
+    padding: 16px;
+    gap: 12px;
+  }
+  .studio .pendingList article > div:first-child {
+    grid-column: 1/-1;
+  }
+  .studio .pendingList .textLink {
+    justify-self: start;
+  }
+  .studio .bidToolbar input {
+    max-width: none;
+  }
+  .studio .bidTabs {
+    width: 100%;
+  }
+  .studio .bidTabs button {
+    flex: 1;
+    flex-wrap: wrap;
+    padding: 8px 3px;
+    font-size: 13px;
+    gap: 4px;
+  }
+}

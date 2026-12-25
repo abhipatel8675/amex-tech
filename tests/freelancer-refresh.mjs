@@ -1,0 +1,13 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import ts from "typescript";
+const api = {};
+let searches = 0;
+const cache = {get: async()=>null,set:async()=>{}};
+const code = ts.transpileModule(readFileSync("src/lib/prospects/freelancerCache.ts","utf8"),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText;
+new Function("require","exports",code)(()=>({getCache:()=>cache,searchFreelancer:async()=>({checked:Date.now(),total:12,failed:0,sequence:++searches})}),api);
+assert.equal((await api.freelancerFeed()).sequence,1);
+assert.equal((await api.freelancerFeed()).sequence,1);
+const refreshed=await Promise.all([api.freelancerFeed(true),api.freelancerFeed(true)]);
+assert.deepEqual(refreshed.map(result=>result.sequence),[2,2]);
+assert.equal((await api.freelancerFeed()).sequence,2);

@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LayoutDashboard, Users, Mail, Package, LogOut, Radar, BookOpen, Settings, Menu, X, ContactRound, ChartNoAxesCombined } from "lucide-react";
+import { Compass, Send, Plug, LayoutDashboard, Users, Mail, Package, LogOut, Radar, BookOpen, Settings, Menu, X, ContactRound, ChartNoAxesCombined } from "lucide-react";
 import Logo from "@/components/ui/Logo";
 import { createClient } from "@/lib/supabase/client";
 
@@ -23,6 +23,12 @@ const GROUPS = {
       { href: "/dashboard/dev/leads", label: "Inquiries", icon: Users },
       { href: "/dashboard/dev/orders", label: "Orders", icon: Package },
     ] },
+    ...(process.env.NODE_ENV==="development"?[{title:"Freelancer",links:[
+    {href:"/dashboard/dev/pipeline",label:"Find projects",icon:Compass},
+    {href:"/dashboard/dev/pipeline/insights",label:"Bid dashboard",icon:ChartNoAxesCombined},
+    {href:"/dashboard/dev/pipeline/review",label:"My bids",icon:Send},
+    {href:"/dashboard/dev/pipeline/connections",label:"Connections",icon:Plug}
+     ]},{title:"WordPress",links:[{href:"/dashboard/dev/pipeline/wordpress",label:"WordPress Jobs",icon:Mail}]}]:[]),
     salesMenu,
     { title: "Email", links: [
       { href: "/dashboard/dev/cold-leads", label: "Cold leads", icon: ContactRound },
@@ -61,6 +67,7 @@ export default function DevShell({ children, variant = "dev" }: { children: Reac
     await createClient().auth.signOut();
     router.push("/");
   }
+
 
   const menu = (
     <div className="flex h-full flex-col overflow-y-auto overscroll-contain bg-white text-slate-900">

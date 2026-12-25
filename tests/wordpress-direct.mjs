@@ -1,0 +1,96 @@
+import assert from "node:assert/strict";
+import { readFileSync, mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import ts from "typescript";
+import { createRequire } from "node:module";
+import * as listing from "../src/app/dashboard/dev/pipeline/wordpress/listing.ts";
+const require = createRequire(import.meta.url);
+assert(listing.manualReason("professionals based in Latin America"));
+assert(listing.manualReason("Submit your CV"));
+assert(!listing.manualReason("Remote website developer"));
+assert(!listing.eligibleForReview("Sent"));
+assert(!listing.eligibleForReview("Check sent mail"));
+assert(!listing.eligibleForReview("", true));
+assert(listing.eligibleForReview(""));
+const root = mkdtempSync(path.join(tmpdir(), "wp-direct-"));
+const source = readFileSync(
+  "src/app/dashboard/dev/pipeline/wordpress/actions.ts",
+  "utf8"
+);
+const js = ts.transpileModule(source, {
+  compilerOptions: {
+    target: ts.ScriptTarget.ES2022,
+    module: ts.ModuleKind.CommonJS,
+    esModuleInterop: true,
+  },
+}).outputText;
+const url = "https://jobs.wordpress.net/job/sample/";
+const other = "https://jobs.wordpress.net/job/another/";
+let email = "user@example.org",
+  value = "",
+  fail = false;
+const sent = [];
+const mocks = {
+  "next/headers": {
+    headers: () => ({ get: () => "localhost:3000" }),
+    cookies: () => ({
+      get: () => ({ value }),
+      set: (_, id, opts) => {
+        assert(opts.httpOnly);
+        value = id;
+      },
+    }),
+  },
+  "@/lib/access": { currentUser: () => ({ role: "dev", email }) },
+  "@/lib/localOutreach": { localReview: true },
+  "@/lib/prospects/sources": {
+    wordpressJobs: async () => [{ url }, { url: other }],
+  },
+  "./listing": listing,
+  nodemailer: {
+    createTransport: (opts) => ({
+      verify: async () => {
+        assert.equal(opts.auth.user, listing.mailbox);
+        if (opts.auth.pass !== "mock") throw Error();
+      },
+      sendMail: async (msg) => {
+        sent.push(msg);
+        if (fail) throw Error();
+        return { accepted: [msg.to.address] };
+      },
+    }),
+  },
+};
+const api = {};
+new Function("require", "exports", "process", "fetch", js)(
+  (name) => mocks[name] ?? require(name),
+  api,
+  { cwd: () => path.join(root, "web") },
+  async () => ({
+    ok: true,
+    text: async () =>
+      '<aside class="job-sidebar"><div class="card"><div class="job-sidebar__apply"><a href="mailto:client@example.org">Apply</a></div></div></aside>',
+  })
+);
+const submit = (job = url, to = "client@example.org") =>
+  api.sendApplication(job, to, "Application", "Mock proposal ".repeat(10));
+assert.equal(await api.connectMailbox("invalid"), false);
+assert.equal(await api.connectMailbox("mock"), true);
+assert.equal((await api.jobBoard()).direct, true);
+email = "other@example.org";
+assert.equal((await api.jobBoard()).direct, false);
+email = "user@example.org";
+assert.match(await submit(url, "changed@example.org"), /Listing changed/);
+assert.equal(sent.length, 0);
+assert.equal(await submit(), "Sent");
+assert.equal(sent[0].from.address, "abhi@amextech.org");
+assert.equal(await submit(), "Check sent mail");
+assert.equal(sent.length, 1);
+fail = true;
+assert.equal(await submit(other), "Check sent mail");
+assert.equal(await submit(other), "Check sent mail");
+assert.equal(sent.length, 2);
+await api.disconnectMailbox();
+assert.equal((await api.jobBoard()).direct, false);
+assert.match(await submit(), /Reconnect/);

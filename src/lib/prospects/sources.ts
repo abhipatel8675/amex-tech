@@ -278,7 +278,7 @@ function rssField(item: string, tag: string) {
   return m ? m[1].trim() : null;
 }
 
-async function remotive(): Promise<RawPost[]> {
+export async function remotive(): Promise<RawPost[]> {
   const res = await fetch("https://remotive.com/api/remote-jobs?limit=200", { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(15000) });
   if (!res.ok) throw new Error(`Remotive ${res.status}`);
   const jobs = ((await res.json()).jobs ?? []) as Record<string, unknown>[];
@@ -297,7 +297,7 @@ async function remotive(): Promise<RawPost[]> {
     }));
 }
 
-async function weWorkRemotely(): Promise<RawPost[]> {
+export async function weWorkRemotely(): Promise<RawPost[]> {
   const feeds = ["remote-jobs"];
   const out: RawPost[] = [];
   for (const f of feeds) {
@@ -326,7 +326,7 @@ async function weWorkRemotely(): Promise<RawPost[]> {
   return out;
 }
 
-async function remoteOk(): Promise<RawPost[]> {
+export async function remoteOk(): Promise<RawPost[]> {
   const res = await fetch("https://remoteok.com/api", { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(15000) });
   if (!res.ok) throw new Error(`RemoteOK ${res.status}`);
   const jobs = ((await res.json()) as Record<string, unknown>[]).filter((j) => j && typeof j === "object" && j.position);
@@ -363,17 +363,17 @@ async function feed(url:string) {
   return response;
 }
 
-export async function wordpressJobs():Promise<RawPost[]> {
+export async function wordpressJobs(full=false):Promise<RawPost[]> {
   const xml=await (await feed("https://jobs.wordpress.net/feed/")).text();
   const jobs:RawPost[]=[];
   for (const item of xml.match(/<item>[\s\S]*?<\/item>/g)??[]) {
     const title=stripHtml(rssField(item,"title")??"").replace(/&#038;/g,"&");
     const url=rssField(item,"link");
     const posted_at=toIso(rssField(item,"pubDate"));
-    const description=stripHtml(rssField(item,"description")??"");
+    const description=stripHtml((full?rssField(item,"content:encoded"):null)??rssField(item,"description")??"").replace(/&#(\d{1,6});/g,(_,digits)=>String.fromCodePoint(Number(digits)));
     if(!url||!validSource(url,"jobs.wordpress.net")||!posted_at||!title||/full[- ]time|unpaid|volunteer/i.test(title+" "+description))continue;
     if(!NON_FULL_TIME.test(title+" "+description)&&!/\b(project|audit|redesign|one.off|fix|customi[sz]e|migration)\b/i.test(title+" "+description))continue;
-    jobs.push({platform:"jobboard",url,external_id:"wp:"+url,author:null,author_url:null,title,body:clip(description,1500),posted_at,community:"WordPress Jobs"});
+    jobs.push({platform:"jobboard",url,external_id:"wp:"+url,author:null,author_url:null,title,body:clip(description,full?14000:1500),posted_at,community:"WordPress Jobs"});
   }
   return jobs;
 }
