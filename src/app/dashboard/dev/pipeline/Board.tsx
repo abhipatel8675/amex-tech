@@ -22,7 +22,7 @@ import { byCompetition } from "@/lib/prospects/competition";
 import Art from "./Art";
 import { base } from "./Nav";
 import { useSearchParams, useRouter } from "next/navigation";
-import { refreshProjects } from "./refresh";
+import { lookupProject, refreshProjects } from "./refresh";
 import { RefreshCw } from "lucide-react";
 import {
   useTransition,
@@ -163,21 +163,26 @@ export default function Board({
   const [error, setError] = useState("");
   const [term, setTerm] = useState("looking for a Shopify developer");
   const [verified, setVerified] = useState(false);
-  const [order, orderBy] = useState("fewest");
+  const [order, orderBy] = useState("newest");
   const [search, setSearch] = useState("");
   const store = (cards: Card[]) => {
     localStorage.setItem(key, JSON.stringify(cards));
     window.dispatchEvent(new Event("storage"));
   };
   const today = new Date().toLocaleDateString("en-CA");
+  const [found, setFound] = useState<Opportunity | null>(null);
+  const [looking, lookup] = useTransition();
+  const [lookupNote, explain] = useState("");
+  const currentRows = found && String(found.projectId) === search.trim()
+    ? [found, ...rows.filter(r=>r.projectId!==found.projectId)] : rows;
   const cards = [
     ...saved.map((c) => ({
       ...c,
       bidCount: null,
       posted: undefined,
-      ...rows.find((r) => canonical(r.url) === canonical(c.url)),
+      ...currentRows.find((r) => canonical(r.url) === canonical(c.url)),
     })),
-    ...rows
+    ...currentRows
       .filter((r) => !saved.some((s) => canonical(s.url) === canonical(r.url)))
       .map((r) => ({ ...r, stage: "New", note: "", due: "" })),
   ];
@@ -194,7 +199,7 @@ export default function Board({
         ? c.stage !== "New" &&
           (filter === "All" || (filter === "Due" ? due(c) : c.stage === filter))
         : source === "All" || source === c.source) &&
-      [c.source, c.service, c.title, c.note, c.country]
+      [c.source, c.service, c.title, c.note, c.country, c.projectId]
         .join(" ")
         .toLowerCase()
         .includes(search.toLowerCase())
@@ -436,10 +441,23 @@ export default function Board({
         {focused && <button className="outlineBtn" aria-pressed={verified} onClick={()=>setVerified(!verified)}>{verified?"✓ ":""}Payment verified only</button>}
         <input
           aria-label="Search projects"
-          placeholder="Search projects or country…"
+          placeholder="Search title, country or project ID…"
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={(e) => {setSearch(e.target.value);explain("");setFound(null)}}
+          disabled={looking}
         />
+        {focused && /^[1-9]\d{0,11}$/.test(search.trim()) && <button className="outlineBtn" disabled={looking}
+          onClick={()=>lookup(async()=>{
+            const id=Number(search.trim());
+            if(completed.has(id)){explain("Already submitted. See My bids.");return}
+            try{
+              const result=await lookupProject(id);
+              setFound(result);
+              if(result){setMode("All projects");setVerified(false);setSearch(String(id))}
+              explain(result?"Loaded from Freelancer.":"No eligible active public project found for that ID.");
+            }catch{explain("Freelancer lookup unavailable. Try again later.")}
+          })}>{looking?"Checking…":"Look up ID"}</button>}
+        {lookupNote && <span role="status">{lookupNote}</span>}
         {focused && (
           <select
             aria-label="Sort projects"

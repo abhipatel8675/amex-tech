@@ -84,7 +84,7 @@ async function collectRequests() {
         result.total +
         " searches · " +
         result.items.length +
-        " unique matches from the past 24 hours. Up to 20 listings per search. Duplicate and unrelated listings are filtered out.";
+        " unique matches from the past 24 hours. Up to 50 listings per search. Duplicate and unrelated listings are filtered out.";
       if (result.failed === result.total) throw Error("Freelancer unavailable");
       for (const p of result.items)
         details.set(p.url, {

@@ -42,11 +42,11 @@ type Files = Record<string, { text: string; mtime: number }>;
 type Workspace = { dir: string; commit: () => Promise<void> };
 export async function workspace<T>(
   run: (space: Workspace) => Promise<T>,
-  scope: "bids" | "wordpress" | "upwork" = "bids"
+  scope: "bids" | "wordpress" | "upwork" | "manual" = "bids"
 ): Promise<T> {
   if (!hosted)
     return run({
-      dir: path.resolve(process.cwd(), scope === "upwork" ? "../.upwork-review" : "../.bid-review"),
+      dir: path.resolve(process.cwd(), scope === "manual" ? "../.manual-review" : scope === "upwork" ? "../.upwork-review" : "../.bid-review"),
       commit: async () => {},
     });
   const db = leadsDb();
@@ -56,8 +56,8 @@ export async function workspace<T>(
     throw Error("Private storage unavailable.");
   const bucket = db.storage.from("internal"),
     folder =
-      (scope === "upwork" ? "upwork-review/v1/" : scope === "wordpress" ? "wp-review/v1/" : "bid-review/v1/") + owner();
-  const prefix = scope === "upwork" ? "upwork-revision/" : scope === "wordpress" ? "wp-revision/" : "revision/";
+      (scope === "manual" ? "manual-review/v1/" : scope === "upwork" ? "upwork-review/v1/" : scope === "wordpress" ? "wp-review/v1/" : "bid-review/v1/") + owner();
+  const prefix = scope === "manual" ? "manual-revision/" : scope === "upwork" ? "upwork-revision/" : scope === "wordpress" ? "wp-revision/" : "revision/";
   const listing = await bucket.list(folder, {
     limit: 1,
     sortBy: { column: "name", order: "desc" },

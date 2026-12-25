@@ -10,6 +10,7 @@ export function qualify(
   if (platform === "hn" && !/contract|freelanc/i.test(text)) return null;
   if (
     platform === "jobboard" &&
+    source !== "Freelancer projects" &&
     !/developer|website|wordpress|automation|shopify|web design|mobile app|woocommerce|next\.js|seo specialist|software engineer|react native|crm|gohighlevel|ai agent|web app|saas|mvp|chatbot/i.test(
       title ?? ""
     )

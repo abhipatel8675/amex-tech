@@ -6,6 +6,7 @@ export const REQUESTS = [
   ["AI and automation", /\b(ai agents?|chatbots?|ai assistants?|automation|zapier|n8n)\b/i, "I’d start with one task your team repeats and let someone check the result before it goes out. Which step takes up the most time today?"],
   ["Marketing", /\b(seo|geo expert|aeo|generative engine optimi[sz]ation|answer engine optimi[sz]ation|social media|paid media|paid social|performance marketing|media buyer|paid search|ppc|google ads|meta ads|facebook ads|email marketing|digital marketing|local search)\b/i, "I’d start by checking which visits actually turn into calls or quote requests. Which service would you most like to get more inquiries for?"],
   ["Websites", /\b(web ?sites?|website developer|web (?:design\w*|dev\w*)|wordpress|webflow|wix|landing pages?|site redesign)\b/i, "I’d start with the page your customers see first and make the next step easy on a phone. Do you want more calls, bookings or quote requests?"],
+  ["Hosting", /\b(vps|web hosting|hostinger|devops|server (?:setup|migration|deployment)|linux server)\b/i, "Which application should be deployed first, and what downtime is acceptable for the move?"],
   ["Software", /\b(developers?|engineers?|programmers?|full[- ]?stack|software|crm|web apps?|web applications?|saas|react|next\.js|python|mvp)\b/i, "I’d break the work into a small first version you can try before adding more. Which part needs to work first?"]
 ] as const;
 

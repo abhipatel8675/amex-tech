@@ -21,3 +21,10 @@ const verified=listing({...p,owner_info:{status:{payment_verified:true,deposit_m
 assert.deepEqual(verified.buyer,{payment:true,deposit:false,identity:null,rating:4.8,promptness:4.5});
 assert.equal(listing(p,Date.now()).buyer.payment,null);
 assert.equal(listing({...p,owner_info:{reputation:{entire_history:{overall:0}}}},Date.now()).buyer.rating,null);
+const hosting={...p,title:"Set Up Hostinger VPS Hosting",preview_description:"I have purchased a Hostinger VPS running Ubuntu"}
+assert(terms.includes("VPS"))
+assert(listing(hosting,Date.now()))
+assert.equal(listing({...hosting,submitdate:1},Date.now()),null)
+assert(listing({...hosting,submitdate:1},Date.now(),true))
+assert.equal(listing({...hosting,nonpublic:true},Date.now(),true),null)
+assert.equal(listing({...hosting,status:"closed"},Date.now(),true),null)
