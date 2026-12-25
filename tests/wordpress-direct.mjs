@@ -32,6 +32,7 @@ let email = "user@example.org",
   fail = false;
 const sent = [];
 const mocks = {
+  "../hosted": {hosted:false},
   "next/headers": {
     headers: () => ({ get: () => "localhost:3000" }),
     cookies: () => ({

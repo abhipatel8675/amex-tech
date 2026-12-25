@@ -1,3 +1,4 @@
+import { gateway } from "ai";
 import { currentUser } from "@/lib/access";
 import { localReview } from "@/lib/localOutreach";
 import { notFound } from "next/navigation";
@@ -15,8 +16,14 @@ export default async function Page() {
       () => true,
       () => false
     ));
+  const credits = localReview
+    ? null
+    : await gateway
+        .getCredits()
+        .then((r) => Number(r.balance))
+        .catch(() => null);
   return ready ? (
-    <Settings />
+    <Settings balance={Number.isFinite(credits) ? credits : null} />
   ) : (
     <main className="view">
       <h1>Connections</h1>

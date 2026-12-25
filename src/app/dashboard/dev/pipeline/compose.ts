@@ -3,8 +3,8 @@ import { currentUser } from "@/lib/access";
 import { localReview } from "@/lib/localOutreach";
 import { execFile } from "node:child_process";
 import path from "node:path";
-import { getProjects } from "@/lib/portfolio/data";
-import { shortlist, draftProposal } from "./proposalSkill";
+import { loadSkill, liveMatches } from "./skillCore";
+import { hostedDraft } from "./hostedDraft";
 let running = false;
 export async function compose(
   brief: string,
@@ -17,11 +17,8 @@ export async function compose(
       (await currentUser())?.role !== "dev"
     )
       return "";
-    return draftProposal(
-      brief.slice(0, 3000),
-      await getProjects(),
-      mode === "individual"
-    );
+    if (mode !== "agency" && mode !== "individual") return "";
+    return hostedDraft(brief, mode === "individual");
   }
   if (
     !localReview ||
@@ -71,9 +68,14 @@ export async function portfolioMatch(brief: string): Promise<Matches | null> {
       (await currentUser())?.role !== "dev"
     )
       return null;
+    const skill = loadSkill();
+    if (!skill) return null;
+    const items = await liveMatches(brief.slice(0, 3000), skill);
     return {
       ranked: false,
-      items: shortlist(brief.slice(0, 3000), await getProjects()),
+      items: items
+        .slice(0, 3)
+        .map(({ name, stack, url }) => ({ name, stack, url })),
     };
   }
   if (

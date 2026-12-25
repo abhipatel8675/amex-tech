@@ -84,7 +84,7 @@ function Editor({
       change({ ...draft, body });
     } catch {
       tell(
-        "Local drafting unavailable. Your text is unchanged. You can write the application below."
+        "No verified draft returned. Your text is unchanged. You can write the application below."
       );
     } finally {
       run(false);
@@ -92,6 +92,16 @@ function Editor({
   }
   async function send() {
     if (target?.kind !== "email" || locked) return;
+    if (
+      !window.confirm(
+        "Send this reviewed application to " +
+          target.to +
+          " from " +
+          mailbox +
+          "?"
+      )
+    )
+      return;
     run(true);
     tell("");
     try {
@@ -212,7 +222,7 @@ function Editor({
           disabled={locked}
           value={draft.body}
           maxLength={5000}
-          placeholder="Write your application or generate a draft on your Mac."
+          placeholder="Write your application or generate a personal draft."
           onChange={(e) => change({ ...draft, body: e.target.value })}
         />
       </label>

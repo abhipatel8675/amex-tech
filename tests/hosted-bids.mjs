@@ -81,26 +81,62 @@ await host.workspace(async ({ dir }) =>
   assert.equal(readFileSync(dir + "/attempt-1-2", "utf8"), "private-example")
 );
 assert.equal(data.size, 1);
-const skill = load(base + "proposalSkill", {
-  "@/lib/prospects/proposal": load("lib/prospects/proposal"),
-});
+const core = load(base + "skillCore");
 const sample = {
-  title: "Demo",
-  tags: ["WordPress"],
-  technologies: ["WooCommerce"],
-  shortDesc: "Ecommerce demo",
-  category: "Web",
-  slug: "demo",
+  name: "Example",
+  tags: ["wordpress"],
+  stack: "WordPress",
+  brief: "Checkout",
+  sector: "Retail",
+  url: "https://example.org",
 };
-const brief = "Fix my WooCommerce checkout on WordPress";
-assert.equal(skill.shortlist(brief, [sample]).length, 1);
-assert.equal(skill.shortlist("Shopify checkout", [sample]).length, 0);
-assert.match(skill.draftProposal(brief, [sample], false), /portfolio\/demo/);
-assert.doesNotMatch(
-  skill.draftProposal(brief + " no links", [sample], false),
-  /https/
+const skill = {
+  agency: "agency",
+  individual: "personal",
+  author: "Agency",
+  byline: "— Abhi Patel",
+  projects: [sample],
+  stop: [],
+  platforms: ["wordpress", "shopify"],
+  synonyms: { wordpress: ["wordpress"], shopify: ["shopify"] },
+  plans: [],
+};
+assert.equal(core.candidates("WordPress checkout", skill).length, 1);
+assert.equal(core.candidates("Shopify checkout", skill).length, 0);
+const prompts = [];
+const hostedDraft = load(base + "hostedDraft", {
+  "server-only": {},
+  "./skillCore": {
+    ...core,
+    loadSkill: () => skill,
+    liveMatches: async () => [sample],
+  },
+  ai: {
+    generateText: async (options) => {
+      prompts.push(options);
+      return {
+        finishReason: "stop",
+        text: options.system.startsWith("personal")
+          ? "Checkout freezes on mobile. I’ll verify a staging order and compare logs. Which gateway is affected?"
+          : "Checkout freezes on mobile. We will test the cart and reproduce the issue on staging. Which gateway is affected?",
+      };
+    },
+  },
+}).hostedDraft;
+const brief = "WordPress checkout contact user@example.org";
+assert.match(await hostedDraft(brief, false), /Portfolio/);
+assert.doesNotMatch(await hostedDraft(brief + " no links", false), /https/);
+assert.equal(await hostedDraft("position filled", false), "");
+assert.match(
+  await hostedDraft("WordPress WooCommerce checkout", true),
+  /— Abhi Patel/
 );
-assert.equal(skill.draftProposal("position filled", [sample], false), "");
+assert.equal(prompts.length, 3);
+for (const options of prompts) {
+  assert.equal(options.maxRetries, 0);
+  assert.equal(options.model, "openai/gpt-5-mini");
+  assert.doesNotMatch(options.prompt, /user@example|https|Abhi Patel/);
+}
 console.log(
-  "Hosted bid reservation, storage, session protection and proposal matches passed"
+  "Hosted storage, duplicate prevention and both proposal modes passed"
 );

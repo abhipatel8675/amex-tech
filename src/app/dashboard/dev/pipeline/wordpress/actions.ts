@@ -8,7 +8,8 @@ import { mkdirSync, writeFileSync, readFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import { cookies, headers } from "next/headers";
 import { randomUUID } from "node:crypto";
-const cookie = "amex_wp_mail";
+import { hosted, workspace, seal, open } from "../hosted";
+const cookie = hosted ? "__Secure-amex-wp-mail" : "amex_wp_mail";
 const scope = "/dashboard/dev/pipeline/wordpress";
 type Session = { owner: string; pass: string; expires: number };
 const memory = globalThis as typeof globalThis & {
@@ -28,12 +29,22 @@ function transportFor(pass: string) {
 }
 async function credentials(owner: string) {
   const id = (await cookies()).get(cookie)?.value;
+  if (hosted && id) {
+    const session = await open<{ owner: string; expires: number }>(
+      "wp-mail",
+      id
+    ).catch(() => null);
+    if (session?.owner === owner && session.expires > Date.now())
+      return process.env.BUYER_ZOHO_APP_PASSWORD;
+    return;
+  }
   const session = id && sessions.get(id);
   if (session && session.owner === owner && session.expires > Date.now())
     return session.pass;
 }
 export async function connectMailbox(pass: string) {
   const owner = await access();
+  if (hosted) pass = process.env.BUYER_ZOHO_APP_PASSWORD || "";
   if (typeof pass !== "string" || !pass.trim() || pass.length > 256)
     return false;
   try {
@@ -44,11 +55,19 @@ export async function connectMailbox(pass: string) {
   const jar = await cookies();
   const old = jar.get(cookie)?.value;
   if (old) sessions.delete(old);
-  const id = randomUUID();
-  sessions.set(id, { owner, pass: pass.trim(), expires: Date.now() + 3600000 });
-  setTimeout(() => sessions.delete(id), 3600000).unref();
+  const id = hosted
+    ? await seal("wp-mail", { owner, expires: Date.now() + 3600000 })
+    : randomUUID();
+  if (!hosted)
+    sessions.set(id, {
+      owner,
+      pass: pass.trim(),
+      expires: Date.now() + 3600000,
+    });
+  if (!hosted) setTimeout(() => sessions.delete(id), 3600000).unref();
   jar.set(cookie, id, {
     httpOnly: true,
+    secure: hosted,
     sameSite: "strict",
     path: scope,
     maxAge: 3600,
@@ -61,24 +80,26 @@ export async function disconnectMailbox() {
   sessions.delete(jar.get(cookie)?.value ?? "");
   jar.set(cookie, "", {
     httpOnly: true,
+    secure: hosted,
     sameSite: "strict",
     path: scope,
     maxAge: 0,
   });
 }
 const root = path.resolve(process.cwd(), "../.wordpress-applications");
-function file(url: string) {
+function file(url: string, dir: string) {
   if (!validJob(url)) throw Error("Invalid listing");
-  return path.join(root, url.split("/")[4] + ".json");
+  return path.join(dir, (hosted ? "wp-" : "") + url.split("/")[4] + ".json");
 }
 async function access() {
+  const host = (await headers()).get("host") ?? "";
   if (
-    !/^(localhost|127[.]0[.]0[.]1)(:[0-9]+)?$/.test(
-      (await headers()).get("host") ?? ""
-    )
+    hosted
+      ? !["amextechnology.com", "www.amextechnology.com"].includes(host)
+      : !/^(localhost|127[.]0[.]0[.]1)(:[0-9]+)?$/.test(host)
   )
-    throw Error("Local access only");
-  const user = localReview ? await currentUser() : null;
+    throw Error("Invalid host");
+  const user = localReview || hosted ? await currentUser() : null;
   if (user?.role !== "dev" || !user.email) throw Error("Sign in to Amex.");
   return user.email;
 }
@@ -99,25 +120,30 @@ export async function applicationDetails(url: string) {
 export async function jobBoard() {
   const email = await access();
   const direct = !!(await credentials(email));
-  const jobs = (await wordpressJobs(true))
-    .filter((j) => validJob(j.url))
-    .map((j) => {
-      const f = file(j.url);
-      let status = "";
-      if (existsSync(f)) {
-        status = "Check sent mail";
-        try {
-          if (JSON.parse(readFileSync(f, "utf8")).sent) status = "Sent";
-        } catch {}
-      }
-      return {
-        title: j.title || "WordPress project",
-        url: j.url,
-        brief: j.body || "",
-        date: j.posted_at?.slice(0, 10),
-        status,
-      };
-    });
+  const listings = await wordpressJobs(true);
+  const list = async (dir: string) =>
+    listings
+      .filter((j) => validJob(j.url))
+      .map((j) => {
+        const f = file(j.url, dir);
+        let status = "";
+        if (existsSync(f)) {
+          status = "Check sent mail";
+          try {
+            if (JSON.parse(readFileSync(f, "utf8")).sent) status = "Sent";
+          } catch {}
+        }
+        return {
+          title: j.title || "WordPress project",
+          url: j.url,
+          brief: j.body || "",
+          date: j.posted_at?.slice(0, 10),
+          status,
+        };
+      });
+  const jobs = hosted
+    ? await workspace(({ dir }) => list(dir), "wordpress")
+    : await list(root);
   return { jobs, email, direct };
 }
 export async function sendApplication(
@@ -153,31 +179,43 @@ export async function sendApplication(
   } catch {
     return "Mailbox unavailable. No application sent.";
   }
-  mkdirSync(root, { recursive: true, mode: 0o700 });
-  const f = file(url),
-    record = { from, to, subject, body, url, time: new Date().toISOString() };
+  const deliver = async (dir: string, commit: () => Promise<void>) => {
+    mkdirSync(dir, { recursive: true, mode: 0o700 });
+    const f = file(url, dir),
+      record = { from, to, subject, body, url, time: new Date().toISOString() };
+    try {
+      writeFileSync(f, JSON.stringify(record), { flag: "wx", mode: 0o600 });
+    } catch {
+      return "Check sent mail";
+    }
+    try {
+      await commit();
+      const info = await transport.sendMail({
+        from: { name: "Abhi Patel", address: from },
+        to: { name: "", address: to },
+        subject,
+        text: body,
+        disableUrlAccess: true,
+        disableFileAccess: true,
+      });
+      if (
+        info.accepted.some((a) => String(a).toLowerCase() === to.toLowerCase())
+      ) {
+        writeFileSync(f, JSON.stringify({ ...record, sent: true }), {
+          mode: 0o600,
+        });
+        return "Sent";
+      }
+    } catch {}
+    return "Check sent mail";
+  };
+  if (!hosted) return deliver(root, async () => {});
   try {
-    writeFileSync(f, JSON.stringify(record), { flag: "wx", mode: 0o600 });
+    return await workspace(
+      ({ dir, commit }) => deliver(dir, commit),
+      "wordpress"
+    );
   } catch {
     return "Check sent mail";
   }
-  try {
-    const info = await transport.sendMail({
-      from: { name: "Abhi Patel", address: from },
-      to: { name: "", address: to },
-      subject,
-      text: body,
-      disableUrlAccess: true,
-      disableFileAccess: true,
-    });
-    if (
-      info.accepted.some((a) => String(a).toLowerCase() === to.toLowerCase())
-    ) {
-      writeFileSync(f, JSON.stringify({ ...record, sent: true }), {
-        mode: 0o600,
-      });
-      return "Sent";
-    }
-  } catch {}
-  return "Check sent mail";
 }

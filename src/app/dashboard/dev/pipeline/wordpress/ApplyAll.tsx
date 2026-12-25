@@ -22,7 +22,7 @@ export function Connection({ direct }: { direct: boolean }) {
         {mailbox} · {direct ? "Connected" : "Connect Zoho to apply directly"}
       </strong>
       <div className="flex flex-wrap items-center gap-2">
-        {!direct && (
+        {!direct && process.env.NODE_ENV !== "production" && (
           <input
             ref={field}
             type="password"
@@ -43,7 +43,7 @@ export function Connection({ direct }: { direct: boolean }) {
               if (direct) await disconnectMailbox();
               else if (!(await connectMailbox(field.current?.value ?? "")))
                 setError(
-                  "Connection failed. Check your Zoho app password and SMTP access."
+                  "Connection failed. Check the configured Zoho mailbox and SMTP access."
                 );
             } catch {
               setError(
@@ -59,7 +59,7 @@ export function Connection({ direct }: { direct: boolean }) {
         </button>
       </div>
       <small>
-        Local session for up to one hour. Connecting sends no email.
+        Browser session for up to one hour. Connecting sends no email.
       </small>
       {error && <p role="alert">{error}</p>}
     </div>
@@ -155,7 +155,10 @@ export function ApplyAll({
           }
           const next = { ...draft, body };
           if (!draft.body.trim() && draft.answers?.trim())
-            next.body = body + "\n\n" + draft.answers.trim();
+            next.body = body.replace(
+              "\n\n— Abhi Patel",
+              "\n\n" + draft.answers.trim() + "\n\n— Abhi Patel"
+            );
           patch(item, {
             to: target.to,
             draft: next,
@@ -176,6 +179,16 @@ export function ApplyAll({
   const chosen = items.filter((i) => i.selected && i.to && !i.locked);
   async function send() {
     if (running.current || !direct || !chosen.length) return;
+    if (
+      !window.confirm(
+        "Send " +
+          chosen.length +
+          " reviewed applications from " +
+          mailbox +
+          " to the selected recipients?"
+      )
+    )
+      return;
     running.current = true;
     let count = 0;
     try {

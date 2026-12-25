@@ -10,7 +10,11 @@ export default async function Page({
 }: {
   searchParams: Promise<{ job?: string }>;
 }) {
-  if (!localReview || (await currentUser())?.role !== "dev") notFound();
+  if (
+    (!localReview && process.env.NODE_ENV !== "production") ||
+    (await currentUser())?.role !== "dev"
+  )
+    notFound();
   const board = await jobBoard().catch(() => null);
   if (!board)
     return (

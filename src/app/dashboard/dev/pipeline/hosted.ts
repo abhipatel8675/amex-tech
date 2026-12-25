@@ -41,7 +41,8 @@ export async function open<T>(kind: string, encoded: string): Promise<T> {
 type Files = Record<string, { text: string; mtime: number }>;
 type Workspace = { dir: string; commit: () => Promise<void> };
 export async function workspace<T>(
-  run: (space: Workspace) => Promise<T>
+  run: (space: Workspace) => Promise<T>,
+  scope: "bids" | "wordpress" = "bids"
 ): Promise<T> {
   if (!hosted)
     return run({
@@ -54,7 +55,9 @@ export async function workspace<T>(
   if (!data || data.public !== false)
     throw Error("Private storage unavailable.");
   const bucket = db.storage.from("internal"),
-    folder = "bid-review/v1/" + owner();
+    folder =
+      (scope === "wordpress" ? "wp-review/v1/" : "bid-review/v1/") + owner();
+  const prefix = scope === "wordpress" ? "wp-revision/" : "revision/";
   const listing = await bucket.list(folder, {
     limit: 1,
     sortBy: { column: "name", order: "desc" },
@@ -69,10 +72,7 @@ export async function workspace<T>(
   if (current) {
     const { data } = await bucket.download(folder + "/" + current);
     if (!data) throw Error("Refresh bid history.");
-    files = await open<Files>(
-      "revision/" + version,
-      JSON.parse(await data.text())
-    );
+    files = await open<Files>(prefix + version, JSON.parse(await data.text()));
   }
   // Existing file-based validators run inside a fresh private request directory.
   const dir = mkdtempSync(path.join(tmpdir(), "amex-review-"));
@@ -104,7 +104,7 @@ export async function workspace<T>(
         folder + "/" + String(version + 1).padStart(12, "0") + ".json";
       const result = await bucket.upload(
         key,
-        JSON.stringify(await seal("revision/" + (version + 1), next)),
+        JSON.stringify(await seal(prefix + (version + 1), next)),
         { contentType: "application/json", upsert: false, cacheControl: "0" }
       );
       if (result.error)

@@ -5,7 +5,9 @@ description: Prepare a Freelancer bid draft using the Amex published portfolio a
 
 # Amex proposal review
 
-Use the published Amex catalogue as the source of examples. The hosted matcher and draft composer live in src/app/dashboard/dev/pipeline/proposalSkill.ts.
+The hosted matcher and draft composer live in src/app/dashboard/dev/pipeline/skillCore.ts and hostedDraft.ts. The private production configuration comes from scripts/export_proposal_skill.py. It reads the same verified catalogue, scoring vocabulary, writing rules and signatures as the Mac. Keep the exported configuration outside source control and refresh it after changes to the Mac skill.
+
+Use agency voice for Freelancer and a personal WordPress email for job applications. Keep employer instructions, required attachments and screening answers under manual review. The model receives the brief and writing instructions only. Amex checks sample URLs and adds proof and signatures after generation.
 
 1. Identify the requested platform, issue, deliverable and acceptance check. Respect closed listings and requests to omit links.
 2. Match platform, stack and service tags first. Use description overlap only to rank relevant work. Leave examples out when there is no strong match.
