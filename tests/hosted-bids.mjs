@@ -139,6 +139,11 @@ assert.match(
   /— Abhi Patel/
 );
 assert.equal(prompts.length, 3);
+assert.deepEqual(
+  prompts.map((p) => p.system),
+  [skill.agency, skill.agency, skill.individual]
+);
+assert.ok(prompts.every((p) => p.output));
 for (const options of prompts) {
   assert.equal(options.maxRetries, 0);
   assert.equal(options.model, "openai/gpt-5-mini");

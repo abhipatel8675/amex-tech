@@ -16,6 +16,14 @@ if (!existsSync(root + "/scripts/find.py")) {
   const python = (...args) =>
     execFileSync("/usr/bin/python3", ["-IB", ...args], { encoding: "utf8" });
   const skill = loadSkill(python("scripts/export_proposal_skill.py"));
+  const [agencyRules, individualRules] = JSON.parse(
+    python(
+      "-c",
+      "import json,runpy; s=runpy.run_path('scripts/amex_proposal.py'); print(json.dumps([s['context']()[0],s['individual_context']()[0]]))"
+    )
+  );
+  assert.ok(skill.agency.includes(agencyRules));
+  assert.ok(skill.individual.includes(individualRules));
   const body =
     "A retry can create duplicate orders. We will compare the checkout events and test recovery. Which payment method triggers the issue?";
   const briefs = [
