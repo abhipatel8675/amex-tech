@@ -53,8 +53,5 @@ export function validate(d: Draft) {
   );
 }
 export function cover(text: string) {
-  return text
-    .split(/\n\nPortfolio\n/)[0]
-    .replace(/\n\nAbhi Patel · Amex Technology\s*$/, "")
-    .trim();
+  return text.replace(/\n\nAbhi Patel · Amex Technology\s*$/, "").trim();
 }

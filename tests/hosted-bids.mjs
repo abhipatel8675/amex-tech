@@ -82,7 +82,9 @@ await host.workspace(async ({ dir }) =>
   assert.equal(readFileSync(dir + "/attempt-1-2", "utf8"), "private-example")
 );
 assert.equal(data.size, 1);
-const core = load(base + "skillCore");
+const core = load(base + "skillCore", {
+  "../../../../../scripts/portfolio-evidence.json": require("../scripts/portfolio-evidence.json"),
+});
 const sample = {
   name: "Example",
   tags: ["wordpress"],
@@ -104,6 +106,27 @@ const skill = {
 };
 assert.equal(core.candidates("WordPress checkout", skill).length, 1);
 assert.equal(core.candidates("Shopify checkout", skill).length, 0);
+const originalFetch = globalThis.fetch;
+try {
+  const visited = [];
+  globalThis.fetch = async (u) => {
+    visited.push(String(u));
+    return new Response("", {
+      status: String(u).includes("amextechnology.com/portfolio/") ? 200 : 301,
+    });
+  };
+  const fallback = await core.liveMatches("WordPress Elementor", {
+    ...skill,
+    projects: [{ ...sample, name: "Wide Eyed Giant" }],
+  });
+  assert.equal(
+    fallback[0].url,
+    "https://amextechnology.com/portfolio/wide-eyed-giant"
+  );
+  assert.equal(visited.length, 2);
+} finally {
+  globalThis.fetch = originalFetch;
+}
 const prompts = [];
 const hostedDraft = load(base + "hostedDraft", {
   "server-only": {},

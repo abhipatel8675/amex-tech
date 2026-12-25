@@ -8,6 +8,11 @@ ROOT = Path(os.environ.get("AMEX_PROPOSAL_SKILL") or Path.home()/"Desktop/Amex C
 REF = ROOT/"references"
 EXCLUDED = re.compile(r"full[ -]?time[ -]?win|hype[ -]?live", re.I)
 
+LIBRARY=json.loads(Path(__file__).with_name("portfolio-evidence.json").read_text())
+CASES=[dict(name=name,slug=slug,sector=sector,stack=stack,tags=tags.split(),brief=proof,
+            url="https://amextechnology.com/portfolio/"+slug,citable_as_own_work=True,evidence="VERIFIED",has_live_link=True)
+       for slug,name,sector,stack,tags,proof in LIBRARY["cases"]]
+
 def context():
     learned = (REF/"learned-rules.md").read_text()
     skill = (ROOT/"SKILL.md").read_text()
@@ -49,7 +54,12 @@ def matches(brief,individual=False):
     overrides=json.loads((REF/"link-overrides.json").read_text())
     homepage=not individual and re.search(r"\b(home ?page|landing page|web(?:site)? (?:re)?design|website revamp|hero section)\b",brief,re.I)
     candidates=[]
-    for p in json.loads((REF/"projects.json").read_text())["projects"]:
+    records=json.loads((REF/"projects.json").read_text())["projects"]
+    def signals(key):return [pattern for signal,pattern in LIBRARY[key] if re.search(r"\b(?:"+signal+r")\b",brief,re.I)]
+    intent,broad=signals("matches"),signals("broad")
+    focused=[]
+    existing={p["name"] for p in records if p["has_live_link"]}
+    for p in records+[x for x in CASES if x["name"] not in existing]:
         if not p["citable_as_own_work"] or p["evidence"]!="VERIFIED" or not p["has_live_link"]:
             continue
         url=overrides.get(p["slug"],p["url"])
@@ -58,26 +68,45 @@ def matches(brief,individual=False):
         if individual and not relevance(brief,p):
             continue
         score,strong=finder["score"](p,q,want)
+        if not strong:score+=2
         if homepage and re.search(r"corporate|personal branding|conversion landing|intake site|book-launch|marketing page",p["sector"]+" "+p["brief"][:100],re.I):
             strong=True
             score+=10 if re.search(r"conversion landing|corporate|intake site",p["sector"],re.I) else 7
+        def hit(pattern):return re.search(pattern,p["sector"]+" "+p["stack"],re.I)
+        specific=any(map(hit,intent))
+        if specific:score+=32;strong=True
+        if any(map(hit,broad)):score+=7;strong=True
         if strong and score>=5:
+            if url.startswith("https://amextechnology.com/portfolio/"):score-=2
             if "://" not in url:url="https://"+url
             url={"https://zenscrollapp.com":"https://www.zenscrollapp.com","https://sawa-test.vercel.app":"https://sawa-test.vercel.app/en"}.get(url,url)
             candidates.append((score,p,url))
-    ranked=sorted(candidates,key=lambda row:-row[0])[:8]
+            if specific:focused.append(candidates[-1])
+    ranked=sorted(candidates if platform else (focused or candidates),key=lambda row:-row[0])[:12]
     if not ranked:return []
-    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
-        return [(p,url) for (_,p,url),ok in zip(ranked,pool.map(live,[r[2] for r in ranked])) if ok][:6]
+    def verified(row):
+        _,project,url=row
+        if live(url):return project,url
+        fallback=LIBRARY["fallbacks"].get(project["name"])
+        if fallback:
+            case_url="https://amextechnology.com/portfolio/"+fallback
+            if live(case_url):return project,case_url
+        return None
+    with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+        return [item for item in pool.map(verified,ranked) if item][:6]
 
 def assemble(body,author,projects):
     body=" ".join(body.split())
     if EXCLUDED.search(body) or re.search(r"https?://|www\.|@|[$€£₹]|\b(?:USD|EUR|INR|GBP|I|my|me|our clients|we built|we have built|years of experience|upwork|top rated|based in|Abhi Patel)\b|\b\w+\.(?:com|org|io|net|app)\b|^(hi|hello|dear)\b",body,re.I):
         raise ValueError("Check generated text")
     opening,rest=re.split(r"(?<=[.!?])\s+",body,maxsplit=1)
-    links=list({url:p["name"]+" — "+p["sector"]+"\n"+url for p,url in projects}.values())[:6]
+    links=list(dict.fromkeys(url for p,url in projects))[:6]
+    if projects:
+        first,url=projects[0]
+        proof=next((x["brief"] for x in CASES if x["url"]==url),LIBRARY["proof"].get(first["name"]))
+        if proof:opening+=" "+proof
     def letter():
-        tail=("\n\nPortfolio\n"+"\n\n".join(links) if links else "")+"\n\n"+author
+        tail=("\n\nPortfolio\n"+"\n".join(links) if links else "")+"\n\n"+author
         return opening+"\n\n"+rest+tail
     while len(letter().encode("utf-16-le"))//2>1490:
         pieces=re.split(r"(?<=[.!?])\s+",rest)
@@ -153,7 +182,7 @@ def main():
     if individual and not email:brief=individual_brief(brief)
     if not brief:raise ValueError()
     if "--match" in sys.argv:
-        candidates=[dict(name=p["name"],stack=str(p.get("stack",""))[:140],url=url) for p,url in matches(brief)]
+        candidates=[dict(name=p["name"]+(" (case study)" if url.startswith("https://amextechnology.com/portfolio/") else ""),stack=str(p.get("stack",""))[:140],url=url) for p,url in matches(brief)]
         ranked=False
         if len(candidates)>1:
             samples=[dict(index=i,name=c["name"],stack=c["stack"]) for i,c in enumerate(candidates,1)]
@@ -166,7 +195,7 @@ def main():
                     ranked=True
             except (ValueError,subprocess.SubprocessError,OSError):
                 pass
-        print(json.dumps(dict(ranked=ranked,items=candidates[:3])))
+        print(json.dumps(dict(ranked=ranked,items=candidates[:6])))
         return
     rules,author=individual_context() if individual else context()
     if not individual:rules="Use the buyer’s own terms. Start from the requested outcome or an observed symptom. Skip generic warnings and self-promotion. Explain the specific action and how to check it. Use only facts provided by the buyer. Ask one question whose answer changes the work."

@@ -1,3 +1,4 @@
+import evidence from "../../../../../scripts/portfolio-evidence.json" with { type: "json" };
 import { inflateSync } from "node:zlib";
 export type Work = {
   name: string;
@@ -21,11 +22,24 @@ export type Skill = {
 };
 export function loadSkill(value = process.env.AMEX_PROPOSAL_PACK) {
   if (!value) return null;
-  return JSON.parse(
+  const skill = JSON.parse(
     inflateSync(Buffer.from(value, "base64"), {
       maxOutputLength: 500000,
     }).toString()
   ) as Skill;
+  for (const [slug, name, sector, stack, tags, brief] of evidence.cases) {
+    const url = "https://amextechnology.com/portfolio/" + slug;
+    if (!skill.projects.some((p) => p.name === name || p.url === url))
+      skill.projects.push({
+        name,
+        sector,
+        stack,
+        tags: tags.split(" "),
+        brief,
+        url,
+      });
+  }
+  return skill;
 }
 export function candidates(brief: string, skill: Skill, individual = false) {
   if (
@@ -58,7 +72,15 @@ export function candidates(brief: string, skill: Skill, individual = false) {
     /\b(home ?page|landing page|web(?:site)? (?:re)?design|website revamp|hero section)\b/i.test(
       brief
     );
-  return skill.projects
+  const signals = (rules: string[][]) =>
+    rules
+      .filter(([pattern]) =>
+        new RegExp("\\b(?:" + pattern + ")\\b", "i").test(brief)
+      )
+      .map(([, pattern]) => new RegExp(pattern, "i"));
+  const intent = signals(evidence.matches),
+    broad = signals(evidence.broad);
+  const ranked = skill.projects
     .flatMap((p) => {
       if (platforms.length && !platforms.some((t) => p.tags.includes(t)))
         return [];
@@ -89,20 +111,33 @@ export function candidates(brief: string, skill: Skill, individual = false) {
           ? 10
           : 7;
       }
-      return strong && score + 2 >= 5 ? [{ p, score }] : [];
+      const specific = intent.some((test) =>
+        test.test(p.sector + " " + p.stack)
+      );
+      if (specific) {
+        score += 32;
+        strong++;
+      }
+      if (broad.some((test) => test.test(p.sector + " " + p.stack))) {
+        score += 7;
+        strong++;
+      }
+      if (!strong || score + 2 < 5) return [];
+      if (p.url.startsWith("https://amextechnology.com/portfolio/")) score -= 2;
+      return [{ p, score, specific }];
     })
-    .sort((a, b) => b.score - a.score)
-    .slice(0, 8)
-    .map(({ p }) => {
-      // Only known, checked destinations. Never follow arbitrary redirects.
-      const url =
-        p.url === "https://zenscrollapp.com"
-          ? "https://www.zenscrollapp.com"
-          : p.url === "https://sawa-test.vercel.app"
-          ? "https://sawa-test.vercel.app/en"
-          : p.url;
-      return { ...p, url };
-    });
+    .sort((a, b) => b.score - a.score);
+  const exact = platforms.length ? [] : ranked.filter((item) => item.specific);
+  return (exact.length ? exact : ranked).slice(0, 12).map(({ p }) => {
+    // Only known, checked destinations. Never follow arbitrary redirects.
+    const url =
+      p.url === "https://zenscrollapp.com"
+        ? "https://www.zenscrollapp.com"
+        : p.url === "https://sawa-test.vercel.app"
+        ? "https://sawa-test.vercel.app/en"
+        : p.url;
+    return { ...p, url };
+  });
 }
 export async function liveMatches(
   brief: string,
@@ -110,38 +145,45 @@ export async function liveMatches(
   individual = false
 ) {
   const list = candidates(brief, skill, individual);
-  const ok = await Promise.all(
-    list.map(async (p) => {
-      try {
-        const u = new URL(p.url);
-        if (
-          u.protocol !== "https:" ||
-          u.username ||
-          u.password ||
-          (u.search &&
-            !(
-              u.hostname === "play.google.com" &&
-              /^\?id=[a-z0-9_.]+$/i.test(u.search)
-            )) ||
-          u.port ||
-          !/^([a-z0-9-]+\.)+[a-z]{2,}$/i.test(u.hostname)
-        )
-          return false;
-        const res = await fetch(u, {
-          redirect: "manual",
-          signal: AbortSignal.timeout(5000),
-          cache: "no-store",
-          credentials: "omit",
-          referrerPolicy: "no-referrer",
-        });
-        await res.body?.cancel();
-        return res.ok;
-      } catch {
+  async function check(url: string) {
+    try {
+      const u = new URL(url);
+      if (
+        u.protocol !== "https:" ||
+        u.username ||
+        u.password ||
+        (u.search &&
+          !(
+            u.hostname === "play.google.com" &&
+            /^\?id=[a-z0-9_.]+$/i.test(u.search)
+          )) ||
+        u.port ||
+        !/^([a-z0-9-]+\.)+[a-z]{2,}$/i.test(u.hostname)
+      )
         return false;
-      }
+      const res = await fetch(u, {
+        redirect: "manual",
+        signal: AbortSignal.timeout(5000),
+        cache: "no-store",
+        credentials: "omit",
+        referrerPolicy: "no-referrer",
+      });
+      await res.body?.cancel();
+      return res.ok;
+    } catch {
+      return false;
+    }
+  }
+  const checked = await Promise.all(
+    list.map(async (p) => {
+      if (await check(p.url)) return p;
+      const slug = (evidence.fallbacks as Record<string, string>)[p.name];
+      if (!slug) return null;
+      const url = "https://amextechnology.com/portfolio/" + slug;
+      return (await check(url)) ? { ...p, url } : null;
     })
   );
-  return list.filter((_, i) => ok[i]).slice(0, 6);
+  return checked.filter((p): p is Work => p !== null).slice(0, 6);
 }
 export function assemble(text: string, author: string, works: Work[]) {
   const body = text.replace(/\s+/g, " ").trim();
@@ -154,14 +196,21 @@ export function assemble(text: string, author: string, works: Work[]) {
   const [opening, ...rest] = body.split(/(?<=[.!?])\s+/);
   if (!rest.length) return "";
   const links = [...new Map(works.map((w) => [w.url, w])).values()].slice(0, 6);
+  const best = links[0];
+  const proof =
+    best &&
+    (evidence.cases.find(
+      ([slug]) => best.url === "https://amextechnology.com/portfolio/" + slug
+    )?.[5] ??
+      (evidence.proof as Record<string, string>)[best.name]);
   const tail = () =>
     (links.length
-      ? "\n\nPortfolio\n" +
-        links.map((w) => w.name + " — " + w.sector + "\n" + w.url).join("\n\n")
+      ? "\n\nPortfolio\n" + links.map((w) => w.url).join("\n")
       : "") +
     "\n\n" +
     author;
-  const letter = () => opening + "\n\n" + rest.join(" ") + tail();
+  const letter = () =>
+    opening + (proof ? " " + proof : "") + "\n\n" + rest.join(" ") + tail();
   while (letter().length > 1490) {
     if (rest.length >= 3) rest.splice(-2, 1);
     else if (links.length > 1) links.pop();

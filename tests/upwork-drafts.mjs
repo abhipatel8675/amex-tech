@@ -31,10 +31,12 @@ assert.equal(
   cover(
     "A solution.\n\nPortfolio\nhttps://example.com\n\nAbhi Patel · Amex Technology"
   ),
-  "A solution."
+  "A solution.\n\nPortfolio\nhttps://example.com"
 );
 assert.equal(
   cover("A solution.\n\nAbhi Patel · Amex Technology"),
   "A solution."
 );
-console.log("Upwork draft validation, link isolation and letter checks passed");
+console.log(
+  "Upwork draft validation, portfolio retention and letter checks passed"
+);

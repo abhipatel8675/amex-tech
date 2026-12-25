@@ -82,8 +82,16 @@ export async function portfolioMatch(brief: string): Promise<Matches | null> {
     return {
       ranked: false,
       items: items
-        .slice(0, 3)
-        .map(({ name, stack, url }) => ({ name, stack, url })),
+        .slice(0, 6)
+        .map(({ name, stack, url }) => ({
+          name:
+            name +
+            (url.startsWith("https://amextechnology.com/portfolio/")
+              ? " (case study)"
+              : ""),
+          stack,
+          url,
+        })),
     };
   }
   if (

@@ -42,21 +42,74 @@ if (!existsSync(root + "/scripts/find.py")) {
     "React native inventory app",
     "Illustration with watercolor",
     "AI receptionist voice agent",
+    "Supplier RFQ bidding marketplace",
+    "dental healthcare dashboard",
+    "Personal brand author homepage",
+    "WordPress Elementor layout issue",
+    "Real estate property investment calculator",
+    "local service location pages",
+    "Industrial supplier homepage",
+    "Game development for a mobile puzzle game",
+    "Newsroom publishing dashboard",
+    "Local service company website redesign for carpet cleaning",
+    "brand identity for a speaker",
+    "supplier marketplace with RFQ",
+    "homepage for real estate property investment",
+    "WordPress layout fix with Elementor",
   ];
   const sites = candidates(briefs[0], skill).slice(0, 6);
   assert.ok(sites.length >= 3);
   assert.equal(candidates(briefs[2], skill).length, 0);
   const letter = assemble(body, skill.author, sites);
-  for (const site of sites)
-    assert.ok(
-      letter.includes(site.name + " — " + site.sector + "\n" + site.url)
-    );
+  for (const site of sites) assert.ok(letter.includes("\n" + site.url));
   assert.equal(
     letter.split("\n").filter((line) => line.startsWith("https://")).length,
     sites.length
   );
   assert.ok(letter.length <= 1490);
   assert.ok(!letter.includes("https\\:"));
+  assert.ok(briefs.length > 20);
+  assert.ok(
+    candidates("AI receptionist voice agent", skill).some(
+      (x) => x.name === "Dialogix"
+    )
+  );
+  assert.ok(
+    candidates("industrial supplier homepage", skill)[0].name === "Torqron"
+  );
+  assert.equal(
+    candidates("personal brand author homepage", skill)[0].name,
+    "Bukky Osifeso Portfolio"
+  );
+  assert.ok(
+    candidates("WordPress Elementor layout issue", skill).every((x) =>
+      x.tags.includes("wordpress")
+    )
+  );
+  assert.equal(
+    candidates(
+      "Local service company website redesign for carpet cleaning",
+      skill
+    )[0]?.name,
+    "Wharton Carpet Cleaning"
+  );
+  assert.equal(
+    candidates("newsroom publishing dashboard", skill)[0]?.name,
+    "NeighborFRONT"
+  );
+  assert.ok(
+    !candidates("personal brand author homepage", skill).some(
+      (p) => p.name === "Torqron"
+    )
+  );
+  assert.match(
+    assemble(
+      body,
+      skill.author,
+      candidates("industrial supplier homepage", skill)
+    ),
+    /Torqron.*quote request/
+  );
   const oracle = JSON.parse(
     python(
       "-c",

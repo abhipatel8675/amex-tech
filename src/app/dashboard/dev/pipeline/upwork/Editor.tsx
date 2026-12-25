@@ -41,7 +41,9 @@ export default function Editor({ initial }: { initial: Draft[] }) {
     say("");
     try {
       if (action === "generate") {
-        const text = cover(await compose(d.brief, "agency"));
+        const text = cover(
+          await compose([d.title, d.brief].filter(Boolean).join("\n"), "agency")
+        );
         if (text) edit("letter", text);
         else
           say(
@@ -148,6 +150,22 @@ export default function Editor({ initial }: { initial: Draft[] }) {
             onChange={(e) => edit("letter", e.target.value)}
           />
         </label>
+        {Array.from(
+          new Set(d.letter.match(/^https:\/\/[^\s<>]+$/gm) ?? [])
+        ).map((url) => (
+          <a
+            className="textLink block break-all"
+            key={url}
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {url.startsWith("https://amextechnology.com/portfolio/")
+              ? "Case study"
+              : "Portfolio"}{" "}
+            · {url} ↗
+          </a>
+        ))}
         <label>
           Private notes
           <textarea

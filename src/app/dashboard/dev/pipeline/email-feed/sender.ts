@@ -34,7 +34,7 @@ export function portfolio(
   if (!linksAllowed(brief)) return "";
   const links = Array.from(
     new Map(items.map((x) => [x.url, x])).values()
-  ).slice(0, 3);
+  ).slice(0, 6);
   return (
     "Portfolio\n" +
     (links.length

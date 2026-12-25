@@ -1,0 +1,286 @@
+{
+  "cases": [
+    [
+      "buttercream-bus",
+      "Buttercream Bus",
+      "Food truck ordering and booking",
+      "React TypeScript Vite Lovable",
+      "react realtime ai-builder",
+      "On Buttercream Bus, we combined live truck tracking with advance orders and event booking."
+    ],
+    [
+      "cypress-bridge",
+      "Cypress Bridge",
+      "Healthcare analytics dashboard",
+      "Python Supabase PostgreSQL React Next.js",
+      "python react nextjs supabase data",
+      "For Cypress Bridge, we brought hospital data together in a healthcare analytics dashboard."
+    ],
+    [
+      "dialogix",
+      "Dialogix",
+      "AI voice and sales automation",
+      "React TypeScript AI voice",
+      "react ai realtime integrations",
+      "For Dialogix, we connected AI calls with follow-up by email and text."
+    ],
+    [
+      "expert-village-media",
+      "Expert Village Media",
+      "Agency corporate website",
+      "Next.js React TypeScript Tailwind CSS",
+      "nextjs react",
+      "For Expert Village Media, we built a website presenting the agency’s e-commerce services."
+    ],
+    [
+      "gojetparts",
+      "GoJetParts",
+      "Aviation marketplace and parts search",
+      "Next.js Tailwind CSS Resend",
+      "nextjs procurement marketplace",
+      "On GoJetParts, buyers can search for a part and request a quote from the same workflow."
+    ],
+    [
+      "mito-shred",
+      "MitoShred",
+      "Supplement sales landing page",
+      "HTML Tailwind CSS",
+      "landing",
+      "For MitoShred, we built a long-form product page with supporting legal pages."
+    ],
+    [
+      "neighborfront",
+      "NeighborFRONT",
+      "Newsroom and publishing dashboard",
+      "React Vite",
+      "react dashboard",
+      "For NeighborFRONT, we built a newsroom dashboard for publishing local news."
+    ],
+    [
+      "nexus-by-aps",
+      "Nexus by APS",
+      "Supplier bidding and RFQ platform",
+      "Procurement",
+      "procurement rfq",
+      "Our work on Nexus by APS connected supplier bidding with requests for quotes."
+    ],
+    [
+      "pro-dent-html",
+      "Pro-Dent Club",
+      "Dental recruitment email",
+      "HTML email",
+      "email",
+      "For Pro-Dent Club, we built a self-contained HTML recruitment email."
+    ],
+    [
+      "tiancheng-development-group",
+      "TianCheng Development Group",
+      "Real estate corporate website",
+      "Next.js React TypeScript Tailwind CSS",
+      "nextjs react",
+      "For TianCheng Development Group, we built a corporate website presenting its real estate work."
+    ],
+    [
+      "wolfe-property",
+      "Wolfe Property",
+      "Property investment calculator",
+      "Next.js TypeScript PostgreSQL Prisma",
+      "nextjs data auth",
+      "For Wolfe Property, we built a private portal with a property investment calculator."
+    ]
+  ],
+  "matches": [
+    [
+      "local seo|local service|location pages?|home services?|carpet cleaning|carpet cleaner",
+      "local service|multi-city"
+    ],
+    [
+      "healthcare|medical|dental|hospital|dicom",
+      "medical imaging|dental ai|healthcare"
+    ],
+    [
+      "real estate|property investment|underwriting",
+      "property investment|real estate|underwriting"
+    ],
+    [
+      "ai receptionist|voice agent|ai calls?|ai voice|outbound calls?",
+      "ai voice|salestech"
+    ],
+    [
+      "newsroom|publishing|news portal",
+      "newsroom"
+    ],
+    [
+      "booking|appointment|reservations?",
+      "booking|hospitality"
+    ],
+    [
+      "game|puzzle",
+      "puzzle game"
+    ],
+    [
+      "notary|notarization|signing agent",
+      "notary"
+    ],
+    [
+      "ipo|stock market",
+      "ipo research"
+    ],
+    [
+      "fintech|business funding|loans?",
+      "fintech|underwriting"
+    ],
+    [
+      "agency website|agency site",
+      "agency corporate"
+    ],
+    [
+      "aviation|aircraft",
+      "aviation"
+    ],
+    [
+      "personal brand|speaker|author|book launch|consulting website|branding|brand identity|graphic design|creative designer",
+      "personal branding|book-launch"
+    ],
+    [
+      "industrial|supplier|rfq|procurement",
+      "industrial|manufacturing|procurement|supplier bidding"
+    ],
+    [
+      "jewellery|jewelry|gemstone|rings?",
+      "jewel"
+    ],
+    [
+      "sports?|cricket|scoreboard",
+      "sports tournament"
+    ],
+    [
+      "expense splitting|split expenses|shared expenses",
+      "expense-splitting"
+    ],
+    [
+      "translation|salesforce",
+      "salesforce"
+    ],
+    [
+      "restaurant|food truck|bakery",
+      "restaurant|food truck"
+    ],
+    [
+      "hotel|resort|hospitality",
+      "hospitality"
+    ],
+    [
+      "sneakers?|footwear",
+      "sneaker"
+    ],
+    [
+      "denim|jeans",
+      "denim"
+    ],
+    [
+      "spa|beauty",
+      "beauty|med-spa"
+    ],
+    [
+      "funding|lending",
+      "funding"
+    ],
+    [
+      "css fix|elementor|responsive layout",
+      "layout/css"
+    ]
+  ],
+  "proof": {
+    "ZenScroll": "For ZenScroll, we used the first screen to explain how meditation unlocks scrolling time.",
+    "Torqron": "For Torqron, we paired the corporate site with a step-by-step quote request.",
+    "Long Island Traffic Defense": "For Long Island Traffic Defense, we connected service information to an interactive ticket intake form.",
+    "Bukky Osifeso Portfolio": "On Bukky Osifeso’s portfolio, we used fluid typography to keep the layout readable across screen sizes.",
+    "Sawa": "For Sawa, we built a bilingual marketing page with right-to-left Arabic layouts.",
+    "Rooted and Rising": "For Rooted and Rising, we built a single-page book launch site without client-side JavaScript.",
+    "Amex Technology Corporate Website": "On our own agency website, we paired a Markdown blog with an image pipeline for smaller WebP files.",
+    "Periscope": "For Periscope, we used OpenAI and Supabase to turn news triggers into outreach drafts.",
+    "Wide Eyed Giant": "For Wide Eyed Giant, we traced layout issues to CSS left over from an older template.",
+    "REAL-IT": "For REAL-IT, we audited the website’s technical SEO and mapped out fixes to its service markup.",
+    "Aquamarise": "For Aquamarise, we built a Shopify storefront where shoppers configure made-to-order jewelry.",
+    "AttestBook": "In AttestBook, notaries can search journal entries and track amendments to each record.",
+    "FairPour": "Our Android game FairPour supports offline play across hundreds of color-sorting puzzles.",
+    "IPO Sky": "In IPO Sky, users can check upcoming issues and save companies to a watchlist.",
+    "SliceUp": "In SliceUp, we simplified group expenses by calculating who needs to pay whom.",
+    "Wharton Carpet Cleaning": "For Wharton Carpet Cleaning, we paired local service pages with an inquiry form on the first screen.",
+    "Queen Garnet": "For Queen Garnet, we combined the brand story with a WooCommerce product catalog.",
+    "Her Ruby": "On Her Ruby, a symptom assessment leads directly into a subscription store.",
+    "Statement — The Denim Store": "On Statement, we used Shopify catalog filters to help shoppers narrow down denim styles.",
+    "AFEW Store": "Our work on AFEW Store included a Shopify storefront for a multi-brand sneaker catalog.",
+    "Carthage Oil": "For Carthage Oil, we used Elementor to connect the brand’s history with its olive oil range.",
+    "Simple Translate": "In Simple Translate, we used the Salesforce Metadata API to retrieve custom fields for translation.",
+    "Ultra Windows": "On Ultra Windows, buyers can preview their configuration in 3D before requesting a quote.",
+    "Unity": "For Unity, we paired a Next.js launch site with Sanity for content editing.",
+    "TCL — Tennis Cricket League": "For TCL, we synced ball-by-ball cricket scores with Firestore and supported offline viewing.",
+    "Wellness Platinum Spa": "For Wellness Platinum Spa, we connected the booking storefront to live provider availability.",
+    "FirmsLedger": "For FirmsLedger, we organized US manufacturers into a searchable directory.",
+    "Molar AI": "For Molar AI, we built a content workflow around the procedures a dental practice offers.",
+    "HourSheets": "In HourSheets, we brought time tracking and live reporting together for architecture teams.",
+    "Moja Platform": "Our work on Moja Platform covered DICOM image distribution for clinics.",
+    "GoSwiftFund": "For GoSwiftFund, we brought multiple business funding products into one application flow.",
+    "Fina Eat": "In Fina Eat, the meal suggestions account for ingredients on hand and dietary constraints.",
+    "OfferIQ DealStream": "With OfferIQ DealStream, we built a deal analysis tool for real estate investors.",
+    "BizBuyBox": "Our invite-only BizBuyBox project combines deal tracking with small-business underwriting.",
+    "East End Vintage Sale": "For East End Vintage Sale, we brought event ticketing and shopping into one platform.",
+    "MeeFlow": "On MeeFlow, we used a full-width carousel to present the different flavors.",
+    "Baglioni Hotels & Resorts": "For Baglioni Hotels & Resorts, we structured multiple properties in a headless Contentful setup.",
+    "Platoon Aviation": "For Platoon Aviation, we built a React site for private jet charters.",
+    "Italian Village": "For Italian Village, we added structured restaurant data to the site.",
+    "Kitap Limani": "Our work on Kitap Limani included a multilingual bookstore for German and Turkish readers.",
+    "Holland Mountain — AI Use Cases": "For Holland Mountain, we added server-side access control to an existing interactive presentation.",
+    "HMD iConnect": "For HMD iConnect, we worked on a client portal for a private equity consultancy.",
+    "Rigby & Rigby": "For Rigby & Rigby, we used Webflow to present architectural projects with full-width imagery.",
+    "Secret Spa": "Our work on Secret Spa covered a marketplace for at-home beauty services.",
+    "Shopo Fashion Admin": "For Shopo Fashion Admin, we built an e-commerce dashboard with Next.js.",
+    "BOOST": "Our work on BOOST included a direct-to-consumer site for a supplement brand."
+  },
+  "broad": [
+    [
+      "landing page|homepage|home page|conversion|lead capture",
+      "conversion landing|legal practice|local service|sales landing"
+    ],
+    [
+      "ecommerce|e-commerce|online store|shopping cart",
+      "e-commerce|retail|storefront"
+    ],
+    [
+      "dashboard|analytics",
+      "dashboard|analytics"
+    ],
+    [
+      "marketplace|directory",
+      "marketplace|directory"
+    ],
+    [
+      "website redesign|web design|business website|marketing site",
+      "corporate site|personal branding|conversion landing|legal practice|local service"
+    ],
+    [
+      "elementor|wordpress layout|css fix",
+      "layout/css|elementor"
+    ]
+  ],
+  "fallbacks": {
+    "Wide Eyed Giant": "wide-eyed-giant",
+    "Ultra Windows": "ultra-windows",
+    "Bukky Osifeso Portfolio": "bukky-osifeso",
+    "Rooted and Rising": "rooted-and-rising",
+    "Torqron": "torqron",
+    "Long Island Traffic Defense": "island-traffic-defense",
+    "ZenScroll": "zenscroll",
+    "Periscope": "periscope-email",
+    "Molar AI": "molar-ai",
+    "SliceUp": "slice-up",
+    "Shopo Fashion Admin": "buyshopo",
+    "Wellness Platinum Spa": "wellness-platinum-spa",
+    "FirmsLedger": "firmsledger",
+    "GoSwiftFund": "goswiftfund",
+    "Sawa": "sawa",
+    "AFEW Store": "afew-store"
+  }
+}
