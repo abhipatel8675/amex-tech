@@ -1,4 +1,5 @@
 "use client";
+import type { Selection } from "./BidQueue";
 import { BidLinks } from "./BidLinks";
 import { useRouter } from "next/navigation";
 import { Wallet, Timer, TrendingDown, RefreshCw } from "lucide-react";
@@ -170,6 +171,7 @@ export function Bid({
   brief,
   budget,
   direct,
+  selection,
   initialText,
   draft,
   onSuccess,
@@ -180,6 +182,7 @@ export function Bid({
   title: string;
   brief?: string;
   budget?: string;
+  selection?: Selection;
   direct?: "new" | "saved";
   initialText?: string;
   draft?: {
@@ -243,8 +246,17 @@ export function Bid({
   const ready = !!(account && name && budget && !uncertain && !checking && !writing &&
     (draft ? draft.period && draft.amount && draft.description.trim().length >= 100 :
       direct === "new" && minimum && brief && !opened && !message));
-  async function send(fromRow: boolean) {
-    if (sending.current || uncertain || (fromRow && !ready)) return;
+  const register = selection?.register;
+  const terms = amount + " " + budget?.split(" ")[1] + (hourly ? "/hr" : "") +
+    " · " + (draft ? days(draft.period) + " · Reviewed" : "Fastest visible delivery");
+  const latest = useRef(() => send(true));
+  useEffect(() => { latest.current = () => send(true); });
+  useEffect(() => {
+    if (register && ready && !sent && !busy)
+      return register({id, title, terms, send: () => latest.current()});
+  }, [register, ready, sent, busy, id, title, terms, brief, account, name, draft?.version, draft?.description]);
+  async function send(fromRow: boolean): Promise<boolean> {
+    if (!mounted.current || sending.current || sent || uncertain || (fromRow && !ready)) return false;
     sending.current = true;
     setBusy(true);
     setError("");
@@ -296,7 +308,7 @@ export function Bid({
         throw Error(
           "The account or project terms changed. Refresh before submitting."
         );
-      if (!mounted.current) return;
+      if (!mounted.current) return false;
       submitted = true;
       const r = await request({
         action: "submit",
@@ -308,6 +320,7 @@ export function Bid({
         throw Error("No confirmation returned. Check My bids.");
       setSent(true);
       onSuccess();
+      return true;
     } catch (e) {
       const reason =
         e instanceof Error
@@ -323,6 +336,7 @@ export function Bid({
         block(true);
         router.refresh();
       }
+      return false;
     } finally {
       sending.current = false;
       setProgress("");
@@ -336,7 +350,11 @@ export function Bid({
     <div className={direct ? "grid gap-1 max-w-xs" : undefined} data-applying={busy ? "" : undefined}>
       {direct && ready && (
         <>
-          <button type="button" className="action" disabled={busy}
+          {selection && <label className="selectProject">
+            <input type="checkbox" checked={selection.checked} disabled={busy || selection.locked}
+              aria-label={"Select " + title} onChange={selection.toggle} /> Select
+          </label>}
+          <button type="button" className="action" disabled={busy || selection?.locked}
             aria-label={"Apply directly to " + title}
             onClick={() => void send(true)}>
             {busy ? progress || "Checking bids…" : "Apply directly"}
@@ -350,7 +368,7 @@ export function Bid({
       {direct && error && <small role="alert">{error}</small>}
       {direct && uncertain && <a className="textLink" href="/dashboard/dev/pipeline/review?tab=unconfirmed">Check status in My bids →</a>}
       <button
-        disabled={busy || uncertain}
+        disabled={busy || uncertain || selection?.locked}
         type="button"
         aria-haspopup="dialog"
         className={direct && ready ? "textLink" : "action rounded-lg px-4 py-2 bg-amber-700 text-white font-semibold"}

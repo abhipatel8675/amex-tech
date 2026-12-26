@@ -32,6 +32,7 @@ export default async function Pipeline() {
   ]);
   return (
     <Board
+      batchApproved={process.env.FREELANCER_BATCH_APPROVED === "true"}
       todayCount={countDays(drafts)[dayKey(asOf)] ?? 0}
       checked={checked}
       feedInfo={feedInfo}

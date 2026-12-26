@@ -25,6 +25,8 @@ export default function Composer({
   const [busy, work] = useState(false);
   const [note, say] = useState("");
   const [batch, review] = useState<Entry[]>([]);
+  const preparing = useRef(false);
+  const cards = useRef(new Map<string, HTMLDetailsElement>());
   const modal = useRef<HTMLDialogElement>(null);
   const key = (j: Job) => sender + j.url + j.version;
   const status = (j: Job) => receipts[j.url] || j.status;
@@ -70,27 +72,46 @@ export default function Composer({
     );
     work(false);
   }
-  function preview(list: Job[]) {
-    if (!list.length || busy) return;
+  async function preview(list: Job[], prepare = false) {
+    if (!list.length || busy || preparing.current || list.some(status)) return;
     if (new Set(list.map((j) => j.to.toLowerCase())).size !== list.length)
       return say("Select only one application per recipient.");
-    const entries = list.map((job) => ({
-      job,
-      draft: { ...draft(job), body: signed(draft(job).body, sender) },
-    }));
-    for (const { job, draft: d } of entries) {
-      if (
-        !d.subject.trim() ||
-        draft(job).body.trim().length < 80 ||
-        d.body.length > 5000
-      )
-        return say(
-          "Check the subject and message (80–5000 characters) for " + job.title
-        );
+    preparing.current = true;
+    work(true);
+    try {
+      const entries: Entry[] = [];
+      for (const [i, job] of list.entries()) {
+        const d = { ...draft(job) };
+        if (prepare && !d.body.trim()) {
+          say("Preparing application " + (i + 1) + " of " + list.length + "…");
+          try {
+            d.body = await writeEmail(job.title + "\n" + job.brief, sender);
+          } catch {
+            d.body = "";
+          }
+          if (d.body.trim()) edit(job, d);
+        }
+        const body = signed(d.body, sender);
+        if (!d.subject.trim() || d.body.trim().length < 80 || body.length > 5000) {
+          say("Nothing sent. Check the subject and message (80–5000 characters) for " + job.title);
+          const card = cards.current.get(key(job));
+          if (card) {
+            card.open = true;
+            requestAnimationFrame(() => {
+              card.querySelector(d.subject.trim() ? "textarea" : "input")?.focus();
+            });
+          }
+          return;
+        }
+        entries.push({ job, draft: { ...d, body } });
+      }
+      say("");
+      review(entries);
+      modal.current?.showModal();
+    } finally {
+      preparing.current = false;
+      work(false);
     }
-    say("");
-    review(entries);
-    modal.current?.showModal();
   }
   async function send() {
     if (busy || !direct || !batch.length) return;
@@ -169,13 +190,26 @@ export default function Composer({
             Draft selected ({missing.length})
           </button>
           <button
-            className="action"
+            className="outlineBtn"
             disabled={!picked.length}
             onClick={() => preview(picked)}
           >
             Review batch ({picked.length})
           </button>
+          <button
+            type="button"
+            className="action"
+            disabled={!available.length}
+            onClick={() => preview(available, true)}
+          >
+            Apply all ({available.length})
+          </button>
         </div>
+        <p className="sub">
+          Apply all includes unchecked posts. It keeps your edits and prepares
+          missing drafts for review.{" "}
+          {direct ? "Confirm once to send via Zoho." : "Connect Zoho above to send."}
+        </p>
         <p role="status">{note}</p>
         {!jobs.length && <p>No eligible posts right now.</p>}
         {jobs.map((j) => {
@@ -223,7 +257,10 @@ export default function Composer({
                   Original post ↗
                 </a>
               </div>
-              <details>
+              <details ref={(node) => {
+                if (node) cards.current.set(key(j), node);
+                else cards.current.delete(key(j));
+              }}>
                 <summary>
                   {status(j) ||
                     (d.body ? "Edit draft" : "Read post & write email")}

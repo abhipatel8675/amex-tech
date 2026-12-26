@@ -16,6 +16,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import Link from "next/link";
+import { useBidQueue } from "./BidQueue";
 import Batch from "./Batch";
 import Competition from "@/components/dashboard/Competition";
 import { byCompetition } from "@/lib/prospects/competition";
@@ -75,6 +76,7 @@ function canonical(raw: string) {
   return u.href.replace(/\/$/, "");
 }
 export default function Board({
+  batchApproved,
   rows,
   stats,
   sender,
@@ -86,6 +88,7 @@ export default function Board({
   feedInfo,
   todayCount,
 }: {
+  batchApproved: boolean;
   existing: {id:number;account?:number;stage:string;reviewed?:{
     amount:number;period:number;description:string;version:number;budget:string;account?:number;
   }}[];
@@ -172,6 +175,7 @@ export default function Board({
   const [verified, setVerified] = useState(false);
   const [order, orderBy] = useState("newest");
   const [search, setSearch] = useState("");
+  const queue = useBidQueue(JSON.stringify([accountId, account, view, source, mode, verified, search, order]));
   const store = (cards: Card[]) => {
     localStorage.setItem(key, JSON.stringify(cards));
     window.dispatchEvent(new Event("storage"));
@@ -519,42 +523,33 @@ export default function Board({
           </button>
         )}
       </div>
-      {focused && (
-        <small className="block mb-1" role="status">
-          {checked > 0 && (
-            <>
-              Last checked{" "}
-              <time
-                suppressHydrationWarning
-                dateTime={new Date(checked).toISOString()}
-              >
-                {new Date(checked).toLocaleTimeString("en-US")}
-              </time>{" "}
-              ·{" "}
-            </>
-          )}
-          Auto-refresh every 15 minutes {notice}
+      {focused ? (
+        <section className="projectOverview" aria-label="Project results">
+          <div className="projectSummary">
+            <strong>{list.length} {list.length === 1 ? "project" : "projects"}</strong>
+            <small role="status">
+              {checked > 0 && (
+                <span>Checked <time suppressHydrationWarning dateTime={new Date(checked).toISOString()}>
+                  {new Date(checked).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}
+                </time></span>
+              )}
+              <span>Auto-refresh every 15 min</span>
+              {notice && <span>{notice}</span>}
+            </small>
+            <details className="competitionHelp">
+              <summary>How projects are selected <ChevronDown size={15} aria-hidden /></summary>
+              <p>{feedInfo} Select a title to see project details. Refresh pauses while the tab is hidden, a dialog is open or you’re editing.</p>
+              <p>With 9 existing bids, yours would be 1 of 10. The 10% figure assumes a random choice. It ignores fit, reviews, timing and future bids. Counts come from the latest feed. Unknown counts appear last when sorted by competition.</p>
+            </details>
+          </div>
+          {accountId && queue.toolbar(eligible.map(c => c.projectId!), batchApproved)}
+        </section>
+      ) : (
+        <small>
+          {tracking
+            ? saved.filter(due).length + " follow-ups due"
+            : list.length + " results · Select a title for details"}
         </small>
-      )}
-      <small>
-        {tracking
-          ? saved.filter(due).length + " follow-ups due"
-          : list.length + " results · Select a title for details"}
-      </small>
-      {focused && (
-        <details className="competitionHelp">
-          <summary>How projects are selected</summary>
-          <p>
-            {feedInfo} Refresh pauses while the tab is hidden, a dialog is open
-            or you’re editing.
-          </p>
-          <p>
-            With 9 bids already in, yours would be 1 of 10, or 10% if a client
-            chose one at random. This comparison ignores fit, reviews, timing
-            and future bids. It does not predict a win. Counts come from the
-            latest feed. Unknown counts appear last when sorted by competition.
-          </p>
-        </details>
       )}
       <section className="panel">
         {!list.length && (
@@ -707,6 +702,7 @@ export default function Board({
                   ["New", "Review", "Qualified"].includes(c.stage) ? (
                   <Bid
                     key={JSON.stringify([accountId,c.projectId,c.budget,saved?.stage,saved?.reviewed?.version])}
+                    selection={focused && accountId ? queue.row(c.projectId) : undefined}
                     direct={saved ? "saved" : "new"}
                     draft={saved?.reviewed?.budget === c.budget ? saved?.reviewed : undefined}
                     account={accountId}

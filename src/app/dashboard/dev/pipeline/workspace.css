@@ -443,17 +443,82 @@
     font-size: 13px;
   }
 }
-.studio .view > .competitionHelp {
-  background: none;
-  border: none;
-  box-shadow: none;
-  color: #76551a;
-  font-size: 13px;
-  margin: 6px 0 14px;
+.studio .projectOverview {
+  background: white;
+  border: 1px solid var(--edge);
+  border-radius: 15px;
+  margin-bottom: 14px;
+  padding: 0 18px;
 }
-.studio .competitionHelp summary {
+.studio .projectSummary,
+.studio .selectionBar,
+.studio .projectSummary small {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+.studio .projectSummary,
+.studio .selectionBar {
+  padding: 12px 0;
+}
+.studio .projectSummary small span + span {
+  border-left: 1px solid var(--edge);
+  padding-left: 14px;
+}
+.studio .projectSummary details.competitionHelp {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: 0 0 0 auto;
+  box-shadow: none;
+  color: var(--accent);
+  font-size: 13px;
+}
+.studio .competitionHelp[open] {
+  flex-basis: 100%;
+}
+.studio .competitionHelp summary,
+.studio .selectProject {
+  display: flex;
+  align-items: center;
+  gap: 7px;
   cursor: pointer;
   font-weight: 600;
+  list-style: none;
+  min-height: 30px;
+}
+.studio .competitionHelp summary::-webkit-details-marker {
+  display: none;
+}
+.studio .competitionHelp[open] summary svg {
+  transform: rotate(180deg);
+}
+.studio .selectionBar {
+  border-top: 1px solid var(--edge);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.studio .selectionBar .action {
+  margin-left: auto;
+}
+.studio .selectProject {
+  justify-content: center;
+  font-size: 13px;
+  color: var(--accent);
+}
+.studio .selectProject input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  margin: 0;
+  accent-color: var(--accent);
+}
+@media (max-width: 720px) {
+  .studio .projectOverview { padding: 0 12px; }
+  .studio .projectSummary small { order: 1; flex-basis: 100%; gap: 4px 10px; }
+  .studio .projectSummary small span + span { border: 0; padding: 0; }
+  .studio .selectionBar .action { width: 100%; }
 }
 .studio .competitionHelp p {
   max-width: 74ch;
