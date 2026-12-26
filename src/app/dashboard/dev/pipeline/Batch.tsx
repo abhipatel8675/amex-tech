@@ -23,7 +23,9 @@ export default function Batch({
   rows,
   onSent,
   existing,
+  account,
 }: {
+  account?: number;
   onSent: (id: number) => void;
   rows: Opportunity[];
   existing: number[];
@@ -45,8 +47,9 @@ export default function Batch({
       const eligible = drafts
         .filter(
           (d) =>
+            (!d.account || d.account === account) &&
             order.includes(d.id) &&
-            !pending.some((x) => x.id === d.id) &&
+            !pending.some((x) => x.id === d.id && (!account || x.account === account)) &&
             ["Draft", "Reviewed"].includes(d.stage)
         )
         .sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id))
@@ -125,7 +128,7 @@ export default function Batch({
             status("No draft · review manually");
             continue;
           }
-          const saved = await storePreparedDraft({ ...item, description });
+          const saved = await storePreparedDraft({ ...item, description, account });
           if (saved) created.current.add(item.id);
           status(saved ? "Saved in Bids" : "Already tracked");
         } catch {

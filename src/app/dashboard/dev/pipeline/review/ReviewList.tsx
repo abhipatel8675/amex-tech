@@ -12,7 +12,7 @@ import {
   ProjectLink,
   BidStats,
   type ComparisonHandle,
-  useFreelancerAccount,
+  useFreelancerIdentity,
 } from "../Bid";
 import { saveDraft, type Draft } from "./actions";
 const field = "block w-full rounded-lg bg-white p-2 border border-stone-300";
@@ -65,6 +65,9 @@ export function Editor({
       <summary className="cursor-pointer font-semibold">
         <span className="float-right tag">{sent ? "Submitted" : d.stage}</span>
         {d.title}
+        {d.account && (
+          <small className="block">Freelancer account {d.account}</small>
+        )}
         <small className="block mt-1">
           {submitted ? "Submitted" : "Your rate"} · {d.amount} {currency}
           {hourly ? " / hour" : ""} · Budget {d.budget}
@@ -213,9 +216,7 @@ export function Editor({
                 }
               }}
             >
-              {writing
-                ? "Writing proposal…"
-                : "✦ Rewrite with Amex Proposal"}
+              {writing ? "Writing proposal…" : "✦ Rewrite with Amex Proposal"}
             </button>
           )}
           <label className="block">
@@ -231,7 +232,9 @@ export function Editor({
               onChange={(e) => change(e.target.value)}
             />
           </label>
-          {!submitted && <BidLinks brief={d.title+"\n"+d.brief} text={message} />}
+          {!submitted && (
+            <BidLinks brief={d.title + "\n" + d.brief} text={message} />
+          )}
           <label className="block">
             Internal notes · never sent
             <textarea
@@ -284,6 +287,7 @@ export function SubmittedCard({ draft: d }: { draft: Draft }) {
         <ProjectLink id={d.id} />
       </header>
       <small className="block">
+        {d.account && <>Freelancer account {d.account} · </>}
         {d.submittedAt ? (
           <time dateTime={d.submittedAt}>
             {new Date(d.submittedAt).toLocaleString("en-US", {
@@ -369,12 +373,17 @@ export default function ReviewList({
 }: {
   today: string;
   initialTab?: string;
-  pending: { id: number; title: string; attemptedAt?: string }[];
+  pending: {
+    account: number;
+    id: number;
+    title: string;
+    attemptedAt?: string;
+  }[];
   drafts: Draft[];
   owner: boolean;
 }) {
   const router = useRouter();
-  const name = useFreelancerAccount(owner);
+  const { name, account } = useFreelancerIdentity(owner);
   const [search, filter] = useState("");
   const [tab, show] = useState(
     initialTab === "unconfirmed"
@@ -385,7 +394,9 @@ export default function ReviewList({
   );
   const onlySent = tab === "Submitted";
   const openDrafts = drafts.filter(
-    (d) => d.stage !== "Submitted" && !pending.some((p) => p.id === d.id)
+    (d) =>
+      d.stage !== "Submitted" &&
+      !pending.some((p) => p.id === d.id && p.account === d.account)
   );
   const unresolved = pending
     .filter((p) =>
@@ -522,9 +533,10 @@ export default function ReviewList({
             </p>
           </header>
           {unresolved.map((d) => (
-            <article key={d.id}>
+            <article key={d.account + "-" + d.id}>
               <div>
                 <strong>{d.title}</strong>
+                <small className="block">Freelancer account {d.account}</small>
                 <small className="block">
                   {d.attemptedAt ? (
                     <time dateTime={d.attemptedAt}>
@@ -544,7 +556,12 @@ export default function ReviewList({
                 </small>
               </div>
               <ProjectLink id={d.id} />
-              {owner && <CheckBid id={d.id} compact />}
+              {owner &&
+                (account === d.account ? (
+                  <CheckBid account={d.account} id={d.id} compact />
+                ) : (
+                  <span>Connect account {d.account} to check</span>
+                ))}
             </article>
           ))}
           {!unresolved.length && (
@@ -579,13 +596,17 @@ export default function ReviewList({
           )}
           {visible.map((d) =>
             onlySent ? (
-              <SubmittedCard key={d.id} draft={d} />
+              <SubmittedCard key={d.account + "-" + d.id} draft={d} />
             ) : (
               <Editor
-                key={d.id + "-" + d.version}
+                key={d.account + "-" + d.id + "-" + d.version}
                 draft={d}
                 onSubmitted={() => router.refresh()}
-                owner={owner && !pending.some((x) => x.id === d.id)}
+                owner={
+                  owner &&
+                  (!d.account || d.account === account) &&
+                  !pending.some((x) => x.id === d.id && x.account === account)
+                }
                 name={name}
               />
             )

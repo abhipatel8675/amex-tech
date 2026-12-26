@@ -4,7 +4,7 @@ import {
   CheckBid,
   BidStats,
   Bid,
-  useFreelancerAccount,
+  useFreelancerIdentity,
 } from "./Bid";
 import {
   ArrowRight,
@@ -78,20 +78,23 @@ export default function Board({
   rows,
   stats,
   sender,
-  existing,
-  submitted,
+  existing: allDrafts,
+  submitted: allSubmitted,
   draftCount,
-  pending,
+  pending: allPending,
   checked,
   feedInfo,
   todayCount,
 }: {
-  existing: number[];
-  pending: number[];
+  existing: {id:number;account?:number;stage:string;reviewed?:{
+    amount:number;period:number;description:string;version:number;budget:string;account?:number;
+  }}[];
+  pending: {id:number;account:number}[];
   checked: number;
   todayCount: number;
   feedInfo: string;
   submitted: {
+    account?:number;
     id: number;
     amount: number;
     period: number;
@@ -102,7 +105,11 @@ export default function Board({
   sender: string;
   draftCount: number;
 }) {
-  const account = useFreelancerAccount();
+  const {name: account, account: accountId} = useFreelancerIdentity();
+  const relevant = (row: {account?: number}) => !row.account || !accountId || row.account === accountId;
+  const submitted = allSubmitted.filter(relevant);
+  const existing = allDrafts.filter(relevant).map(d=>d.id);
+  const pending = allPending.filter(relevant).map(d=>d.id);
   const view = useSearchParams().get("view") || "projects";
   const [mode, setMode] = useState("All projects");
   const tracking = view === "saved";
@@ -135,7 +142,7 @@ export default function Board({
     let next = Date.now() + interval;
     function check() {
       if (
-        document.querySelector("dialog[open]") ||
+        document.querySelector("dialog[open], [data-applying]") ||
         document.hidden ||
         Date.now() < next
       )
@@ -188,7 +195,8 @@ export default function Board({
   ];
   const due = (c: Card) =>
     !!c.due && c.due <= today && !stages.slice(-3).includes(c.stage);
-  const [sentIds, hide] = useState<number[]>([]);
+  const [recent, hide] = useState<{account?:number;id:number}[]>([]);
+  const sentIds = recent.filter(relevant).map(d=>d.id);
   const completed = new Set([...sentIds, ...submitted.map((d) => d.id)]);
   const focused = !tracking && source === "Freelancer projects";
   const shown = cards.filter(
@@ -385,9 +393,9 @@ export default function Board({
                 Find projects
               </Link>
             ) : (
-              <Batch
+              <Batch key={accountId ?? "offline"} account={accountId}
                 onSent={(id) => {
-                  hide((old) => [...old, id]);
+                  hide((old) => [...old, {account:accountId,id}]);
                   router.refresh();
                 }}
                 existing={existing}
@@ -571,6 +579,8 @@ export default function Board({
             : /wordpress|website/i.test(title)
             ? Globe
             : Code2;
+          const saved = allDrafts.find(d => d.id === c.projectId && d.account === accountId)
+            ?? allDrafts.find(d => d.id === c.projectId && !d.account);
           const receipt = submitted.find((d) => d.id === c.projectId);
 
           return (
@@ -691,18 +701,22 @@ export default function Board({
                 {receipt ? (
                   <span className="tag">Submitted</span>
                 ) : c.projectId && pending.includes(c.projectId) ? (
-                  <CheckBid id={c.projectId} />
+                  accountId ? <CheckBid key={accountId} account={accountId} id={c.projectId} /> : <Link href={base + "/review?tab=unconfirmed"}>Check My bids</Link>
                 ) : c.projectId &&
                   c.budget &&
                   ["New", "Review", "Qualified"].includes(c.stage) ? (
                   <Bid
+                    key={JSON.stringify([accountId,c.projectId,c.budget,saved?.stage,saved?.reviewed?.version])}
+                    direct={saved ? "saved" : "new"}
+                    draft={saved?.reviewed?.budget === c.budget ? saved?.reviewed : undefined}
+                    account={accountId}
                     id={c.projectId}
                     title={title + " · " + c.budget}
                     budget={c.budget}
                     brief={title + "\n" + c.brief}
                     name={account}
                     onSuccess={() => {
-                      hide((old) => [...old, c.projectId!]);
+                      hide((old) => [...old, {account:accountId,id:c.projectId!}]);
                       router.refresh();
                     }}
                   />

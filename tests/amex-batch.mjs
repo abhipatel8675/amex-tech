@@ -46,6 +46,7 @@ for (const invalid of ["15–25 USD / week", "0–100 INR", "40–30 EUR", ""])
   assert.equal(terms.batchTerms(invalid, null), null);
 const api = load("review/actions", {
   "../hosted":{hosted:false,workspace:fn=>fn({dir:path.join(root,".bid-review"),commit:async()=>{}})},
+  "./records": load("review/records"),
   "../batchTerms": terms,
   "@/lib/access": {
     currentUser: async () => ({ role: "dev", email: "dev@example.org" }),
@@ -75,3 +76,19 @@ assert.equal(missing.period, 0);
 await assert.rejects(api.saveDraft({ ...missing, stage: "Reviewed" }));
 assert.ok(drafts.every((d) => d.stage === "Draft" && d.amount === 250));
 assert.equal(readdirSync(path.join(root, ".bid-review")).length, 2);
+
+// Separate account drafts for the same project can be saved independently.
+const shared = { ...item, id: 88 };
+for (const account of [11, 22]) {
+  assert.equal(await api.storePreparedDraft({ ...shared, account }), true);
+  assert.equal(await api.storePreparedDraft({ ...shared, account }), false);
+}
+assert.equal(await api.storePreparedDraft(shared), false);
+const read = async () => (await api.listDrafts()).drafts.filter(d => d.id === 88);
+const pair = await read();
+assert.equal(pair.length, 2);
+const left = pair.find(d => d.account === 11);
+const right = pair.find(d => d.account === 22);
+await api.saveDraft({ ...left, amount: 300 });
+await assert.rejects(api.saveDraft(left));
+assert.deepEqual((await read()).find(d => d.account === 22), right);

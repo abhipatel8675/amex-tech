@@ -5,14 +5,14 @@ import { batchTerms, type Snapshot } from "../batchTerms";
 import {
   existsSync,
   mkdirSync,
-  readFileSync,
   writeFileSync,
   renameSync,
   readdirSync,
 } from "node:fs";
-import path from "node:path";
+import { draftFile, records } from "./records";
 import { randomUUID } from "node:crypto";
 export type Draft = {
+  account?: number;
   submittedAt?: string;
   id: number;
   title: string;
@@ -44,45 +44,8 @@ async function access() {
 export async function listDrafts() {
   const owner = await access();
   return workspace(async ({ dir: root }) => {
-    const drafts: Draft[] = readdirSync(root)
-      .filter((n) => /^\d+\.json$/.test(n))
-      .map((n) => JSON.parse(readFileSync(path.join(root, n), "utf8")));
-    const pending = readdirSync(root).flatMap((n) => {
-      const match = /^attempt-\d+-(\d+)$/.exec(n);
-      if (!match) return [];
-      const id = Number(match[1]),
-        draft = drafts.find((d) => d.id === id);
-      if (draft?.stage === "Submitted") {
-        try {
-          const receipt = JSON.parse(readFileSync(path.join(root, n), "utf8"));
-          if (
-            Number.isSafeInteger(receipt.id) &&
-            receipt.id > 0 &&
-            !receipt.pending &&
-            typeof receipt.time === "string" &&
-            Number.isFinite(Date.parse(receipt.time))
-          )
-            draft.submittedAt = receipt.time;
-        } catch {
-          /* No reliable submission date on older records. */
-        }
-        return [];
-      }
-      let title = draft?.title;
-      let attemptedAt: string | undefined;
-      try {
-        const attempt = JSON.parse(readFileSync(path.join(root, n), "utf8"));
-        title ||= attempt.title;
-        if (
-          typeof attempt.time === "string" &&
-          Number.isFinite(Date.parse(attempt.time))
-        )
-          attemptedAt = attempt.time;
-      } catch {
-        /* legacy receipt */
-      }
-      return [{ id, attemptedAt, title: title || "Freelancer project " + id }];
-    });
+    const { entries, pending } = records(root);
+    const drafts = entries.map((e) => e.draft);
     return { owner, drafts, pending, asOf: Date.now() };
   });
 }
@@ -104,12 +67,17 @@ export async function saveDraft(d: Draft) {
   )
     throw Error("Check the fields.");
   return workspace(async ({ dir: root }) => {
-    const file = path.join(root, d.id + ".json");
-    const current: Draft = JSON.parse(readFileSync(file, "utf8"));
+    const entry = records(root, d.id).entries.find(
+      (e) => e.draft.account === d.account
+    );
+    if (!entry)
+      throw Error("Account or draft changed. Refresh before editing.");
+    const { file, draft: current } = entry;
     if (current.version !== d.version || current.stage === "Submitted")
       throw Error("Refresh before editing.");
     const next = {
       ...current,
+      account: d.account,
       amount: d.amount,
       period: d.period,
       description: d.description.trim(),
@@ -125,6 +93,7 @@ export async function saveDraft(d: Draft) {
 }
 
 export async function storePreparedDraft(item: {
+  account?: number;
   id: number;
   title: string;
   brief: string;
@@ -151,16 +120,22 @@ export async function storePreparedDraft(item: {
     throw Error("Invalid draft");
   return workspace(async ({ dir: root }) => {
     mkdirSync(root, { recursive: true, mode: 0o700 });
-    const file = path.join(root, item.id + ".json");
+    // Disconnected batches cannot claim a project already assigned to any account.
+    if (item.account === undefined && records(root, item.id).entries.length)
+      return false;
+    const file = draftFile(root, item.id, item.account);
     if (
       existsSync(file) ||
-      readdirSync(root).some(
-        (n) => n.startsWith("attempt-") && n.endsWith("-" + item.id)
+      readdirSync(root).some((n) =>
+        item.account
+          ? n === "attempt-" + item.account + "-" + item.id
+          : n.startsWith("attempt-") && n.endsWith("-" + item.id)
       )
     )
       return false;
     const draft: Draft = {
       id: item.id,
+      account: item.account,
       title: item.title,
       url: item.url,
       brief: item.brief,

@@ -35,11 +35,15 @@ export default async function Pipeline() {
       todayCount={countDays(drafts)[dayKey(asOf)] ?? 0}
       checked={checked}
       feedInfo={feedInfo}
-      pending={pending.map((d) => d.id)}
-      existing={drafts.map((d) => d.id)}
+      pending={pending.map(({id,account}) => ({id,account}))}
+      existing={drafts.map(({id,account,stage,amount,period,description,version,budget}) => ({
+        id, account, stage,
+        reviewed: stage === "Reviewed" ? { amount, period, description, version, budget, account } : undefined,
+      }))}
       submitted={drafts
         .filter((d) => d.stage === "Submitted")
-        .map(({ id, amount, period, description }) => ({
+        .map(({ id, account, amount, period, description }) => ({
+          account,
           id,
           amount,
           period,

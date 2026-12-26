@@ -26,17 +26,20 @@ const field = "border rounded-lg px-3 py-2 w-full text-stone-900 bg-white";
 const primary =
   "px-4 py-2 rounded-lg bg-stone-950 text-white disabled:opacity-50";
 export function useFreelancerAccount(enabled = true) {
-  const [name, setName] = useState("");
+  return useFreelancerIdentity(enabled).name;
+}
+export function useFreelancerIdentity(enabled = true) {
+  const [identity, setIdentity] = useState<{name:string; account?:number}>({name:""});
   useEffect(() => {
     if (!enabled) return;
     let active = true;
     const refresh = () =>
       request({ action: "status" })
         .then((r) => {
-          if (active) setName(r.name || "");
+          if (active) setIdentity({name:r.name || "", account:r.account});
         })
         .catch(() => {
-          if (active) setName("");
+          if (active) setIdentity({name:""});
         });
     refresh();
     window.addEventListener("focus", refresh);
@@ -45,7 +48,7 @@ export function useFreelancerAccount(enabled = true) {
       window.removeEventListener("focus", refresh);
     };
   }, [enabled]);
-  return name;
+  return identity;
 }
 export function FreelancerConnection({
   name,
@@ -150,28 +153,33 @@ type Preview = {
   title: string;
   brief: string;
   currency: string;
-  bid: { amount: number; period: number; description: string };
+  bid: { project_id: number; bidder_id: number; amount: number; period: number; description: string };
 };
 export function Bid({
+  account,
   id,
   name,
   title,
   brief,
   budget,
+  direct,
   initialText,
   draft,
   onSuccess,
 }: {
+  account?: number;
   id: number;
   name: string;
   title: string;
   brief?: string;
   budget?: string;
+  direct?: "new" | "saved";
   initialText?: string;
   draft?: {
     amount: number;
     period: number;
     description: string;
+    account?: number;
     version: number;
   };
   onSuccess: () => void;
@@ -222,14 +230,124 @@ export function Bid({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [sent, setSent] = useState(false);
+  const [opened, setOpened] = useState(false);
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
+  const [progress, setProgress] = useState("");
+  const ready = !!(account && name && budget && !uncertain && !checking && !writing &&
+    (draft ? draft.period && draft.amount && draft.description.trim().length >= 100 :
+      direct === "new" && minimum && brief && !opened && !message));
+  async function send(fromRow: boolean) {
+    if (sending.current || uncertain || (fromRow && !ready)) return;
+    sending.current = true;
+    setBusy(true);
+    setError("");
+    let submitted = false;
+    try {
+      let proposal = message;
+      let period = Number(duration);
+      const fresh = fromRow && !draft;
+      if (fresh) {
+        if (!brief || !account || !budget || started.current || touched.current || message)
+          throw Error("Finish your edits in Bid in Amex.");
+        const snapshot = await request({ action: "compare", id, account });
+        const terms = batchTerms(budget, { ...snapshot, budget, checked: Date.now() });
+        if (!terms?.period || terms.amount !== Number(amount))
+          throw Error("No reliable delivery estimate. Use Bid in Amex to set your terms.");
+        period = terms.period;
+        setProgress(days(period) + " · Writing proposal…");
+        proposal = await compose(brief);
+        if (!proposal || proposal.trim().length < 100 || proposal.length > 1500)
+          throw Error("Couldn’t prepare a proposal. Use Bid in Amex.");
+      }
+      if (fromRow) setProgress(days(period) + " · Submitting…");
+      const preview: Preview = await request({
+        action: "review",
+        fresh,
+        hourly,
+        account: draft?.account ?? account,
+        version: draft?.version,
+        id,
+        amount: Number(amount),
+        period,
+        description: proposal,
+      });
+      if (
+        !preview.nonce ||
+        preview.bid.project_id !== id ||
+        (account !== undefined && preview.bid.bidder_id !== account) ||
+        preview.name !== name ||
+        preview.hourly !== hourly ||
+        preview.currency !== budget?.split(" ")[1] ||
+        preview.bid.amount !== Number(amount) ||
+        preview.bid.period !== period ||
+        preview.bid.description !== proposal.trim()
+      )
+        throw Error(
+          "The account or project terms changed. Refresh before submitting."
+        );
+      if (!mounted.current) return;
+      submitted = true;
+      const r = await request({
+        action: "submit",
+        nonce: preview.nonce,
+        confirm: true,
+      });
+      if (!r.success)
+        throw Error("No confirmation returned. Check My bids.");
+      setSent(true);
+      onSuccess();
+    } catch (e) {
+      const reason =
+        e instanceof Error
+          ? e.message
+          : "Unable to confirm the bid.";
+      setError(reason);
+      if (
+        (submitted &&
+          !reason.startsWith("Freelancer declined") &&
+          !reason.startsWith("No bid was sent")) ||
+        reason.includes("Already attempted")
+      ) {
+        block(true);
+        router.refresh();
+      }
+    } finally {
+      sending.current = false;
+      setProgress("");
+      setBusy(false);
+    }
+  }
   if (sent) return <p role="status">Freelancer confirmed your bid.</p>;
+  if (direct === "saved" && !draft)
+    return <a className="textLink" href="/dashboard/dev/pipeline/review">Review saved draft</a>;
   return (
-    <div>
+    <div className={direct ? "grid gap-1 max-w-xs" : undefined} data-applying={busy ? "" : undefined}>
+      {direct && ready && (
+        <>
+          <button type="button" className="action" disabled={busy}
+            aria-label={"Apply directly to " + title}
+            onClick={() => void send(true)}>
+            {busy ? progress || "Checking bids…" : "Apply directly"}
+          </button>
+          <small className="text-center text-stone-600">
+            {amount} {budget?.split(" ")[1]}{hourly ? "/hr" : ""} · {draft ? days(draft.period) : "Fastest visible delivery"}<br />
+            {draft ? "Reviewed proposal" : "AI proposal"} · Sends a live bid
+          </small>
+        </>
+      )}
+      {direct && error && <small role="alert">{error}</small>}
+      {direct && uncertain && <a className="textLink" href="/dashboard/dev/pipeline/review?tab=unconfirmed">Check status in My bids →</a>}
       <button
+        disabled={busy || uncertain}
         type="button"
         aria-haspopup="dialog"
-        className="action rounded-lg px-4 py-2 bg-amber-700 text-white font-semibold"
+        className={direct && ready ? "textLink" : "action rounded-lg px-4 py-2 bg-amber-700 text-white font-semibold"}
         onClick={() => {
+          setError("");
           if (!draft && budget) {
             if (name) compare.current?.check();
             else if (!touched.current) {
@@ -237,11 +355,12 @@ export function Bid({
               setTimingSource("Connect Freelancer to check delivery times");
             }
           }
+          setOpened(true);
           dialog.current?.showModal();
           if (!started.current && !message) void generate();
         }}
       >
-        Bid in Amex
+        {direct && ready ? "Review bid" : "Bid in Amex"}
       </button>
       <dialog
         ref={dialog}
@@ -250,7 +369,7 @@ export function Bid({
           if (busy) e.preventDefault();
         }}
         onClose={() => {
-          setError("");
+          if (!uncertain) setError("");
         }}
         className="m-auto rounded-2xl p-6 w-[min(92vw,580px)] max-h-[88dvh] text-stone-900 bg-white shadow-xl backdrop:bg-stone-950/50"
       >
@@ -401,64 +520,8 @@ export function Bid({
                 message.trim().length < 100 ||
                 message.length > 1500
               }
-              onClick={async (e) => {
-                if (sending.current || !e.currentTarget.form?.reportValidity())
-                  return;
-                sending.current = true;
-                setBusy(true);
-                setError("");
-                let submitted = false;
-                try {
-                  const preview: Preview = await request({
-                    action: "review",
-                    hourly,
-                    version: draft?.version,
-                    id,
-                    amount: Number(amount),
-                    period: Number(duration),
-                    description: message,
-                  });
-                  if (
-                    !preview.nonce ||
-                    preview.name !== name ||
-                    preview.hourly !== hourly ||
-                    preview.currency !== budget?.split(" ")[1] ||
-                    preview.bid.amount !== Number(amount) ||
-                    preview.bid.period !== Number(duration) ||
-                    preview.bid.description !== message.trim()
-                  )
-                    throw Error(
-                      "The account or project terms changed. Refresh before submitting."
-                    );
-                  submitted = true;
-                  const r = await request({
-                    action: "submit",
-                    nonce: preview.nonce,
-                    confirm: true,
-                  });
-                  if (!r.success)
-                    throw Error("No confirmation returned. Check My bids.");
-                  setSent(true);
-                  onSuccess();
-                } catch (e) {
-                  const reason =
-                    e instanceof Error
-                      ? e.message
-                      : "Unable to confirm the bid.";
-                  setError(reason);
-                  if (
-                    (submitted &&
-                      !reason.startsWith("Freelancer declined") &&
-                      !reason.startsWith("No bid was sent")) ||
-                    reason.includes("Already attempted")
-                  ) {
-                    block(true);
-                    router.refresh();
-                  }
-                } finally {
-                  sending.current = false;
-                  setBusy(false);
-                }
+              onClick={(e) => {
+                if (e.currentTarget.form?.reportValidity()) void send(false);
               }}
             >
               {busy ? "Submitting…" : "Submit bid to Freelancer"}
@@ -660,7 +723,9 @@ export function ProjectLink({ id, url }: { id: number; url?: string }) {
 export function CheckBid({
   id,
   compact = false,
+  account,
 }: {
+  account: number;
   id: number;
   compact?: boolean;
 }) {
@@ -678,8 +743,8 @@ export function CheckBid({
     setStatus("");
     try {
       const r = await request(restore
-        ? { action: "restore", id, checkedOnFreelancer: true }
-        : { action: "verify", id });
+        ? { action: "restore", id, account, checkedOnFreelancer: true }
+        : { action: "verify", id, account });
       setStatus(r.message);
       allowRestore(r.canRestore === true);
       if (r.found || r.restored) router.refresh();

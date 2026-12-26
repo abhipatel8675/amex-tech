@@ -12,6 +12,7 @@ import {
   mkdirSync,
 } from "node:fs";
 import path from "node:path";
+import { draftFile } from "../review/records";
 import type { Draft } from "../review/actions";
 import { randomUUID } from "node:crypto";
 
@@ -24,6 +25,7 @@ type Bid = {
   milestone_percentage: number;
 };
 type Review = {
+  fresh?: boolean;
   version?: number;
   nonce: string;
   bid: Bid;
@@ -133,7 +135,8 @@ export async function POST(req: NextRequest) {
     }
     for (const [k, v] of sessions) if (v.until < Date.now()) sessions.delete(k);
     const session = sessions.get(key);
-    if (input.action === "status") return answer({ name: session?.name ?? "" });
+    if (input.action === "status")
+      return answer({ name: session?.name ?? "", account: session?.id });
     if (input.action === "disconnect") {
       sessions.delete(key);
       const res = answer({ name: "" });
@@ -215,7 +218,8 @@ export async function POST(req: NextRequest) {
       if (!Number.isSafeInteger(id) || id <= 0)
         return error("Invalid project.");
 
-      const file = path.join(dir, id + ".json");
+      const account = session.id;
+      const file = draftFile(dir, id, account);
       const receipt = path.join(dir, "attempt-" + session.id + "-" + id);
       const lock = session.id + ":" + id;
       const restore = input.action === "restore";
@@ -307,7 +311,7 @@ export async function POST(req: NextRequest) {
               !p.upgrades?.sealed &&
               (hourly || p.type === "fixed");
             if (restore) {
-              if (!canRestore)
+              if (!canRestore || file !== draftFile(dir, id, session.id))
                 return error(
                   "The attempt cannot be restored. Check status again.",
                   409
@@ -323,6 +327,7 @@ export async function POST(req: NextRequest) {
                 period: previous?.period ?? 0,
                 description: previous?.description ?? "",
                 ...draft,
+                account: session.id,
                 budget:
                   (p.budget?.minimum ?? 0) +
                   "–" +
@@ -381,7 +386,26 @@ export async function POST(req: NextRequest) {
           return error("Could not verify complete bid details.");
         if (!existsSync(receipt) || statSync(receipt).mtimeMs !== originalTime)
           return error("The attempt changed. Refresh My bids.", 409);
-        record(mine, Number(mine.id));
+        if (
+          readFileSync(receipt, "utf8") !== originalAttempt ||
+          file !== draftFile(dir, id, session.id)
+        )
+          return error("The attempt changed. Refresh My bids.", 409);
+        const previous =
+          originalAttempt === "Unconfirmed"
+            ? null
+            : JSON.parse(originalAttempt);
+        if (previous?.id && previous.id !== Number(mine.id))
+          return error("Bid identity changed. Check Freelancer.", 409);
+        const saved = existsSync(file)
+          ? JSON.parse(readFileSync(file, "utf8"))
+          : null;
+        if (
+          previous?.pending ||
+          previous?.id !== Number(mine.id) ||
+          saved?.stage !== "Submitted"
+        )
+          record(mine, Number(mine.id));
         return answer({
           found: true,
           title: p.title,
@@ -487,9 +511,14 @@ export async function POST(req: NextRequest) {
             409
           );
       }
+      if (file !== draftFile(dir, id, session.id))
+        return error("Draft changed. Refresh My bids.", 409);
       const draft: Draft | null = existsSync(file)
         ? JSON.parse(readFileSync(file, "utf8"))
         : null;
+      const fresh = input.action === "review" ? input.fresh === true : review?.fresh;
+      if (fresh && (draft || (input.action === "review" && input.amount !== p.budget?.minimum)))
+        return error("A draft exists or the minimum changed. Refresh and review in My bids.", 409);
       const expected =
         input.action === "review" ? input.version : review?.version;
       const proposed = input.action === "review" ? input : review?.bid;
@@ -539,6 +568,7 @@ export async function POST(req: NextRequest) {
           milestone_percentage: hourly ? 0 : 100,
         };
         session.review = {
+          fresh,
           version: expected,
           bid,
           nonce: randomUUID(),
@@ -680,6 +710,7 @@ export async function POST(req: NextRequest) {
             temp,
             JSON.stringify({
               ...latest,
+              account,
               amount: bid.amount,
               period: bid.period,
               description: bid.description ?? latest.description ?? "",
