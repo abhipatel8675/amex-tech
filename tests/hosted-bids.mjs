@@ -127,6 +127,7 @@ try {
 } finally {
   globalThis.fetch = originalFetch;
 }
+let incomplete = false;
 const prompts = [];
 const hostedDraft = load(base + "hostedDraft", {
   "server-only": {},
@@ -140,7 +141,7 @@ const hostedDraft = load(base + "hostedDraft", {
     generateText: async (options) => {
       prompts.push(options);
       return {
-        finishReason: "stop",
+        finishReason: incomplete ? "length" : "stop",
         output: {
           opening: "Checkout freezes on mobile.",
           firstStep: options.system.startsWith("personal")
@@ -176,6 +177,14 @@ for (const options of prompts) {
 console.log(
   "Hosted storage, duplicate prevention and both proposal modes passed"
 );
+const reasons = [];
+const report = message => reasons.push(message);
+assert.equal(await hostedDraft("no AI proposals", false, false, false, report), "");
+incomplete = true;
+assert.equal(await hostedDraft(brief, false, false, false, report), "");
+assert.match(reasons[0], /prohibit automated/);
+assert.match(reasons[1], /incomplete/);
+assert.equal(prompts.length, 4);
 let role = "sales";
 const upwork = load(base + "upwork/actions", {
   "../hosted": host,
@@ -208,3 +217,87 @@ assert.ok([...data.values()].every((v) => !v.includes(example.notes)));
 console.log(
   "Upwork authorization, draft storage, isolation and stale edits passed"
 );
+
+// Exercise the deployed route with one synthetic cookie, in-memory storage,
+// and a fake Freelancer transport. No external calls are possible.
+const posted = [];
+let collision = false;
+let failSave = false;
+const normalUpload = bucket.upload;
+bucket.upload = async (key, value, opts) => {
+  if (failSave) return {error:{statusCode:"503"}};
+  if (data.has(key)) return { error: {statusCode: "409"} };
+  return normalUpload(key, value, opts);
+};
+const routeCode = ts.transpileModule(
+  readFileSync("src/" + base + "freelancer/route.ts", "utf8"),
+  {compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}
+).outputText;
+const route = {};
+const modules = {
+  "../hosted":host,
+  "../review/records":load(base+"review/records"),
+  "../insights/service":load(base+"insights/service",{"../review/daily":load(base+"review/daily")}),
+  "@/lib/access":{currentUser:async()=>({role:"dev"})},
+  "@/lib/localOutreach":{localReview:false},
+};
+async function fakeApi(url, init) {
+  const reply = result => Response.json({status:"success",result});
+  if(url.endsWith("/self/"))return reply({id:11,username:"demo"});
+  if(url.includes("/bids/?"))return reply({bids:[]});
+  if(init.method==="POST"){
+    const bid=JSON.parse(init.body);
+    posted.push(bid.project_id);
+    // Insert a concurrent revision between reservation and receipt.
+    await host.workspace(async ({dir})=>{
+      const file=collision ? "attempt-11-"+bid.project_id : "other-"+bid.project_id;
+      writeFileSync(dir+"/"+file,JSON.stringify({id:99}));
+    });
+    return reply({...bid,id:bid.project_id+100});
+  }
+  const id=Number(url.match(/projects\/(\d+)\//)?.[1]);
+  return reply({id,type:"fixed",title:"Test",status:"active",currency:{code:"USD"},budget:{minimum:10,maximum:50}});
+}
+new Function("exports","require","fetch",routeCode)(route,k=>modules[k]??require(k),fakeApi);
+let cookie="";
+async function post(input) {
+  const res=await route.POST({
+    headers:new Headers({host:"amextechnology.com",origin:"https://amextechnology.com","content-type":"application/json"}),
+    cookies:{get:()=>({value:cookie})},json:async()=>input
+  });
+  cookie=res.cookies.get("__Secure-amex-freelancer")?.value??cookie;
+  return {status:res.status,...await res.json()};
+}
+const review = id => post({action:"review",id,reviewProject:id,account:11,amount:10,period:2,fresh:true,description:"An offline sample proposal. ".repeat(6)});
+const send = (id,r) => post({action:"submit",reviewProject:id,nonce:r.nonce,confirm:true});
+assert.equal((await post({action:"connect",token:"mock"})).name,"demo");
+const [one,two]=await Promise.all([review(71),review(72)]);
+assert.ok(one.nonce && two.nonce);
+const results=await Promise.all([send(71,one),send(72,two)]);
+assert.deepEqual(results.map(r=>r.success),[true,true]);
+assert.deepEqual(posted.slice().sort(),[71,72]);
+await host.workspace(async({dir})=>{
+  for(const id of [71,72]){
+    assert.equal(JSON.parse(readFileSync(dir+"/attempt-11-"+id)).id,id+100);
+    assert.equal(JSON.parse(readFileSync(dir+"/other-"+id)).id,99);
+  }
+});
+await send(71,one);
+assert.equal(posted.length,2);
+const three=await review(73);
+failSave=true;
+assert.match((await send(73,three)).error,/No bid was sent/);
+assert.equal(posted.length,2);
+failSave=false;
+collision=true;
+assert.match((await send(73,three)).error,/uncertain/);
+await send(73,three);
+assert.deepEqual(posted.filter(x=>x===73),[73]);
+await host.workspace(async({dir})=>assert.equal(JSON.parse(readFileSync(dir+"/attempt-11-73")).id,99));
+collision=false;
+const four=await review(74);
+const five=await review(75);
+assert.equal((await post({action:"limits",account:11,cap:4,balance:10})).saved,true);
+await Promise.all([send(74,four),send(75,five)]);
+assert.equal(posted.length,4);
+console.log("Hosted overlapping projects, receipt merge, reservation failure, duplicate protection and cap passed");

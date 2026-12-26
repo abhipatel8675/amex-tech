@@ -3,7 +3,7 @@ import { BidLinks } from "./BidLinks";
 import { useRouter } from "next/navigation";
 import { Wallet, Timer, TrendingDown, RefreshCw } from "lucide-react";
 import { batchTerms, comparison } from "./batchTerms";
-import { compose } from "./compose";
+import { composeFreelancer } from "./compose";
 import {
   useEffect,
   useState,
@@ -146,6 +146,13 @@ export function FreelancerConnection({
     </section>
   );
 }
+async function prepareProposal(brief: string) {
+  const { text, reason } = await composeFreelancer(brief);
+  if (!text) throw Error(reason || "The proposal could not be prepared.");
+  if (text.trim().length < 100 || text.length > 1500)
+    throw Error("The proposal must be 100–1,500 characters.");
+  return text;
+}
 type Preview = {
   hourly: boolean;
   name: string;
@@ -211,13 +218,9 @@ export function Bid({
     write(true);
     setError("");
     try {
-      const text = await compose(brief);
-      if (!text) throw Error();
-      change(text);
-    } catch {
-      setError(
-        "The Amex skill couldn’t prepare a verified draft. Try again or write your proposal."
-      );
+      change(await prepareProposal(brief));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Write your proposal manually.");
     } finally {
       write(false);
     }
@@ -259,13 +262,17 @@ export function Bid({
           throw Error("No reliable delivery estimate. Use Bid in Amex to set your terms.");
         period = terms.period;
         setProgress(days(period) + " · Writing proposal…");
-        proposal = await compose(brief);
-        if (!proposal || proposal.trim().length < 100 || proposal.length > 1500)
-          throw Error("Couldn’t prepare a proposal. Use Bid in Amex.");
+        try {
+          proposal = await prepareProposal(brief);
+        } catch (e) {
+          throw Error("No bid was sent. " + (e instanceof Error ? e.message : "Draft unavailable.") +
+            " Open Review bid to check the listing.");
+        }
       }
       if (fromRow) setProgress(days(period) + " · Submitting…");
       const preview: Preview = await request({
         action: "review",
+        reviewProject: id,
         fresh,
         hourly,
         account: draft?.account ?? account,
@@ -293,6 +300,7 @@ export function Bid({
       submitted = true;
       const r = await request({
         action: "submit",
+        reviewProject: id,
         nonce: preview.nonce,
         confirm: true,
       });

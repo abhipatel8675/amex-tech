@@ -39,6 +39,7 @@ export async function open<T>(kind: string, encoded: string): Promise<T> {
   return JSON.parse(new TextDecoder().decode(plaintext));
 }
 type Files = Record<string, { text: string; mtime: number }>;
+export class RevisionConflict extends Error {}
 type Workspace = { dir: string; commit: () => Promise<void> };
 export async function workspace<T>(
   run: (space: Workspace) => Promise<T>,
@@ -84,7 +85,8 @@ export async function workspace<T>(
       writeFileSync(full, file.text, { mode: 0o600, flag: "wx" });
       utimesSync(full, file.mtime / 1000, file.mtime / 1000);
     }
-    async function commit() {
+    let reserved = false;
+    async function commit(final = false) {
       const next: Files = {};
       for (const name of readdirSync(dir)) {
         const full = path.join(dir, name);
@@ -99,21 +101,45 @@ export async function workspace<T>(
         Object.keys(next).every((k) => files[k] === next[k])
       )
         return;
-      // Only one writer can claim a revision. Never overwrite a concurrent reservation.
-      const key =
-        folder + "/" + String(version + 1).padStart(12, "0") + ".json";
-      const result = await bucket.upload(
-        key,
-        JSON.stringify(await seal(prefix + (version + 1), next)),
-        { contentType: "application/json", upsert: false, cacheControl: "0" }
-      );
-      if (result.error)
-        throw Error("Could not save bid changes. Refresh before continuing.");
-      files = next;
-      version++;
+      const changed = [...new Set([...Object.keys(files), ...Object.keys(next)])]
+        .filter((name) => files[name] !== next[name]);
+      let candidate = next;
+      for (let retry = 0; ; retry++) {
+        const key = folder + "/" + String(version + 1).padStart(12, "0") + ".json";
+        const result = await bucket.upload(
+          key,
+          JSON.stringify(await seal(prefix + (version + 1), candidate)),
+          { contentType: "application/json", upsert: false, cacheControl: "0" }
+        );
+        if (!result.error) {
+          files = candidate;
+          version++;
+          return;
+        }
+        const err = result.error as { statusCode?: string | number; status?: number; code?: string; error?: string };
+        if (Number(err.statusCode ?? err.status) !== 409 && err.code !== "Duplicate" && err.error !== "Duplicate")
+          throw Error("Could not save bid changes.");
+        // A reservation must recheck limits, receipts and drafts on a fresh snapshot.
+        // Only merge a completed bid's disjoint receipt changes. Never replay the send.
+        if (!final || !reserved || scope !== "bids" || retry >= 4)
+          throw new RevisionConflict();
+        const { data } = await bucket.download(key);
+        if (!data) throw Error("Could not read concurrent revision.");
+        const latest = await open<Files>(prefix + (++version), JSON.parse(await data.text()));
+        for (const name of changed) {
+          if (latest[name]?.text !== files[name]?.text || latest[name]?.mtime !== files[name]?.mtime)
+            throw new RevisionConflict();
+          if (next[name]) latest[name] = next[name];
+          else delete latest[name];
+        }
+        candidate = latest;
+      }
     }
-    const result = await run({ dir, commit });
-    await commit();
+    const result = await run({ dir, commit: async () => {
+      await commit();
+      reserved = true;
+    } });
+    await commit(true);
     return result;
   } finally {
     rmSync(dir, { recursive: true, force: true });

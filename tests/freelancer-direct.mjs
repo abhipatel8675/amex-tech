@@ -12,7 +12,7 @@ new Function("exports", compile("batchTerms.ts"))(terms);
 const component = new Function("exports","require","fetch",compile("Bid.tsx"));
 const proposal = "A synthetic proposal for the test project. ".repeat(4).trim();
 const jsx = (type, props) => ({type,props});
-async function run({hourly=false, days=2, wrong=false, draft, direct="new", account=11, lost=false}={}) {
+async function run({hourly=false, days=2, wrong=false, draft, direct="new", account=11, lost=false, draftFailed=false}={}) {
   const calls = [], api = {};
   let receipt = 0, review, index = 0;
   const state = [];
@@ -27,7 +27,7 @@ async function run({hourly=false, days=2, wrong=false, draft, direct="new", acco
   };
   component(api, key => ({
     "react/jsx-runtime": {jsx,jsxs:jsx}, react:hooks, "./batchTerms":terms,
-    "./compose":{compose:async()=>proposal}, "next/navigation":{useRouter:()=>({refresh(){}})}
+    "./compose":{composeFreelancer:async()=>({text:draftFailed?"":proposal,reason:"Incomplete draft."})}, "next/navigation":{useRouter:()=>({refresh(){}})}
   })[key] || {}, async (_,init)=>{
     const input=JSON.parse(init.body);
     calls.push(input.action);
@@ -67,6 +67,7 @@ for(const hourly of [true,false]){
   assert.equal(r.review.fresh,true);
   assert.equal(r.available,false);
 }
+assert.deepEqual((await run({draftFailed:true})).calls,["compare"]);
 assert.deepEqual((await run({days:0})).calls,["compare"]);
 assert.deepEqual((await run({wrong:true})).calls,["compare","review"]);
 assert.deepEqual((await run({direct:"saved"})).calls,[]);

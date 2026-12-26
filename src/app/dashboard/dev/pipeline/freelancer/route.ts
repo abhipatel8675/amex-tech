@@ -1,4 +1,4 @@
-import { hosted, workspace, seal, open } from "../hosted";
+import { hosted, workspace, seal, open, RevisionConflict } from "../hosted";
 import { capped, configure, logDecline, overview } from "../insights/service";
 import { currentUser } from "@/lib/access";
 import { localReview } from "@/lib/localOutreach";
@@ -7,6 +7,7 @@ import {
   existsSync,
   readFileSync,
   statSync,
+  unlinkSync,
   writeFileSync,
   renameSync,
   mkdirSync,
@@ -121,8 +122,14 @@ export async function POST(req: NextRequest) {
   const placed = hosted ? new Set<string>() : localState.placed;
   if (stored && stored.session.until > Date.now())
     sessions.set(stored.key, stored.session);
+  let dispatched = false;
   const handle = async (dir: string, commit: () => Promise<void>) => {
-    const reviewFile = path.join(dir, "review-" + key);
+    // New clients identify the project on both requests. Older clients share
+    // the original slot until they refresh. A nonce is still required in either case.
+    const slot = Number.isSafeInteger(input.reviewProject) && input.reviewProject > 0
+      ? input.reviewProject : undefined;
+    const reviewFile = path.join(dir, "review-" + key + (slot ? "-" + slot : ""));
+    if (stored) delete stored.session.review;
     if (
       dir &&
       hosted &&
@@ -148,6 +155,7 @@ export async function POST(req: NextRequest) {
       return res;
     }
     let sending = false;
+    let reserving = false;
     try {
       if (input.action === "connect") {
         const token = typeof input.token === "string" ? input.token.trim() : "";
@@ -200,6 +208,8 @@ export async function POST(req: NextRequest) {
         return answer({ saved: true });
       }
       const review = session.review;
+      if (slot && slot !== (input.action === "submit" ? review?.bid.project_id : input.id))
+        return error("No bid was sent. Review this project again.", 409);
       if (input.action === "submit") {
         if (
           !review ||
@@ -209,7 +219,7 @@ export async function POST(req: NextRequest) {
         )
           return error("Review this bid again.");
         delete session.review;
-        if (hosted) writeFileSync(reviewFile, "null");
+        if (hosted) unlinkSync(reviewFile);
       } else if (
         !["review", "compare", "verify", "restore"].includes(input.action)
       )
@@ -607,8 +617,13 @@ export async function POST(req: NextRequest) {
         }),
         { flag: "wx", mode: 0o600 }
       );
-      if (hosted) await commit();
+      if (hosted) {
+        reserving = true;
+        await commit();
+        reserving = false;
+      }
       placed.add(lock);
+      dispatched = true;
       sending = true;
       try {
         const result = await call(
@@ -723,6 +738,7 @@ export async function POST(req: NextRequest) {
         }
       }
     } catch (e) {
+      if (reserving) throw e;
       if (
         !sending &&
         e instanceof ApiFailure &&
@@ -746,12 +762,22 @@ export async function POST(req: NextRequest) {
     !sessions.has(key)
   )
     return handle("", async () => {});
-  try {
-    return await workspace(({ dir, commit }) => handle(dir, commit));
-  } catch {
-    return error(
-      "Private bid storage unavailable or changed. Refresh My bids before retrying.",
-      409
-    );
+  for (let retry = 0; ; retry++) {
+    try {
+      return await workspace(({ dir, commit }) => handle(dir, commit));
+    } catch (e) {
+      if (dispatched)
+        return error("Bid delivery uncertain. Check status in My bids before retrying.", 503);
+      const conflict = hosted && e instanceof RevisionConflict;
+      if (conflict && retry < 3 && ["review", "submit"].includes(input.action)) {
+        await new Promise((resolve) => setTimeout(resolve, 50 * (retry + 1) + Math.random() * 60));
+        continue;
+      }
+      return error(
+        (input.action === "submit" ? "No bid was sent. " : "") +
+          (conflict ? "Bid history changed. Refresh My bids." : "Private bid storage unavailable. Check My bids."),
+        conflict ? 409 : 503
+      );
+    }
   }
 }

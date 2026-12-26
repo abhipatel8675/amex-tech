@@ -140,3 +140,20 @@ export async function portfolioMatch(brief: string): Promise<Matches | null> {
     running = false;
   }
 }
+
+// Preserve the string contract for other platforms and batch drafting.
+export async function composeFreelancer(brief: string) {
+  if (typeof brief !== "string" || !brief.trim())
+    return { text: "", reason: "This project has no brief." };
+  if (process.env.NODE_ENV !== "production")
+    return { text: await compose(brief), reason: "Local drafting is unavailable." };
+  if ((await currentUser())?.role !== "dev")
+    return { text: "", reason: "Sign in to Amex again." };
+  let reason = "The hosted proposal skill could not load.";
+  try {
+    const text = await hostedDraft(brief, false, false, false, (value) => { reason = value; });
+    return { text, reason: text ? "" : reason };
+  } catch {
+    return { text: "", reason };
+  }
+}

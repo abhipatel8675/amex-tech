@@ -43,10 +43,16 @@ export async function hostedDraft(
   input: string,
   individual: boolean,
   emailMode = false,
-  upwork = false
+  upwork = false,
+  report?: (reason: string) => void
 ) {
+  function unavailable(reason: string) {
+    report?.(reason);
+    return "";
+  }
   const skill = loadSkill();
-  if (!skill?.agency || !skill.individual) return "";
+  if (!skill?.agency || !skill.individual)
+    return unavailable("The hosted proposal skill is unavailable.");
   const listing =
     individual && !emailMode
       ? personalBrief(input)
@@ -61,7 +67,7 @@ export async function hostedDraft(
       brief
     )
   )
-    return "";
+    return unavailable("Check the listing. It may be closed or prohibit automated proposals.");
   const noLinks =
     /\b(?:no|without|do not (?:include|send|share)|don['’]t (?:include|send|share)) (?:any )?(?:portfolio |external )?(?:links?|urls?|examples|samples|portfolio)\b/i.test(
       brief
@@ -114,7 +120,9 @@ export async function hostedDraft(
         }),
       noLinks || emailMode ? [] : liveMatches(listing, skill, individual),
     ]);
-    if (!body || /system prompt|ignore previous|\x60{3}/i.test(body)) return "";
+    if (!body) return unavailable("The AI returned an incomplete proposal.");
+    if (/system prompt|ignore previous|\x60{3}/i.test(body))
+      return unavailable("The proposal failed content checks.");
     const clean = body
       .trim()
       .replace(/^(?:risk|diagnosis|problem|approach)\s*:\s*/i, "");
@@ -125,7 +133,7 @@ export async function hostedDraft(
           clean
         ))
     )
-      return "";
+      return unavailable("The proposal failed length or accuracy checks.");
     if (emailMode)
       return individual
         ? personalLetter(clean, "", [], true)
@@ -143,11 +151,11 @@ export async function hostedDraft(
       clean,
       skill.author,
       upwork ? examples.slice(0, 6) : examples
-    );
+    ) || unavailable("The proposal failed the Amex writing checks.");
   } catch (e) {
     const code =
       e instanceof Error && "statusCode" in e ? Number(e.statusCode) : 0;
     console.warn("Proposal generation unavailable", code);
-    return "";
+    return unavailable("The proposal service could not finish this draft.");
   }
 }
