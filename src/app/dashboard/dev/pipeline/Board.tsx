@@ -18,6 +18,7 @@ import {
 import Link from "next/link";
 import { useBidQueue } from "./BidQueue";
 import Batch from "./Batch";
+import { pacificTime, projectTime } from "./projectTime";
 import Competition from "@/components/dashboard/Competition";
 import { byCompetition } from "@/lib/prospects/competition";
 import Art from "./Art";
@@ -140,10 +141,12 @@ export default function Board({
       }
     });
   }
+  const [clock, setClock] = useState(checked);
   useEffect(() => {
     const interval = 15 * 60 * 1000;
     let next = Date.now() + interval;
     function check() {
+      if (!document.hidden) setClock(Date.now());
       if (
         document.querySelector("dialog[open], [data-applying]") ||
         document.hidden ||
@@ -159,9 +162,11 @@ export default function Board({
       next = Date.now() + interval;
       router.refresh();
     }
+    const initial = window.setTimeout(check, 0);
     const timer = window.setInterval(check, 30000);
     document.addEventListener("visibilitychange", check);
     return () => {
+      window.clearTimeout(initial);
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", check);
     };
@@ -190,7 +195,6 @@ export default function Board({
     ...saved.map((c) => ({
       ...c,
       bidCount: null,
-      posted: undefined,
       ...currentRows.find((r) => canonical(r.url) === canonical(c.url)),
     })),
     ...currentRows
@@ -529,8 +533,8 @@ export default function Board({
             <strong>{list.length} {list.length === 1 ? "project" : "projects"}</strong>
             <small role="status">
               {checked > 0 && (
-                <span>Checked <time suppressHydrationWarning dateTime={new Date(checked).toISOString()}>
-                  {new Date(checked).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}
+                <span>Checked <time dateTime={new Date(checked).toISOString()}>
+                  {pacificTime(checked)}
                 </time></span>
               )}
               <span>Auto-refresh every 15 min</span>
@@ -578,6 +582,7 @@ export default function Board({
             ?? allDrafts.find(d => d.id === c.projectId && !d.account);
           const receipt = submitted.find((d) => d.id === c.projectId);
 
+          const posted = projectTime(c.posted, clock);
           const selection = focused && accountId && c.projectId ? queue.row(c.projectId) : undefined;
           return (
             <article key={c.url} className={selection ? "project withSelection" : "project"}>
@@ -598,6 +603,11 @@ export default function Board({
                   </span>
                   <div>
                     <b>{title}</b>
+                    {c.projectId && (
+                      <small>
+                        {posted ? <time dateTime={posted.iso}>{posted.label}</time> : "Posting time unavailable"}
+                      </small>
+                    )}
                     <small>
                       {c.budget ? "Budget " + c.budget : c.source} ·{" "}
                       {c.budget ? "Freelancer" : c.service}

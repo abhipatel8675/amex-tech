@@ -191,9 +191,9 @@ export default function Composer({
       </div>
       {tab !== "Open" && <>
         <p role="status">{note}</p>
-        <p className="sub">{tab === "Sent" ? "Zoho accepted these emails. Follow-up dates are reminders only." : "These sends have no confirmation. Check Zoho Sent before contacting anyone."}</p>
+        <p className="sub">{tab === "Sent" ? "Zoho accepted these emails. Save a reminder or choose Follow Up to write an email." : "These sends have no confirmation. Check Zoho Sent before contacting anyone."}</p>
         {(tab === "Sent" ? sent : uncertain).map(item =>
-          <ApplicationHistory key={item.url} item={item} feed={feed}
+          <ApplicationHistory key={item.url} item={item} feed={feed} direct={direct}
             onSave={saved => record(prev => ({...prev, [saved.url]: saved}))} />)}
       </>}
       <fieldset disabled={busy} hidden={tab !== "Open"}>

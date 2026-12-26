@@ -67,7 +67,7 @@ const mocks = {
       sendMail: async (msg) => {
         sent.push(msg);
         if (fail) throw Error();
-        return { accepted: [msg.to.address] };
+        return { accepted: [msg.to.address], messageId: "<mock@example.org>" };
       },
     }),
   },
@@ -169,13 +169,45 @@ post.url = "https://news.ycombinator.com/item?id=46";
 fail = true;
 assert.equal(await api.sendPost(feed,post.url,job.version,job.to,"Test","Example ".repeat(20),"person"),"Check sent mail");
 await assert.rejects(api.saveFollowUp(feed,post.url,"","Replied"));
+const follow = (url, source=feed) => api.sendFollowUp(source,url,"Checking in on my application.");
+assert.ok((await follow(post.url)).error);
+assert.ok((await follow(job.url)).error);
+assert.ok((await follow(job.url,"bluesky")).error);
+assert.equal(sent.length,5);
+fail=false;
+await api.saveFollowUp(feed,job.url,"2027-01-04","Waiting");
+const results=await Promise.all([follow(job.url),follow(job.url)]);
+assert.ok(results.some(r=>r.followUp.sent));
+assert.equal(sent.length,6);
+assert.equal(sent[5].from.name,"Amex Technology");
+assert.equal(sent[5].to.address,job.to);
+assert.equal(sent[5].inReplyTo,"<mock@example.org>");
+assert.equal(sent[5].subject,"Re: Test");
+const updated=(await api.emailBoard(feed)).records.find(r=>r.url===job.url);
+assert.equal(updated.stage,"Followed up");
+assert.equal(updated.due,"");
+assert.equal(updated.body,sent[2].text);
+assert.equal(updated.followUp.body,sent[5].text);
+await follow(job.url);
+assert.equal(sent.length,6);
+post.url="https://bsky.app/profile/example.org/post/abc";
+assert.equal(await api.sendPost("bluesky",post.url,job.version,job.to,"Test","Example ".repeat(20),"person"),"Sent");
+fail=true;
+assert.equal((await follow(post.url,"bluesky")).followUp.sent,false);
+fail=false;
+assert.equal((await follow(post.url,"bluesky")).followUp.sent,false);
+assert.equal(sent.length,8);
+assert.equal((await api.emailBoard("bluesky")).records[0].followUp.sent,false);
 mocks["../email-feed/source"].listings = async () => { throw Error("offline"); };
 const offline = await api.emailBoard(feed);
+assert.ok(offline.records.some(r=>r.followUp?.sent));
 assert.equal(offline.unavailable,true);
 assert.equal(offline.records.filter(r=>r.sent).length,2);
 assert.equal(offline.records.filter(r=>!r.sent).length,1);
 await api.disconnectMailbox();
 assert.match(await send(), /Reconnect/);
+assert.match((await follow(job.url)).error,/Connect Zoho/);
+assert.equal(sent.length,8);
 console.log(
   "Zoho simulated delivery, changed posts, recipient checks and duplicate protection passed"
 );

@@ -1,0 +1,14 @@
+import assert from "node:assert/strict";
+import {projectTime} from "../src/app/dashboard/dev/pipeline/projectTime.ts";
+const posted = Date.parse("2026-12-26T21:48:00Z");
+const age = minutes => projectTime(posted, posted + minutes * 60000).label;
+assert.equal(age(0), "Posted just now · Dec 26, 1:48 PM PST");
+assert.match(age(12), /12 min ago/);
+assert.match(age(61), /1 hr 1 min ago/);
+assert.match(age(1440), /1 day ago/);
+assert.ok(!age(-1).includes("ago"));
+assert.equal(projectTime(undefined, posted), null);
+assert.equal(projectTime(NaN, posted), null);
+assert.equal(projectTime(posted, posted).iso, "2026-12-26T21:48:00.000Z");
+assert.match(projectTime(Date.parse("2026-07-21T02:00:00Z"), posted).label, /Jul 20, 7:00 PM PDT/);
+console.log("Posting age and Pacific dates passed");

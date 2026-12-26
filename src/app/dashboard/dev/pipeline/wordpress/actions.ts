@@ -202,6 +202,7 @@ function matchesFeed(feed: Feed, url: string) {
 }
 export type ApplicationReceipt = {
   url: string; to: string; subject: string; body: string; time: string;
+  followUp?: { body: string; time: string; sent: boolean };
   sender: Sender; sent: boolean; due: string; stage: string;
 };
 function history(dir: string, feed: Feed) {
@@ -215,7 +216,7 @@ function history(dir: string, feed: Feed) {
       if (!matchesFeed(feed, r.url) || postFile(r.url, dir) !== f) continue;
       records.push({
         url: r.url, to: r.to, subject: r.subject, body: r.body, time: r.time,
-        sender: r.sender, sent: r.sent === true, due: r.due || "", stage: r.stage || "Waiting",
+        followUp: r.followUp, sender: r.sender, sent: r.sent === true, due: r.due || "", stage: r.stage || "Waiting",
       });
     } catch { /* An unreadable reservation still blocks the matching post below. */ }
   }
@@ -231,13 +232,67 @@ export async function saveFollowUp(feed: Feed, url: string, due: string, stage: 
     const f = postFile(url, dir);
     const r = JSON.parse(readFileSync(f, "utf8"));
     if (r.url !== url || r.sent !== true) throw Error("Verify the application first.");
-    const temp = f + "." + randomUUID();
-    writeFileSync(temp, JSON.stringify({...r, due, stage}), { flag: "wx", mode: 0o600 });
-    renameSync(temp, f);
+    replaceReceipt(f, {...r, due, stage});
   };
   if (hosted) await workspace(async ({dir}) => update(dir), "wordpress");
   else update(root);
 }
+function replaceReceipt(f: string, record: object) {
+  const temp = f + "." + randomUUID();
+  writeFileSync(temp, JSON.stringify(record), {flag: "wx", mode: 0o600});
+  renameSync(temp, f);
+}
+
+type FollowResult = { error: string } | { followUp: NonNullable<ApplicationReceipt["followUp"]> };
+export async function sendFollowUp(feed: Feed, url: string, body: string): Promise<FollowResult> {
+  const pass = await credentials(await access());
+  if (!pass) return {error: "Connect Zoho before sending."};
+  if (typeof url !== "string" || !matchesFeed(feed, url) ||
+      typeof body !== "string" || !body.trim() || body.length > 5000)
+    return {error: "Check the application and follow-up message."};
+
+  const transport = transportFor(pass);
+  try { await transport.verify(); }
+  catch { return {error: "Zoho unavailable. No follow-up sent."}; }
+
+  const deliver = async (dir: string, commit: () => Promise<void>): Promise<FollowResult> => {
+    const file = postFile(url, dir);
+    if (!existsSync(file)) return {error: "Application missing. Refresh Sent."};
+    const original = JSON.parse(readFileSync(file, "utf8"));
+    if (original.url !== url || original.sent !== true || original.from !== mailbox ||
+        !["person","company"].includes(original.sender) ||
+        !/^[^\s,;<>@]+@[^\s,;<>@]+$/.test(original.to) || /[\r\n]/.test(original.subject))
+      return {error: "Original email could not be verified."};
+    if (original.followUp) return {followUp: original.followUp};
+    if (original.stage && original.stage !== "Waiting")
+      return {error: "Only waiting applications can receive a follow-up."};
+
+    const followUp = {body: body.trim(), time: new Date().toISOString(), sent: false};
+    // Persist the reservation before SMTP. Never replay an uncertain delivery.
+    replaceReceipt(file, {...original, followUp});
+    await commit();
+    try {
+      const info = await transport.sendMail({
+        from: {name: names[original.sender as Sender], address: mailbox},
+        to: {name: "", address: original.to},
+        subject: "Re: " + original.subject,
+        ...(original.messageId ? {inReplyTo: original.messageId, references: original.messageId} : {}),
+        text: followUp.body, disableUrlAccess: true, disableFileAccess: true,
+      });
+      if (info.accepted.some(a => String(a).toLowerCase() === original.to.toLowerCase())) {
+        const current = JSON.parse(readFileSync(file, "utf8"));
+        const sent = {...followUp, sent: true};
+        replaceReceipt(file, {...current, followUp: sent,
+          ...(!current.stage || current.stage === "Waiting" ? {stage: "Followed up", due: ""} : {})});
+        return {followUp: sent};
+      }
+    } catch { /* Keep the reservation visible when delivery is uncertain. */ }
+    return {followUp};
+  };
+  return hosted ? workspace(({dir, commit}) => deliver(dir, commit), "wordpress")
+    : deliver(root, async () => {});
+}
+
 export async function emailBoard(feed: Feed) {
   const direct = !!(await credentials(await access()));
   const rows = await listings(feed).catch(() => null);
@@ -325,7 +380,7 @@ async function deliverEmail(
       if (
         info.accepted.some((a) => String(a).toLowerCase() === to.toLowerCase())
       ) {
-        writeFileSync(f, JSON.stringify({ ...record, sent: true }), {
+        writeFileSync(f, JSON.stringify({ ...record, sent: true, messageId: info.messageId }), {
           mode: 0o600,
         });
         return "Sent";

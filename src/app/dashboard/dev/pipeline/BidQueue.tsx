@@ -49,12 +49,13 @@ export function useBidQueue(scope: string) {
   function toolbar(order: number[], approved: boolean) {
     const visible = [...new Set(order)];
     const selected = visible.filter(id => ids.includes(id));
+    const blocked = !approved && selected.length > 1;
     async function apply() {
-      if (lock.current || !selected.length || document.querySelector("[data-applying],dialog[open]")) return;
+      if (blocked || lock.current || !selected.length || document.querySelector("[data-applying],dialog[open]")) return;
       lock.current = true;
       stop.current = false;
       setBusy(true);
-      const jobs = (approved ? selected : selected.slice(0, 1)).map(id => available.current.get(id));
+      const jobs = selected.map(id => available.current.get(id));
       let count = 0;
       try {
         for (const job of jobs) {
@@ -84,12 +85,14 @@ export function useBidQueue(scope: string) {
         }}>Select all eligible</button>
         <button type="button" className="textLink" disabled={busy || !selected.length} onClick={() => select([])}>Clear</button>
         <strong className="tag">{selected.length} selected</strong>
-        <button type="button" className="action" disabled={busy || !selected.length} onClick={apply}>
-          {busy ? "Applying…" : approved ? "Apply selected" : "Apply next"}
+        <button type="button" className="action" disabled={busy || blocked || !selected.length} onClick={apply}>
+          {busy ? "Applying…" : "Apply All (" + selected.length + ")"}
         </button>
         {busy && approved && <button type="button" className="outlineBtn" onClick={() => { stop.current = true; }}>Stop after current</button>}
-        <small className="w-full">{approved ? "Sends live bids in list order, one at a time." : "Sends one live bid per click. Batch approval pending."} New bids use AI and the fastest visible delivery.</small>
-        {!busy && selected.length > 0 && <small className="w-full">Next · {entries.get(selected[0])?.title} · {entries.get(selected[0])?.terms}</small>}
+        <small className="w-full">{blocked
+          ? "Apply All requires Freelancer approval for multiple bids. Select one project or use Apply directly on a row."
+          : "Sends live bids for checked projects in list order. New bids use AI and the fastest visible delivery."}</small>
+        {!busy && selected.length === 1 && <small className="w-full">Selected · {entries.get(selected[0])?.title} · {entries.get(selected[0])?.terms}</small>}
         {status && <span role="status">{status}</span>}
       </div>
     );
