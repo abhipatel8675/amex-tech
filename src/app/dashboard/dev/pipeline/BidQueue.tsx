@@ -4,6 +4,7 @@ import { useCallback, useLayoutEffect, useRef, useState } from "react";
 type Entry = { id: number; title: string; terms: string; send: () => Promise<boolean> };
 export type Selection = {
   register: (entry: Entry) => () => void;
+  eligible: boolean;
   checked: boolean;
   toggle: () => void;
   locked: boolean;
@@ -37,7 +38,7 @@ export function useBidQueue(scope: string) {
   }
   function row(id: number): Selection {
     return {
-      register, checked: ids.includes(id), locked: busy,
+      register, eligible: entries.has(id), checked: ids.includes(id), locked: busy,
       toggle: () => {
         if (lock.current) return;
         report("");

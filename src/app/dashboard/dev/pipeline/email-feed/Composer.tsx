@@ -1,6 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
-import { sendPost, type emailBoard } from "../wordpress/actions";
+import ApplicationHistory from "./ApplicationHistory";
+import { sendPost, type ApplicationReceipt, type emailBoard } from "../wordpress/actions";
 import { applicationChecks, mailbox } from "../wordpress/listing";
 import { names, signed, signatures, type Sender } from "./sender";
 import { writeEmail } from "./writer";
@@ -11,17 +12,27 @@ type Draft = { subject: string; body: string };
 type Entry = { job: Job; draft: Draft };
 export default function Composer({
   jobs,
+  records = [],
   feed,
   direct,
 }: {
   jobs: Job[];
+  records?: ApplicationReceipt[];
   feed: Feed;
   direct: boolean;
 }) {
   const [sender, as] = useState<Sender>("person");
   const [selected, select] = useState<string[]>([]);
   const [drafts, save] = useState<Record<string, Draft>>({});
-  const [receipts, record] = useState<Record<string, string>>({});
+  const [updates, record] = useState<Record<string, ApplicationReceipt>>({});
+  const receipts = new Map([...records, ...Object.values(updates),
+    ...records.filter(r => r.sent && updates[r.url]?.sent === false)
+  ].map(r => [r.url, r]));
+  const history = [...receipts.values()]
+    .sort((a,b) => b.time.localeCompare(a.time));
+  const sent = history.filter(r => r.sent);
+  const uncertain = history.filter(r => !r.sent);
+  const sending = useRef(false);
   const [busy, work] = useState(false);
   const [note, say] = useState("");
   const [batch, review] = useState<Entry[]>([]);
@@ -29,8 +40,14 @@ export default function Composer({
   const cards = useRef(new Map<string, HTMLDetailsElement>());
   const modal = useRef<HTMLDialogElement>(null);
   const key = (j: Job) => sender + j.url + j.version;
-  const status = (j: Job) => receipts[j.url] || j.status;
+  const status = (j: Job) => {
+    const receipt = receipts.get(j.url);
+    return receipt ? (receipt.sent ? "Sent" : "Check sent mail") : j.status;
+  };
   const available = jobs.filter((j) => !status(j));
+  const [tab, show] = useState(
+    available.length ? "Open" : uncertain.length ? "Unconfirmed" : sent.length ? "Sent" : "Open"
+  );
   const picked = available.filter((j) => selected.includes(key(j)));
   const draft = (j: Job): Draft =>
     drafts[key(j)] ?? {
@@ -72,7 +89,8 @@ export default function Composer({
     );
     work(false);
   }
-  async function preview(list: Job[], prepare = false) {
+  async function preview(list: Job[], prepare = false, immediate = false) {
+    if (immediate && !direct) return;
     if (!list.length || busy || preparing.current || list.some(status)) return;
     if (new Set(list.map((j) => j.to.toLowerCase())).size !== list.length)
       return say("Select only one application per recipient.");
@@ -92,7 +110,7 @@ export default function Composer({
           if (d.body.trim()) edit(job, d);
         }
         const body = signed(d.body, sender);
-        if (!d.subject.trim() || d.body.trim().length < 80 || body.length > 5000) {
+        if (!d.subject.trim() || d.subject.length > 180 || /[\r\n]/.test(d.subject) || d.body.trim().length < 80 || body.length > 5000) {
           say("Nothing sent. Check the subject and message (80–5000 characters) for " + job.title);
           const card = cards.current.get(key(job));
           if (card) {
@@ -106,6 +124,7 @@ export default function Composer({
         entries.push({ job, draft: { ...d, body } });
       }
       say("");
+      if (immediate) { await send(entries); return; }
       review(entries);
       modal.current?.showModal();
     } finally {
@@ -113,12 +132,13 @@ export default function Composer({
       work(false);
     }
   }
-  async function send() {
-    if (busy || !direct || !batch.length) return;
+  async function send(entries: Entry[]) {
+    if (sending.current || !direct || !entries.length) return;
+    sending.current = true;
     work(true);
     let count = 0;
-    for (const { job, draft: d } of batch) {
-      say("Sending " + (count + 1) + " of " + batch.length + "…");
+    for (const { job, draft: d } of entries) {
+      say("Sending " + (count + 1) + " of " + entries.length + "…");
       let result;
       try {
         result = await sendPost(
@@ -133,23 +153,50 @@ export default function Composer({
       } catch {
         result = "Check sent mail";
       }
-      if (result === "Sent" || result === "Check sent mail")
-        record((prev) => ({ ...prev, [job.url]: result }));
+      if (result === "Sent" || result === "Check sent mail") {
+        const receipt = {
+          url: job.url, to: job.to, subject: d.subject, body: d.body, sender,
+          time: new Date().toISOString(), sent: result === "Sent", due: "", stage: "Waiting",
+        };
+        record(prev => ({...prev, [job.url]: receipt}));
+      }
       if (result !== "Sent") {
         say(count + " sent. Stopped at " + job.to + ". " + result);
         break;
       }
       count++;
     }
-    if (count === batch.length) say(count + " sent via Zoho.");
+    if (count === entries.length) {
+      say(count + " sent via Zoho.");
+      if (count === available.length) show("Sent");
+    }
+    if (!selected.length && count < entries.length) {
+      select(entries.slice(count).map(e => key(e.job)));
+    }
+    sending.current = false;
     work(false);
     review([]);
     modal.current?.close();
   }
+  const targets = selected.length ? picked : available;
   const missing = picked.filter((j) => !draft(j).body.trim());
   return (
     <div className={css.wrap}>
-      <fieldset disabled={busy}>
+      <div className={css.bar}>
+        {[["Open", available.length], ["Sent", sent.length], ["Unconfirmed", uncertain.length]].map(([label,count]) =>
+          <button key={label} disabled={busy} aria-pressed={tab === label}
+            className={tab === label ? "action" : "outlineBtn"} onClick={() => show(String(label))}>
+            {label} ({count})
+          </button>)}
+      </div>
+      {tab !== "Open" && <>
+        <p role="status">{note}</p>
+        <p className="sub">{tab === "Sent" ? "Zoho accepted these emails. Follow-up dates are reminders only." : "These sends have no confirmation. Check Zoho Sent before contacting anyone."}</p>
+        {(tab === "Sent" ? sent : uncertain).map(item =>
+          <ApplicationHistory key={item.url} item={item} feed={feed}
+            onSave={saved => record(prev => ({...prev, [saved.url]: saved}))} />)}
+      </>}
+      <fieldset disabled={busy} hidden={tab !== "Open"}>
         <div className={css.bar}>
           <strong>Send as</strong>
           {(["person", "company"] as const).map((s) => (
@@ -192,27 +239,25 @@ export default function Composer({
           <button
             className="outlineBtn"
             disabled={!picked.length}
-            onClick={() => preview(picked)}
+            onClick={() => preview(picked, true)}
           >
             Review batch ({picked.length})
           </button>
           <button
             type="button"
             className="action"
-            disabled={!available.length}
-            onClick={() => preview(available, true)}
+            disabled={busy || !direct || !targets.length}
+            onClick={() => preview(targets, true, true)}
           >
-            Apply all ({available.length})
+            {targets.length === available.length ? "Apply and Send All" : "Apply and Send Selected"} ({targets.length})
           </button>
         </div>
         <p className="sub">
-          Apply all includes unchecked posts. It keeps your edits and prepares
-          missing drafts for review.{" "}
-          {direct ? "Confirm once to send via Zoho." : "Connect Zoho above to send."}
+          {direct ? "With no selection, all open posts are included. This sends immediately via Zoho, generating missing drafts and keeping your edits. Use Review batch to preview first." : "Connect Zoho above to send. Select posts to draft or review them first."}
         </p>
         <p role="status">{note}</p>
-        {!jobs.length && <p>No eligible posts right now.</p>}
-        {jobs.map((j) => {
+        {!available.length && <p>No eligible posts right now.</p>}
+        {available.map((j) => {
           const d = draft(j),
             checks = applicationChecks(j.brief),
             checked = picked.includes(j);
@@ -310,13 +355,28 @@ export default function Composer({
                           Draft with Email Writer
                         </button>
                         <button
-                          className="action"
+                          className="outlineBtn"
                           disabled={!d.body.trim()}
                           onClick={() => preview([j])}
                         >
                           Review email
                         </button>
+                        <button
+                          type="button"
+                          className="action"
+                          aria-label={"Apply and Send to " + j.to}
+                          disabled={busy || !direct || !d.subject.trim()}
+                          onClick={() => preview([j], true, true)}
+                        >
+                          Apply and Send
+                        </button>
                       </div>
+                      <p className="sub">
+                        {!direct ? "Connect Zoho above to enable Apply and Send."
+                          : !d.subject.trim() ? "Add a subject to enable Apply and Send."
+                          : !d.body.trim() ? "Generates a personalized email and sends it immediately to " + j.to + "."
+                          : "Sends this draft immediately to " + j.to + " only."}
+                      </p>
                       <p role="status">{note}</p>
                     </div>
                   )}
@@ -361,7 +421,7 @@ export default function Composer({
           >
             Back to edit
           </button>
-          <button className="action" disabled={busy || !direct} onClick={send}>
+          <button className="action" disabled={busy || !direct} onClick={() => void send(batch)}>
             Confirm and send ({batch.length})
           </button>
         </div>

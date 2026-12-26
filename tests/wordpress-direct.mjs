@@ -153,6 +153,27 @@ assert.equal(
 assert.equal(sent[3].from.name, "Abhi Patel");
 assert.equal(sent[2].from.address, sent[3].from.address);
 assert.equal((await api.emailBoard(feed)).jobs[0].status, "Sent");
+const stored = (await api.emailBoard(feed)).records;
+assert.equal(stored.length,2);
+assert.ok(stored.every(r=>r.sent));
+assert.equal((await api.emailBoard("bluesky")).records.length,0);
+assert.ok(stored.some(r=>r.url===job.url && r.body===sent[2].text));
+await api.saveFollowUp(feed,job.url,"2027-01-04","Followed up");
+await assert.rejects(api.saveFollowUp("bluesky",job.url,"","Closed"));
+await assert.rejects(api.saveFollowUp(feed,job.url,"2027-02-31","Replied"));
+assert.equal((await api.emailBoard(feed)).records.find(r=>r.url===job.url).due,"2027-01-04");
+post.url = job.url;
+assert.equal(await send(),"Check sent mail");
+assert.equal(sent.length,4);
+post.url = "https://news.ycombinator.com/item?id=46";
+fail = true;
+assert.equal(await api.sendPost(feed,post.url,job.version,job.to,"Test","Example ".repeat(20),"person"),"Check sent mail");
+await assert.rejects(api.saveFollowUp(feed,post.url,"","Replied"));
+mocks["../email-feed/source"].listings = async () => { throw Error("offline"); };
+const offline = await api.emailBoard(feed);
+assert.equal(offline.unavailable,true);
+assert.equal(offline.records.filter(r=>r.sent).length,2);
+assert.equal(offline.records.filter(r=>!r.sent).length,1);
 await api.disconnectMailbox();
 assert.match(await send(), /Reconnect/);
 console.log(

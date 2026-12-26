@@ -11,7 +11,7 @@ const jobs = [1,2,3].map(i => ({
   title: "Test " + i, url: "test-" + i, version: "1", brief: "Example",
   to: i + "@example.org", status: i === 3 ? "Check sent mail" : ""
 }));
-function setup(direct, feed = "hacker-news", rows = jobs) {
+function setup(direct, feed = "hacker-news", rows = jobs, outcome = 'Sent', generated = 'Sample '.repeat(20), records = []) {
   const state = [], written = [], sent = [], api = {};
   let i = 0;
   const jsx = (type, props) => ({ type, props });
@@ -28,15 +28,16 @@ function setup(direct, feed = "hacker-news", rows = jobs) {
     },
     "react/jsx-runtime": {jsx, jsxs:jsx},
     "../wordpress/listing": {applicationChecks: () => [], mailbox:"test@example.org"},
-    "../wordpress/actions": {sendPost: async (...args) => {sent.push(args);return "Sent";}},
+    "../wordpress/actions": {sendPost: async (...args) => {sent.push(args);return outcome;}},
     "./sender": sender,
-    "./writer": {writeEmail: async (text) => {written.push(text); return "Sample ".repeat(20);}},
+    "./ApplicationHistory": {default:"history-card"},
+    "./writer": {writeEmail: async (text) => {written.push(text); return generated;}},
     "./feed.module.css": {default:{}}
   };
   new Function("exports","require",code)(api,k=>modules[k]);
   function find(label) {
     i=0;
-    const tree=api.default({jobs:rows,direct,feed});
+    const tree=api.default({jobs:rows,direct,feed,records});
     function search(x) {
       if(Array.isArray(x)) return x.map(search).find(Boolean);
       if(!x?.props) return;
@@ -51,24 +52,84 @@ function setup(direct, feed = "hacker-news", rows = jobs) {
 }
 for (const feed of ["hacker-news", "bluesky"]) {
   const offline=setup(false,feed);
-  await offline.find("Apply all (2)").onClick();
-  assert.equal(offline.written.length,2);
-  assert.equal(offline.find("Confirm and send (2)").disabled,true);
+  const apply="Apply and Send All (2)";
+  assert.equal(offline.find(apply).disabled,true);
+  await offline.find(apply).onClick();
+  assert.equal(offline.written.length,0);
   assert.equal(offline.sent.length,0);
+  const one="Apply and Send to 1@example.org";
+  offline.find("textarea").onChange({target:{value:"Personal draft ".repeat(12)}});
+  assert.equal(offline.find(one).disabled,true);
+  await offline.find(one).onClick();
+  assert.equal(offline.sent.length,0);
+  const individual=setup(true,feed);
+  assert.equal(individual.find(one).disabled,false);
+  const fresh=setup(true,feed);
+  const generateAndSend=fresh.find(one);
+  await Promise.all([generateAndSend.onClick(),generateAndSend.onClick()]);
+  assert.deepEqual(fresh.written,["Test 1\nExample"]);
+  assert.deepEqual(fresh.sent.map(args=>args[3]),["1@example.org"]);
+  assert.match(fresh.sent[0][5],/^Sample /);
+  assert.ok(fresh.find("Sent (1)"));
+  const failed=setup(true,feed,jobs,"Sent", "");
+  await failed.find(one).onClick();
+  assert.equal(failed.sent.length,0);
+  assert.ok(failed.find("Sent (0)"));
+  individual.find("Select Test 2").onChange({target:{checked:true}});
+  individual.find("textarea").onChange({target:{value:"Personal draft ".repeat(12)}});
+  const sendOne=individual.find(one);
+  assert.equal(sendOne.disabled,false);
+  await Promise.all([sendOne.onClick(),sendOne.onClick()]);
+  assert.deepEqual(individual.sent.map(args=>args[3]),["1@example.org"]);
+  assert.match(individual.sent[0][5],/^Personal draft/);
+  assert.equal(individual.written.length,0);
+  assert.ok(individual.find("Sent (1)"));
+  assert.ok(!individual.find(one));
+  assert.ok(individual.find("Select Test 2").checked);
   const batch=setup(true,feed);
-  batch.find("Select Test 1").onChange({target:{checked:true}});
   batch.find("textarea").onChange({target:{value:"Manual draft ".repeat(12)}});
-  await batch.find("Apply all (2)").onClick();
+  const action=batch.find(apply);
+  await Promise.all([action.onClick(), action.onClick()]);
   assert.deepEqual(batch.written,["Test 2\nExample"]);
-  assert.equal(batch.sent.length,0);
-  await batch.find("Confirm and send (2)").onClick();
   assert.equal(batch.sent.length,2);
   assert.deepEqual(batch.sent.map(args=>args[0]),[feed,feed]);
   assert.match(batch.sent[0][5],/^Manual draft/);
-  assert.equal(batch.find("Apply all (0)").disabled,true);
+  assert.equal(batch.find("Apply and Send All (0)").disabled,true);
+  assert.equal(batch.find("Sent (2)")["aria-pressed"],true);
+  const existing = jobs.slice(0,2).map(job => ({
+    url:job.url, sent:true, time:"2026-12-26T12:00:00Z"
+  }));
+  const restored=setup(true,feed,jobs.slice(0,2),"Sent","",existing);
+  assert.equal(restored.find("Sent (2)")["aria-pressed"],true);
+  assert.ok(restored.find("Open (0)"));
+  assert.equal(restored.find("history-card").item.url,existing[0].url);
+  assert.equal(restored.find("Apply and Send All (0)").disabled,true);
+  assert.equal(restored.sent.length,0);
+  const expired=setup(false,feed,[],"Sent","",existing);
+  assert.equal(expired.find("Sent (2)")["aria-pressed"],true);
+  assert.ok(!batch.find("Select Test 1"));
+  const selected=setup(true,feed);
+  selected.find("Select Test 2").onChange({target:{checked:true}});
+  await selected.find("Apply and Send Selected (1)").onClick();
+  assert.deepEqual(selected.sent.map(args=>args[1]),["test-2"]);
+  const uncertain=setup(true,feed,jobs,"Check sent mail");
+  await uncertain.find(apply).onClick();
+  assert.equal(uncertain.sent.length,1);
+  assert.ok(uncertain.find("Unconfirmed (1)"));
+  assert.ok(uncertain.find("Sent (0)"));
+  const review=setup(true,feed);
+  review.find("Select Test 1").onChange({target:{checked:true}});
+  await review.find("Review batch (1)").onClick();
+  assert.equal(review.sent.length,0);
+  review.find("Confirm and send (1)").onClick();
+  assert.equal(review.sent.length,1);
+  const invalid=setup(true,feed);
+  invalid.find("textarea").onChange({target:{value:"Too short"}});
+  await invalid.find(apply).onClick();
+  assert.equal(invalid.sent.length,0);
   const duplicate=setup(true,feed,[jobs[0],{...jobs[1],to:jobs[0].to}]);
   duplicate.find("input").onChange({target:{checked:true}});
-  await duplicate.find("Apply all (2)").onClick();
+  await duplicate.find(apply).onClick();
   assert.equal(duplicate.written.length,0);
   assert.equal(duplicate.sent.length,0);
   console.log(feed + " Apply all checks passed with synthetic email");

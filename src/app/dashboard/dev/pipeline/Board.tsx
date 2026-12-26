@@ -578,8 +578,19 @@ export default function Board({
             ?? allDrafts.find(d => d.id === c.projectId && !d.account);
           const receipt = submitted.find((d) => d.id === c.projectId);
 
+          const selection = focused && accountId && c.projectId ? queue.row(c.projectId) : undefined;
           return (
-            <article key={c.url} className="project">
+            <article key={c.url} className={selection ? "project withSelection" : "project"}>
+              {selection && (
+                <div className="selectionSlot">
+                  {selection.eligible && (
+                    <label className="selectProject" title="Select project">
+                      <input type="checkbox" checked={selection.checked} disabled={selection.locked}
+                        aria-label={"Select " + title} onChange={selection.toggle} />
+                    </label>
+                  )}
+                </div>
+              )}
               <details>
                 <summary>
                   <span className="tile">
@@ -702,7 +713,7 @@ export default function Board({
                   ["New", "Review", "Qualified"].includes(c.stage) ? (
                   <Bid
                     key={JSON.stringify([accountId,c.projectId,c.budget,saved?.stage,saved?.reviewed?.version])}
-                    selection={focused && accountId ? queue.row(c.projectId) : undefined}
+                    selection={selection}
                     direct={saved ? "saved" : "new"}
                     draft={saved?.reviewed?.budget === c.budget ? saved?.reviewed : undefined}
                     account={accountId}

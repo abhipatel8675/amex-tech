@@ -502,7 +502,27 @@
 .studio .selectionBar .action {
   margin-left: auto;
 }
+.studio .project.withSelection {
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+}
+.studio .project.withSelection:has(details[open]) {
+  grid-template-columns: 30px minmax(0, 1fr);
+}
+.studio .project.withSelection:has(details[open]) .tools {
+  grid-column: 1 / -1;
+}
+@media (max-width: 850px) {
+  .studio .project.withSelection {
+    grid-template-columns: 30px minmax(0, 1fr);
+  }
+  .studio .project.withSelection .tools {
+    grid-column: 1 / -1;
+  }
+}
 .studio .selectProject {
+  width: 40px;
+  min-height: 40px;
+  margin: -8px -5px 0;
   justify-content: center;
   font-size: 13px;
   color: var(--accent);

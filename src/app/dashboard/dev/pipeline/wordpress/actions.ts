@@ -6,6 +6,7 @@ import { wordpressJobs } from "@/lib/prospects/sources";
 import nodemailer from "nodemailer";
 import {
   readdirSync,
+  renameSync,
   mkdirSync,
   writeFileSync,
   readFileSync,
@@ -194,25 +195,63 @@ function postFile(url: string, dir: string) {
 function revision(brief: string) {
   return createHash("sha256").update(brief).digest("hex");
 }
+function matchesFeed(feed: Feed, url: string) {
+  return feed === "hacker-news"
+    ? /^https:\/\/news\.ycombinator\.com\/item\?id=\d+$/.test(url)
+    : feed === "bluesky" && /^https:\/\/bsky\.app\/profile\/[\w.-]+\/post\/[\w-]+$/.test(url);
+}
+export type ApplicationReceipt = {
+  url: string; to: string; subject: string; body: string; time: string;
+  sender: Sender; sent: boolean; due: string; stage: string;
+};
+function history(dir: string, feed: Feed) {
+  const records: ApplicationReceipt[] = [];
+  if (!existsSync(dir)) return records;
+  for (const name of readdirSync(dir)) {
+    if (!/^post-[a-f0-9]{64}\.json$/.test(name)) continue;
+    const f = path.join(dir, name);
+    try {
+      const r = JSON.parse(readFileSync(f, "utf8"));
+      if (!matchesFeed(feed, r.url) || postFile(r.url, dir) !== f) continue;
+      records.push({
+        url: r.url, to: r.to, subject: r.subject, body: r.body, time: r.time,
+        sender: r.sender, sent: r.sent === true, due: r.due || "", stage: r.stage || "Waiting",
+      });
+    } catch { /* An unreadable reservation still blocks the matching post below. */ }
+  }
+  return records.sort((a,b) => b.time.localeCompare(a.time));
+}
+export async function saveFollowUp(feed: Feed, url: string, due: string, stage: string) {
+  await access();
+  if (!matchesFeed(feed, url) || !["Waiting", "Followed up", "Replied", "Closed"].includes(stage) ||
+      typeof due !== "string" || (due && (!/^\d{4}-\d{2}-\d{2}$/.test(due) ||
+      !Number.isFinite(Date.parse(due)) || new Date(due).toISOString().slice(0,10) !== due)))
+    throw Error("Invalid follow-up.");
+  const update = (dir: string) => {
+    const f = postFile(url, dir);
+    const r = JSON.parse(readFileSync(f, "utf8"));
+    if (r.url !== url || r.sent !== true) throw Error("Verify the application first.");
+    const temp = f + "." + randomUUID();
+    writeFileSync(temp, JSON.stringify({...r, due, stage}), { flag: "wx", mode: 0o600 });
+    renameSync(temp, f);
+  };
+  if (hosted) await workspace(async ({dir}) => update(dir), "wordpress");
+  else update(root);
+}
 export async function emailBoard(feed: Feed) {
   const direct = !!(await credentials(await access()));
-  const rows = await listings(feed);
-  const load = (dir: string) =>
-    rows.map((row) => {
-      let status = "";
-      const f = postFile(row.url, dir);
-      if (existsSync(f)) {
-        status = "Check sent mail";
-        try {
-          if (JSON.parse(readFileSync(f, "utf8")).sent) status = "Sent";
-        } catch {}
-      }
+  const rows = await listings(feed).catch(() => null);
+  const load = (dir: string) => {
+    const records = history(dir, feed);
+    const byUrl = new Map(records.map(r => [r.url, r]));
+    const jobs = (rows ?? []).map(row => {
+      const status = byUrl.get(row.url)?.sent ? "Sent" :
+        existsSync(postFile(row.url, dir)) ? "Check sent mail" : "";
       return { ...row, status, version: revision(row.brief) };
     });
-  const jobs = hosted
-    ? await workspace(async ({ dir }) => load(dir), "wordpress")
-    : load(root);
-  return { jobs, direct };
+    return { jobs, records, direct, unavailable: !rows };
+  };
+  return hosted ? workspace(async ({dir}) => load(dir), "wordpress") : load(root);
 }
 export async function sendPost(
   feed: Feed,

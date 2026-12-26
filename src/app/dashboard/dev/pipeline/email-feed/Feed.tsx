@@ -33,7 +33,8 @@ export default async function FeedPage({ feed }: { feed: Feed }) {
       {board ? (
         <>
           <Connection direct={board.direct} />
-          <Composer jobs={board.jobs} feed={feed} direct={board.direct} />
+          {board.unavailable && <p role="alert">Feed unavailable. Saved applications are still available.</p>}
+          <Composer key={feed} records={board.records} jobs={board.jobs} feed={feed} direct={board.direct} />
         </>
       ) : (
         <p role="alert">

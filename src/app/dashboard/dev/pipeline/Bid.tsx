@@ -350,10 +350,6 @@ export function Bid({
     <div className={direct ? "grid gap-1 max-w-xs" : undefined} data-applying={busy ? "" : undefined}>
       {direct && ready && (
         <>
-          {selection && <label className="selectProject">
-            <input type="checkbox" checked={selection.checked} disabled={busy || selection.locked}
-              aria-label={"Select " + title} onChange={selection.toggle} /> Select
-          </label>}
           <button type="button" className="action" disabled={busy || selection?.locked}
             aria-label={"Apply directly to " + title}
             onClick={() => void send(true)}>
