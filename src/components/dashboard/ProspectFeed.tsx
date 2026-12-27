@@ -12,10 +12,11 @@ import { buyerReply, type PortfolioEntry } from "@/lib/prospects/proposal";
 import { dmStarter } from "@/lib/salesDrafts";
 import { PLATFORM_LABEL, PLATFORM_COLOR, PLATFORMS, type Platform, type Prospect } from "@/lib/prospects/types";
 import {
-  findLinkedInLeads, refreshPublicJobs, importCraigslist, saveBuyerName, testOwnerMailbox, importShortlist, listProspects, markSent, markFollowedUp, markReplied, setProspectStatus, saveDraft, redraft,
+  checkLinkedInReactions, findLinkedInLeads, refreshPublicJobs, importCraigslist, saveBuyerName, testOwnerMailbox, importShortlist, listProspects, markSent, markFollowedUp, markReplied, setProspectStatus, saveDraft, redraft,
   type FeedQuery, type FeedStats, type FeedView,
 } from "@/app/dashboard/prospecting/actions";
 
+import { linkedInProfile, LINKEDIN_REACTIONS } from "@/lib/prospects/linkedinReactions.mjs";
 import { LINKEDIN_CONTRACTS } from "@/lib/prospects/linkedinContracts.mjs";
 
 const POLL_MS = 15000;
@@ -116,14 +117,14 @@ function PlatformSearch({name}:{name:"LinkedIn"|"Reddit"}){
 }
 
 function ProspectCard({ p, view, fresh, onDone, isDev, published, allowEmail = true }: { allowEmail?: boolean; published: PortfolioEntry[]; p: Prospect; view: FeedView; fresh: boolean; onDone: (msg?: string) => void; isDev: boolean }) {
-  const contract = p.community === LINKEDIN_CONTRACTS;
+  const jobApplication = p.community === LINKEDIN_CONTRACTS || p.community === LINKEDIN_REACTIONS;
   const text = [p.title,p.body].join("\n");
   const mode=voiceFor(text,p.ai?.audience??audienceFor(text));
   const brief=mode==="individual"?text.replace(/\bno agencies\b/gi,""):text;
   const match = analyzeRequest(brief,p.platform==="jobboard");
-  const starter = contract || match.blocked || p.ai?.is_buyer===false ? "" : match.draft || dmStarter(text);
-  const recipient=!contract&&allowEmail&&p.community!=="Freelancer Contests"&&p.platform!=="craigslist"&&p.status==="new"&&!p.sent_at&&!match.blocked&&p.ai?.is_buyer!==false?invitation(text):undefined;
-  const suggested = !contract && view === "new" && !match.blocked && p.ai?.is_buyer !== false
+  const starter = jobApplication || match.blocked || p.ai?.is_buyer===false ? "" : match.draft || dmStarter(text);
+  const recipient=!jobApplication&&allowEmail&&p.community!=="Freelancer Contests"&&p.platform!=="craigslist"&&p.status==="new"&&!p.sent_at&&!match.blocked&&p.ai?.is_buyer!==false?invitation(text):undefined;
+  const suggested = !jobApplication && view === "new" && !match.blocked && p.ai?.is_buyer !== false
     ? buyerReply(brief,published,mode==="individual") : undefined;
   const [emailMode,setEmailMode]=useState(p.platform==="craigslist" || !!recipient);
   const suggestion=emailMode?suggested?.email:suggested?.body;
@@ -253,7 +254,7 @@ function ProspectCard({ p, view, fresh, onDone, isDev, published, allowEmail = t
             </div>}
           </div>}
           <label className="text-xs font-medium text-slate-600" htmlFor={`d-${p.id}`}>
-            {view === "followup" ? "Follow-up draft (paste into the original thread)" : suggested && emailMode ? "Email body (edit before sending)" : contract ? "Application draft" : "Reply (edit before sending)"}
+            {view === "followup" ? "Follow-up draft (paste into the original thread)" : suggested && emailMode ? "Email body (edit before sending)" : jobApplication ? "Application draft" : "Reply (edit before sending)"}
           </label>
           {view === "followup" && p.draft && <p className="my-2 text-xs text-slate-500">Original message · {p.draft}</p>}
           {view === "new" && starter && draft === starter && <p className="mt-2 text-xs text-amber-800">Suggested reply · check the original post and personalize this before responding.</p>}
@@ -366,6 +367,7 @@ export default function ProspectFeed({ isDev, published, linkedinOnly = false }:
   const [showSavedLinkedIn,setShowSavedLinkedIn]=useState(false);
   const [linkedInNotice, setLinkedInNotice] = useState("");
   const [startingLinkedIn, setStartingLinkedIn] = useState(false);
+  const [reactionProfile, setReactionProfile] = useState("");
   const [kind,setKind]=useState("");
   const [term,setTerm] = useState("");
   const recent=q.recent!==false;
@@ -427,6 +429,10 @@ export default function ProspectFeed({ isDev, published, linkedinOnly = false }:
     }
   }, []);
 
+  useEffect(() => {
+    if (linkedinOnly) setReactionProfile(readPref("linkedin-reaction-profile", ""));
+  }, [linkedinOnly]);
+
   // Keep the poller reading the latest filters, then reload with them.
   useEffect(() => {
     qRef.current = q;
@@ -460,6 +466,8 @@ export default function ProspectFeed({ isDev, published, linkedinOnly = false }:
   });
   if (recent && (q.view==="new"||q.view==="shortlist")) visible.sort((a,b)=>(b.posted_at?Date.parse(b.posted_at):0)-(a.posted_at?Date.parse(a.posted_at):0)||Date.parse(b.created_at)-Date.parse(a.created_at));
   const contractsOnly = linkedinOnly && q.view === "contracts";
+  const reactionsOnly = linkedinOnly && q.view === "reactions";
+  const reactionRun = stats?.latestReactionRun;
   const selection=q.platform;
   const access=selection==="all"?undefined:stats?.availability?.[selection];
   const linkedInSearchOnly=!freelancer && selection==="linkedin" && q.view==="new" && access!=="Enabled" && !showSavedLinkedIn;
@@ -548,7 +556,7 @@ export default function ProspectFeed({ isDev, published, linkedinOnly = false }:
       </form>
       {q.view==="history" && <p className="text-sm mb-3">All dates · {q.search||"All requests"} · {items.length===150?"Latest 150 matches. Narrow your search for older results.":items.length+" matches"}</p>}
       <div className="flex gap-1 overflow-x-auto mb-3 border-b border-slate-200" role="tablist">
-        {(linkedinOnly ? [VIEWS[0], { id: "contracts" as const, label: "Remote contracts" }, ...VIEWS.slice(1)] : VIEWS).map((v) => (
+        {(linkedinOnly ? [VIEWS[0], { id: "contracts" as const, label: "Remote contracts" }, { id: "reactions" as const, label: "Profile reactions" }, ...VIEWS.slice(1)] : VIEWS).map((v) => (
           <button
             key={v.id}
             role="tab"
@@ -631,6 +639,41 @@ export default function ProspectFeed({ isDev, published, linkedinOnly = false }:
           {error && <p role="alert">{error}</p>}
         </div>}
       </>}
+      {reactionsOnly && <form className="mb-4 rounded-xl border border-slate-200 bg-white p-4" onSubmit={async event => {
+        event.preventDefault();
+        const profile = linkedInProfile(reactionProfile);
+        if (!profile || access !== "Enabled" || startingLinkedIn || lastCheck?.status === "running") return;
+        writePref("linkedin-reaction-profile", profile);
+        setStartingLinkedIn(true);
+        setLinkedInNotice("");
+        try {
+          setLinkedInNotice(await checkLinkedInReactions(profile));
+          await load();
+        } catch {
+          setLinkedInNotice("Could not start the profile check.");
+        } finally {
+          setStartingLinkedIn(false);
+        }
+      }}>
+        <p className="mb-3 text-sm text-slate-600">Check up to 10 reactions for public remote developer openings posted in the past 7 days. Includes full-time and contract roles. Up to $0.05 per check.</p>
+        <label className="mb-1 block text-sm font-medium" htmlFor="linkedin-reaction-profile">Public LinkedIn profile URL</label>
+        <div className="flex flex-wrap gap-2">
+          <input id="linkedin-reaction-profile" className={inputCls + " min-w-0 flex-1"} type="url" required maxLength={500}
+            value={reactionProfile} onChange={event => setReactionProfile(event.target.value)} placeholder="https://www.linkedin.com/in/…" />
+          <button type="submit" className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+            disabled={!linkedInProfile(reactionProfile) || access !== "Enabled" || startingLinkedIn || lastCheck?.status === "running"}>
+            {startingLinkedIn ? "Starting check…" : "Check reactions"}
+          </button>
+        </div>
+        <p role="status" className="mt-2 text-sm text-slate-600">
+          {startingLinkedIn ? "Connecting to the search provider."
+            : lastCheck?.status === "running" ? "A LinkedIn check is running. Results may take a few minutes."
+            : reactionRun?.status === "done" ? `Last check ${ago(reactionRun.created_at)} · ${reactionRun.found} reactions returned · ${reactionRun.kept} new posts saved`
+            : reactionRun?.status === "failed" ? "The last profile check failed."
+            : access !== "Enabled" ? "Cloud search is unavailable." : ""}
+        </p>
+        {linkedInNotice && <p className="mt-1 text-sm text-slate-600">{linkedInNotice}</p>}
+      </form>}
       {freelancer?<FreelancerProjects ref={freelancerRefresh}/>:linkedInSearchOnly?null:<>
 
       {q.view==="shortlist" && <div className="mb-4 p-4 border rounded-xl border-indigo-100 bg-indigo-50 text-sm text-indigo-950">
@@ -712,11 +755,12 @@ export default function ProspectFeed({ isDev, published, linkedinOnly = false }:
 
       <div className="space-y-3">
         {visible.map((p) => (
-          <ProspectCard allowEmail={!linkedinOnly} published={published} key={q.view + p.id} p={p} view={q.view==="history"?(p.status==="sent"||p.status==="replied"||p.status==="new"?p.status:"skipped"):q.view==="shortlist"||contractsOnly?"new":q.view} fresh={fresh.has(p.id)} isDev={isDev} onDone={done} />
+          <ProspectCard allowEmail={!linkedinOnly} published={published} key={q.view + p.id} p={p} view={q.view==="history"?(p.status==="sent"||p.status==="replied"||p.status==="new"?p.status:"skipped"):q.view==="shortlist"||contractsOnly||reactionsOnly?"new":q.view} fresh={fresh.has(p.id)} isDev={isDev} onDone={done} />
         ))}
         {loaded && !visible.length && !error && (
           <p className="text-sm text-slate-500 bg-white border border-dashed border-slate-300 rounded-xl p-8 text-center">
-            {contractsOnly
+            {reactionsOnly ? "No matching posts from profile reactions have been collected yet."
+              : contractsOnly
               ? "No remote contracts from the past 7 days have been collected yet."
               : linkedinOnly && q.view === "new"
               ? "No cloud results from the past 24 hours match this view. Open Team shortlist for saved leads or All requests for history."

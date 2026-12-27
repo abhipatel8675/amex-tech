@@ -220,6 +220,12 @@ const toIso = (v: unknown): string | null => {
   return Number.isNaN(d.getTime()) ? null : d.toISOString();
 };
 
+export function normalizeLinkedInReaction(item: Record<string, unknown>): RawPost | null {
+  const post = item.post;
+  if (!post || typeof post !== "object" || Array.isArray(post)) return null;
+  return normalizeApifyItem("linkedin", post as Record<string, unknown>);
+}
+
 export function normalizeApifyItem(platform: "x" | "linkedin", o: Record<string, unknown>): RawPost | null {
   let url = str(pick(o, platform === "x" ? ["url", "twitterUrl", "tweetUrl"] : ["linkedinUrl", "url", "postUrl", "shareUrl"]));
   const body = str(pick(o, ["fullText", "text", "content", "postText", "commentary"]));

@@ -71,3 +71,24 @@ try {
   delete process.env.APIFY_LINKEDIN_APPROVED;
   delete process.env.APIFY_TOKEN;
 }
+
+const { linkedInProfile, isRemoteHiring } = await import("../src/lib/prospects/linkedinReactions.mjs");
+const { normalizeLinkedInReaction } = await import("../src/lib/prospects/sources.ts");
+assert.equal(linkedInProfile("https://in.linkedin.com/in/example/recent-activity/reactions/?trk=test"), "https://www.linkedin.com/in/example");
+assert.equal(linkedInProfile("https://linkedin.com.example.org/in/example"), null);
+assert.equal(linkedInProfile("https://www.linkedin.com/posts/example"), null);
+const likedPost = normalizeLinkedInReaction({
+  action: "Example likes this",
+  actor: { name: "Example reactor" },
+  post: {
+    ...post,
+    content: "Front-end developer hiring. Location: Remote worldwide. Type: Full-time. Apply here.",
+    author: { name: "Example recruiter" },
+  },
+});
+assert.equal(likedPost.author, "Example recruiter");
+assert.ok(isRemoteHiring(likedPost.body));
+assert.ok(!isLinkedInContract(likedPost.body));
+assert.ok(!isRemoteHiring("I am open to work as a remote React developer. Hire me."));
+assert.ok(!isRemoteHiring("Hiring a backend developer. Onsite only."));
+assert.equal(normalizeLinkedInReaction({ action: "Example likes this" }), null);

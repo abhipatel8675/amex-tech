@@ -1,5 +1,6 @@
 "use server";
 
+import { LINKEDIN_REACTIONS } from "@/lib/prospects/linkedinReactions.mjs";
 import { LINKEDIN_CONTRACTS, LINKEDIN_CONTRACT_HOURS } from "@/lib/prospects/linkedinContracts.mjs";
 import { bookmarks } from "@/lib/prospects/craigslist";
 import { revalidatePath } from "next/cache";
@@ -32,7 +33,7 @@ async function requireDevRole() {
 
 const clean = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
 
-export type FeedView = "contracts" | "history" | "shortlist" | "new" | "followup" | "sent" | "replied" | "skipped";
+export type FeedView = "reactions" | "contracts" | "history" | "shortlist" | "new" | "followup" | "sent" | "replied" | "skipped";
 
 export type FeedQuery = { latestLinkedInOnly?: boolean; jobSource?:string; recent?:boolean; search?:string; view: FeedView; platform: Platform | "all"; maxAgeHours: number; minScore: number };
 
@@ -47,6 +48,7 @@ export type FeedStats = {
   waitingForAi: number;
   apifySpend: number;
   apifyBudget: number;
+  latestReactionRun: { created_at: string; status: string; found: number; kept: number; error: string | null } | null;
   lastRuns: { source: string; created_at: string; status: string; kept: number; error: string | null }[];
 };
 
@@ -75,8 +77,8 @@ export async function listProspects(q: FeedQuery): Promise<{ items: Prospect[]; 
     if(q.search?.trim())for(const filter of historyFilters(q.search))query=query.or(filter);
   } else if (q.view === "shortlist") {
     query = query.eq("community","Team shortlist").in("status",["new","expired"]).order("created_at",{ascending:false});
-  } else if (q.view === "contracts") {
-    query = query.eq("platform", "linkedin").eq("origin", "auto").eq("community", LINKEDIN_CONTRACTS)
+  } else if (q.view === "contracts" || q.view === "reactions") {
+    query = query.eq("platform", "linkedin").eq("origin", "auto").eq("community", q.view === "reactions" ? LINKEDIN_REACTIONS : LINKEDIN_CONTRACTS)
       .eq("status", "new").gte("posted_at", new Date(Date.now() - LINKEDIN_CONTRACT_HOURS * 3600000).toISOString())
       .order("posted_at", { ascending: false });
   } else if (q.view === "new") {
@@ -84,7 +86,7 @@ export async function listProspects(q: FeedQuery): Promise<{ items: Prospect[]; 
     if (q.minScore > 0) query = query.gte("score", q.minScore);
     const latestLinkedIn = q.platform === "linkedin" && q.latestLinkedInOnly;
     const maxAgeHours = latestLinkedIn ? 24 : q.maxAgeHours;
-    if (latestLinkedIn) query = query.eq("origin", "auto").or(`community.is.null,community.neq.${LINKEDIN_CONTRACTS}`);
+    if (latestLinkedIn) query = query.eq("origin", "auto").or(`community.is.null,community.not.in.(${LINKEDIN_CONTRACTS},${LINKEDIN_REACTIONS})`);
     if (maxAgeHours > 0) query = query.gte("posted_at", new Date(Date.now() - maxAgeHours * 3600000).toISOString());
     query = query.order(q.recent===false?"score":"posted_at",{ascending:false,nullsFirst:false}).order("created_at", { ascending: false });
   } else if (q.view === "followup") {
@@ -99,7 +101,7 @@ export async function listProspects(q: FeedQuery): Promise<{ items: Prospect[]; 
   const { data, error } = await query;
   if (error) throw new Error(error.message);
 
-  const [found, sent, replied, skipped, due, waiting, runs, spend] = await Promise.all([
+  const [found, sent, replied, skipped, due, waiting, runs, reactionRun, spend] = await Promise.all([
     db.from("prospects").select("id", { count: "exact", head: true }).gte("created_at", dayStart).not("status", "in", "(pending_ai,filtered)"),
     db.from("prospects").select("platform").gte("sent_at", dayStart),
     db.from("prospects").select("id", { count: "exact", head: true }).gte("replied_at", dayStart),
@@ -107,6 +109,10 @@ export async function listProspects(q: FeedQuery): Promise<{ items: Prospect[]; 
     db.from("prospects").select("id", { count: "exact", head: true }).eq("status", "sent").lte("follow_up_at", today),
     db.from("prospects").select("id", { count: "exact", head: true }).eq("status", "pending_ai"),
     db.from("prospect_runs").select("source, created_at, status, kept, error").order("created_at", { ascending: false }).limit(20),
+    q.view === "reactions"
+      ? db.from("prospect_runs").select("created_at, status, found, kept, error").eq("source", "linkedin")
+        .eq("search_kind", "reactions").order("created_at", { ascending: false }).limit(1).maybeSingle()
+      : Promise.resolve({ data: null }),
     apifySpendThisMonth(db),
   ]);
 
@@ -133,6 +139,7 @@ export async function listProspects(q: FeedQuery): Promise<{ items: Prospect[]; 
       waitingForAi: waiting.count ?? 0,
       apifySpend: spend,
       apifyBudget: s.monthlyBudgetUsd,
+      latestReactionRun: reactionRun.data,
       lastRuns: AUTO_SOURCES.map((src) => latest.get(src)).filter((r): r is FeedStats["lastRuns"][number] => Boolean(r)),
     },
   };
@@ -302,6 +309,15 @@ export async function saveProspectSettings(formData: FormData): Promise<{ error?
   if (error) return { error: error.message };
   revalidatePath("/dashboard/dev/prospecting/settings");
   return {};
+}
+
+export async function checkLinkedInReactions(profile: string): Promise<string> {
+  const { db } = await requireDevRole();
+  try {
+    return await requestLinkedInSearch(db, await loadSettings(db), "reactions", profile);
+  } catch {
+    return "Could not confirm the profile check. Check the latest run before trying again.";
+  }
 }
 
 export async function findLinkedInLeads(contractsOnly = false): Promise<string> {
