@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import ApplicationHistory from "./ApplicationHistory";
 import { sendPost, type ApplicationReceipt, type emailBoard } from "../wordpress/actions";
 import { applicationChecks, mailbox } from "../wordpress/listing";
@@ -10,6 +10,15 @@ import css from "./feed.module.css";
 type Job = Awaited<ReturnType<typeof emailBoard>>["jobs"][number];
 type Draft = { subject: string; body: string };
 type Entry = { job: Job; draft: Draft };
+function watchRemoved(update: () => void) {
+  window.addEventListener("storage", update);
+  window.addEventListener("amex-feed-change", update);
+  return () => {
+    window.removeEventListener("storage", update);
+    window.removeEventListener("amex-feed-change", update);
+  };
+}
+
 export default function Composer({
   jobs,
   records = [],
@@ -44,7 +53,26 @@ export default function Composer({
     const receipt = receipts.get(j.url);
     return receipt ? (receipt.sent ? "Sent" : "Check sent mail") : j.status;
   };
-  const available = jobs.filter((j) => !status(j));
+  const storageKey = "amex:removed:" + feed + ":";
+  const open = jobs.filter(j => !status(j));
+  function snapshot() {
+    try {
+      return open.map(j => localStorage.getItem(storageKey + j.url) === "1" ? "1" : "0").join("");
+    } catch { return ""; }
+  }
+  const hidden = useSyncExternalStore(watchRemoved, snapshot, () => "");
+  const removed = open.filter((_, i) => hidden[i] === "1");
+  const available = open.filter((_, i) => hidden[i] !== "1");
+  function remove(job: Job, hide: boolean) {
+    try {
+      if (hide) localStorage.setItem(storageKey + job.url, "1");
+      else localStorage.removeItem(storageKey + job.url);
+      window.dispatchEvent(new Event("amex-feed-change"));
+      select(prev => prev.filter(k => k !== key(job)));
+      say(hide ? "Removed on this browser. Restore it from Removed." : "Restored to Open.");
+      show("Open");
+    } catch { say("Browser storage unavailable. No changes made."); }
+  }
   const [tab, show] = useState(
     available.length ? "Open" : uncertain.length ? "Unconfirmed" : sent.length ? "Sent" : "Open"
   );
@@ -98,6 +126,7 @@ export default function Composer({
     work(true);
     try {
       const entries: Entry[] = [];
+      const skipped: Job[] = [];
       for (const [i, job] of list.entries()) {
         const d = { ...draft(job) };
         if (prepare && !d.body.trim()) {
@@ -111,6 +140,10 @@ export default function Composer({
         }
         const body = signed(d.body, sender);
         if (!d.subject.trim() || d.subject.length > 180 || /[\r\n]/.test(d.subject) || d.body.trim().length < 80 || body.length > 5000) {
+          if (immediate && list.length > 1) {
+            skipped.push(job);
+            continue;
+          }
           say("Nothing sent. Check the subject and message (80–5000 characters) for " + job.title);
           const card = cards.current.get(key(job));
           if (card) {
@@ -123,8 +156,12 @@ export default function Composer({
         }
         entries.push({ job, draft: { ...d, body } });
       }
+      if (!entries.length) {
+        say("Nothing sent. " + skipped.length + " skipped. Check the subjects and messages in Open.");
+        return;
+      }
       say("");
-      if (immediate) { await send(entries); return; }
+      if (immediate) { await send(entries, skipped); return; }
       review(entries);
       modal.current?.showModal();
     } finally {
@@ -132,13 +169,18 @@ export default function Composer({
       work(false);
     }
   }
-  async function send(entries: Entry[]) {
+  async function send(entries: Entry[], skipped: Job[] = []) {
     if (sending.current || !direct || !entries.length) return;
     sending.current = true;
     work(true);
     let count = 0;
-    for (const { job, draft: d } of entries) {
-      say("Sending " + (count + 1) + " of " + entries.length + "…");
+    let stopped = "";
+    for (const [index, { job, draft: d }] of entries.entries()) {
+      say("Sending " + (index + 1) + " of " + entries.length + "…");
+      if (snapshot()[open.indexOf(job)] === "1") {
+        skipped.push(job);
+        continue;
+      }
       let result;
       try {
         result = await sendPost(
@@ -161,17 +203,24 @@ export default function Composer({
         record(prev => ({...prev, [job.url]: receipt}));
       }
       if (result !== "Sent") {
-        say(count + " sent. Stopped at " + job.to + ". " + result);
+        if (result === "Listing changed. Refresh before applying." || result === "Check the subject and message.") {
+          skipped.push(job);
+          continue;
+        }
+        stopped = " Stopped at " + job.to + ". " + result;
         break;
       }
       count++;
     }
-    if (count === entries.length) {
-      say(count + " sent via Zoho.");
-      if (count === available.length) show("Sent");
-    }
-    if (!selected.length && count < entries.length) {
-      select(entries.slice(count).map(e => key(e.job)));
+    const summary = skipped.length
+      ? " Skipped " + skipped.length + ". Check Open or Removed: " + skipped.map(j => j.title).join(", ")
+      : "";
+    say(count + " sent via Zoho." + stopped + summary);
+    if (count && !stopped) show("Sent");
+    if (stopped && !selected.length) select(entries.map(e => key(e.job)));
+    else if (!stopped) {
+      const completed = new Set(entries.filter(e => !skipped.includes(e.job)).map(e => key(e.job)));
+      select(prev => prev.filter(k => !completed.has(k)));
     }
     sending.current = false;
     work(false);
@@ -183,13 +232,22 @@ export default function Composer({
   return (
     <div className={css.wrap}>
       <div className={css.bar}>
-        {[["Open", available.length], ["Sent", sent.length], ["Unconfirmed", uncertain.length]].map(([label,count]) =>
+        {[["Open", available.length], ["Sent", sent.length], ["Unconfirmed", uncertain.length], ["Removed", removed.length]].map(([label,count]) =>
           <button key={label} disabled={busy} aria-pressed={tab === label}
             className={tab === label ? "action" : "outlineBtn"} onClick={() => show(String(label))}>
             {label} ({count})
           </button>)}
       </div>
-      {tab !== "Open" && <>
+      {tab === "Removed" && <>
+        <p role="status">{note}</p>
+        <p className="sub">Hidden on this browser while the post is in the feed.</p>
+        {removed.map(j => <article key={j.url} className={css.card}>
+          <strong>{j.title}</strong>
+          <button type="button" className="outlineBtn" aria-label={"Restore " + j.title}
+            onClick={() => remove(j, false)}>Restore</button>
+        </article>)}
+      </>}
+      {(tab === "Sent" || tab === "Unconfirmed") && <>
         <p role="status">{note}</p>
         <p className="sub">{tab === "Sent" ? "Zoho accepted these emails. Save a reminder or choose Follow Up to write an email." : "These sends have no confirmation. Check Zoho Sent before contacting anyone."}</p>
         {(tab === "Sent" ? sent : uncertain).map(item =>
@@ -253,7 +311,7 @@ export default function Composer({
           </button>
         </div>
         <p className="sub">
-          {direct ? "With no selection, all open posts are included. This sends immediately via Zoho, generating missing drafts and keeping your edits. Use Review batch to preview first." : "Connect Zoho above to send. Select posts to draft or review them first."}
+          {direct ? "With no selection, all open posts are included. Invalid drafts are skipped. This sends immediately via Zoho, generating missing drafts and keeping your edits. Use Review batch to preview first." : "Connect Zoho above to send. Select posts to draft or review them first."}
         </p>
         <p role="status">{note}</p>
         {!available.length && <p>No eligible posts right now.</p>}
@@ -291,6 +349,8 @@ export default function Composer({
                   )}
                   <div className="sub">
                     {j.to} · {j.date}
+                    <button type="button" className="outlineBtn" aria-label={"Remove " + j.title}
+                      onClick={() => remove(j, true)}>Remove</button>
                   </div>
                 </div>
                 <a

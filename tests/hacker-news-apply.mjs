@@ -15,8 +15,11 @@ function setup(direct, feed = "hacker-news", rows = jobs, outcome = 'Sent', gene
   const state = [], written = [], sent = [], api = {};
   let i = 0;
   const jsx = (type, props) => ({ type, props });
+  const browser = new Map();
+  const storage = { getItem:k=>browser.get(k), setItem:(k,v)=>browser.set(k,v), removeItem:k=>browser.delete(k) };
   const modules = {
     react: {
+      useSyncExternalStore: (_,read) => read(),
       useRef: current => state[i++] ??= { current },
       useState: initial => {
         const slot = i++;
@@ -28,13 +31,13 @@ function setup(direct, feed = "hacker-news", rows = jobs, outcome = 'Sent', gene
     },
     "react/jsx-runtime": {jsx, jsxs:jsx},
     "../wordpress/listing": {applicationChecks: () => [], mailbox:"test@example.org"},
-    "../wordpress/actions": {sendPost: async (...args) => {sent.push(args);return outcome;}},
+    "../wordpress/actions": {sendPost: async (...args) => {sent.push(args);return typeof outcome==="function" ? outcome(args[1]) : outcome;}},
     "./sender": sender,
     "./ApplicationHistory": {default:"history-card"},
-    "./writer": {writeEmail: async (text) => {written.push(text); return generated;}},
+    "./writer": {writeEmail: async (text) => {written.push(text); return typeof generated==="function" ? generated(text) : generated;}},
     "./feed.module.css": {default:{}}
   };
-  new Function("exports","require",code)(api,k=>modules[k]);
+  new Function("exports","require","localStorage","window",code)(api,k=>modules[k],storage,new EventTarget());
   function find(label) {
     i=0;
     const tree=api.default({jobs:rows,direct,feed,records});
@@ -126,7 +129,34 @@ for (const feed of ["hacker-news", "bluesky"]) {
   const invalid=setup(true,feed);
   invalid.find("textarea").onChange({target:{value:"Too short"}});
   await invalid.find(apply).onClick();
-  assert.equal(invalid.sent.length,0);
+  assert.deepEqual(invalid.sent.map(a=>a[1]),["test-2"]);
+  assert.ok(invalid.find("Select Test 1"));
+  const many=Array.from({length:13},(_,i)=>({...jobs[0],title:"Job "+i,url:"job-"+i,to:i+"@example.org"}));
+  const mixed=setup(true,feed,many,"Sent",text=>{
+    if(text.startsWith("Job 6\n")) throw Error("draft failed");
+    return "Good draft ".repeat(12);
+  });
+  await mixed.find("Apply and Send All (13)").onClick();
+  assert.deepEqual(mixed.sent.map(a=>a[1]),many.filter((_,i)=>i!==6).map(j=>j.url));
+  assert.equal(mixed.find("Sent (12)")["aria-pressed"], true);
+  mixed.find("Open (1)").onClick();
+  mixed.find("Remove Job 6").onClick();
+  assert.ok(mixed.find("Open (0)"));
+  mixed.find("Removed (1)").onClick();
+  mixed.find("Restore Job 6").onClick();
+  assert.ok(mixed.find("Open (1)"));
+  const hidden=setup(true,feed);
+  hidden.find("Remove Test 1").onClick();
+  await hidden.find("Apply and Send All (1)").onClick();
+  assert.deepEqual(hidden.sent.map(a=>a[1]),["test-2"]);
+  const empty=setup(true,feed,jobs,"Sent","");
+  await empty.find(apply).onClick();
+  assert.equal(empty.sent.length,0);
+  assert.ok(empty.find("Open (2)"));
+  const changed=setup(true,feed,jobs,url=>url==="test-1"?"Listing changed. Refresh before applying.":"Sent");
+  await changed.find(apply).onClick();
+  assert.ok(changed.find("Sent (1)"));
+  assert.ok(changed.find("Select Test 1"));
   const duplicate=setup(true,feed,[jobs[0],{...jobs[1],to:jobs[0].to}]);
   duplicate.find("input").onChange({target:{checked:true}});
   await duplicate.find(apply).onClick();

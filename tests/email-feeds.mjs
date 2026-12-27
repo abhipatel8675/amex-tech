@@ -51,3 +51,9 @@ console.log("Email-only feed filters passed");
 assert.equal(invitation("Apply by 22 Dec: " + to), "");
 assert.equal(invitation("I can see how to help out. Email me at " + to), "");
 assert.equal(invitation("Apply by email: " + to), to);
+assert.equal(invitation(`Location: Example City
+Willing to relocate: Yes
+Résumé/CV: sample
+Email: candidate@example.org
+Portfolio: example
+Available immediately, full-time or contract.`), "");

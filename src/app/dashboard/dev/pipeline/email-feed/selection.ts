@@ -20,6 +20,11 @@ export function invitation(raw: string) {
     !/\b(?:we.re hiring|we are hiring|join our team|to apply)\b/i.test(text)
   )
     return "";
+  // Candidate profiles often label a contact address "Email:" without inviting applications.
+  if (/\bwilling to relocate\s*:/i.test(text) &&
+      /\b(?:r[eé]sum[eé]\s*\/\s*cv|portfolio|technologies)\s*:/i.test(text) &&
+      !/\b(?:we.re hiring|we are hiring|join our team|to apply)\b/i.test(text))
+    return "";
   const addresses = [
     ...text.matchAll(
       /(?<![\w.!#$%&'*+/=?^~|-])[a-z0-9_+-]+(?:\.[a-z0-9_+-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,24}(?![\w-]|\.[\w])/gi
