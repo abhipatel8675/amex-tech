@@ -47,7 +47,7 @@ export default async function SourcesHub(){
         </Link>)}</div>
     </header>
     <section><div className="flex flex-wrap items-baseline gap-4 mb-3"><h2 className="text-xl font-bold">Social searches</h2>
-      <Link href={feed} className="underline text-sm">Open feed</Link>
+      {!admin&&<Link href={feed} className="underline text-sm">Open feed</Link>}
       {admin&&<Link href="/dashboard/dev/prospecting/settings" className="underline text-sm">Manage searches</Link>}</div>
       {admin&&<p className="mb-3 text-sm">Apify · {await verifyApify()}</p>}
       <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3">{AUTO_SOURCES.map((key,i)=>{
@@ -56,16 +56,17 @@ export default async function SourcesHub(){
         return <article className="rounded-2xl bg-white p-5 border border-slate-200" key={key}>
           <div className="flex flex-wrap justify-between gap-2"><h3 className="font-semibold">{label}</h3><span className="bg-slate-100 rounded-full px-2 py-1 text-xs">{status}</span></div>
           <p className="text-sm text-slate-600 my-3">{desc}</p>
+          {admin&&key==="linkedin"&&<Link href="/dashboard/dev/linkedin" className="mb-2 inline-block text-sm underline">Open LinkedIn leads</Link>}
           {run&&<p className="text-xs text-slate-600">{new Date(run.created_at).toLocaleString("en-US",{timeZone:"America/Los_Angeles"})} PT · {run.status} · {run.kept??0} saved</p>}
         </article>
       })}<article className="rounded-2xl bg-white p-5 border border-slate-200">
           <h3 className="font-semibold">Freelancer.com · Active projects</h3>
           <p className="my-3 text-sm">Worldwide service searches every 15 minutes. Review proposals here and place bids on Freelancer.</p>
-          <Link className="underline" href="/dashboard/sales#freelancer">View projects</Link>
+          <Link className="underline" href={admin ? "/dashboard/dev/pipeline" : "/dashboard/sales#freelancer"}>View projects</Link>
         </article><article className="rounded-2xl bg-white p-5 border border-slate-200">
           <h3 className="font-semibold">Craigslist · Saved links</h3>
           <p className="my-3 text-sm">Open current local searches and track team bookmarks. No automatic imports.</p>
-          <Link className="underline" href="/dashboard/sales#craigslist">Open Craigslist list</Link>
+          <Link className="underline" href={admin ? "/dashboard/dev/pipeline/craigslist" : "/dashboard/sales#craigslist"}>Open Craigslist list</Link>
         </article></div>
     </section>
     <section className="bg-white border border-slate-200 rounded-2xl p-5 space-y-3">

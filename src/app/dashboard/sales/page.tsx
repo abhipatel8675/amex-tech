@@ -12,6 +12,7 @@ export default async function SalesFeedPage() {
   const user = await currentUser();
   if (!user) redirect("/login");
   if (user.role === "client") redirect("/dashboard/client");
+  if (user.role === "dev") redirect("/dashboard/dev/linkedin");
   const published = portfolioIndex(await getProjects());
-  return <ProspectFeed published={published} isDev={user.role === "dev"} />;
+  return <ProspectFeed published={published} isDev={false} />;
 }

@@ -52,8 +52,7 @@ export default function DevShell({ children, variant = "dev" }: { children: Reac
   const router = useRouter();
   const drawer = useRef<HTMLDialogElement>(null);
   const close = () => drawer.current?.close();
-  const selectedPath = pathname === "/dashboard/dev/prospecting" ? "/dashboard/sales"
-    : pathname === "/dashboard/dev/sources" ? "/dashboard/sales/sources" : pathname;
+  const selectedPath = pathname === "/dashboard/dev/sources" ? "/dashboard/sales/sources" : pathname;
   const current = groups.flatMap(group => group.links)
     .filter(link => selectedPath === link.href || selectedPath.startsWith(link.href + "/"))
     .sort((a, b) => b.href.length - a.href.length)[0];
