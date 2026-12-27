@@ -141,9 +141,11 @@ export async function fetchHn(sinceUnix: number): Promise<RawPost[]> {
 
 export const apifyConfigured = () => Boolean(process.env.APIFY_TOKEN);
 const APIFY = "https://api.apify.com/v2";
-const apifyHeaders = () => ({ Authorization:"Bearer "+(process.env.APIFY_TOKEN??"").trim() });
-export const apifyEnabled = (source:"x"|"linkedin") => apifyConfigured() &&
-  (source==="x"?process.env.APIFY_X_APPROVED:process.env.APIFY_LINKEDIN_APPROVED)==="true";
+const apifyToken = (source: "x" | "linkedin") =>
+  (source === "linkedin" ? process.env.APIFY_LINKEDIN_TOKEN : process.env.APIFY_TOKEN)?.trim();
+const apifyHeaders = (source: "x" | "linkedin" = "x") => ({ Authorization: "Bearer " + (apifyToken(source) ?? "") });
+export const apifyEnabled = (source: "x" | "linkedin") => Boolean(apifyToken(source)) &&
+  (source === "x" ? process.env.APIFY_X_APPROVED : process.env.APIFY_LINKEDIN_APPROVED) === "true";
 export async function verifyApify(){
   if(!apifyConfigured())return "No token configured";
   try{
@@ -163,11 +165,16 @@ export function apifyInput(source: "x" | "linkedin", s: ProspectSettings, now=Da
   return { searchQueries: [queries[slot%queries.length]], maxPosts: s.linkedin.maxPosts, postedLimit: "24h", sortBy: "date" };
 }
 
-export async function startApifyRun(source:"x"|"linkedin", actor: string, input: Record<string, unknown>): Promise<string> {
+export async function startApifyRun(source:"x"|"linkedin", actor: string, input: Record<string, unknown>, maxChargeUsd?: number): Promise<string> {
   if(!apifyEnabled(source))throw Error("Source paused");
-  const res = await fetch(`${APIFY}/acts/${encodeURIComponent(actor)}/runs`, {
+  const runUrl = new URL(`${APIFY}/acts/${encodeURIComponent(actor)}/runs`);
+  if (maxChargeUsd !== undefined) {
+    runUrl.searchParams.set("maxTotalChargeUsd", String(maxChargeUsd));
+    runUrl.searchParams.set("restartOnError", "false");
+  }
+  const res = await fetch(runUrl, {
     method: "POST",
-    headers: { ...apifyHeaders(), "Content-Type": "application/json" },
+    headers: { ...apifyHeaders(source), "Content-Type": "application/json" },
     body: JSON.stringify(input),
     signal: AbortSignal.timeout(15000),
   });
@@ -179,14 +186,14 @@ export async function startApifyRun(source:"x"|"linkedin", actor: string, input:
 
 export type ApifyRunState = { status: "running" | "done" | "failed"; items: Record<string, unknown>[]; usageUsd: number; error?: string };
 
-export async function collectApifyRun(runId: string): Promise<ApifyRunState> {
-  const run = await fetch(`${APIFY}/actor-runs/${runId}`, { headers:apifyHeaders(), cache:"no-store", signal: AbortSignal.timeout(10000) }).then((r) => r.json());
+export async function collectApifyRun(runId: string, source: "x" | "linkedin" = "x"): Promise<ApifyRunState> {
+  const run = await fetch(`${APIFY}/actor-runs/${runId}`, { headers:apifyHeaders(source), cache:"no-store", signal: AbortSignal.timeout(10000) }).then((r) => r.json());
   if(!run.data?.status)throw Error("Apify run unavailable");
   const d = run.data;
   if (["READY", "RUNNING"].includes(d.status)) return { status: "running", items: [], usageUsd: 0 };
   const usageUsd = Number(d.usageTotalUsd) || 0;
   if (d.status !== "SUCCEEDED") return { status: "failed", items: [], usageUsd, error: `Apify run ${d.status ?? "unknown"}` };
-  const items = await fetch(`${APIFY}/datasets/${d.defaultDatasetId}/items?clean=true&format=json`, { headers:apifyHeaders(), cache:"no-store", signal: AbortSignal.timeout(15000) }).then((r) => r.json());
+  const items = await fetch(`${APIFY}/datasets/${d.defaultDatasetId}/items?clean=true&format=json`, { headers:apifyHeaders(source), cache:"no-store", signal: AbortSignal.timeout(15000) }).then((r) => r.json());
   if(!Array.isArray(items))throw Error("Apify dataset unavailable");
   return { status: "done", items, usageUsd };
 }

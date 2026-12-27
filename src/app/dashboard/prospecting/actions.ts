@@ -11,7 +11,7 @@ import { parseShortlist, audienceFor } from "@/lib/prospects/shortlist";
 import { analyzeRequest, initialReview } from "@/lib/prospects/intent";
 import { classifyProspect, aiConfigured } from "@/lib/prospects/ai";
 import { fetchJobBoards, apifyEnabled, officialX, redditConfigured, xConfigured } from "@/lib/prospects/sources";
-import { storePosts, loadSettings, apifySpendThisMonth, tick } from "@/lib/prospects/engine";
+import { storePosts, loadSettings, apifySpendThisMonth, requestLinkedInSearch, tick } from "@/lib/prospects/engine";
 import { PLATFORMS, AUTO_SOURCES, mergeSettings, pacificDay, platformFromUrl, type Platform, type Prospect, type ProspectSettings } from "@/lib/prospects/types";
 
 // Server Functions are reachable by direct POST, so every one re-checks the user.
@@ -294,6 +294,15 @@ export async function saveProspectSettings(formData: FormData): Promise<{ error?
   if (error) return { error: error.message };
   revalidatePath("/dashboard/dev/prospecting/settings");
   return {};
+}
+
+export async function findLinkedInLeads(): Promise<string> {
+  const { db } = await requireDevRole();
+  try {
+    return await requestLinkedInSearch(db, await loadSettings(db));
+  } catch {
+    return "Could not confirm the cloud search. Check the latest run before trying again.";
+  }
 }
 
 // Runs one scheduler tick now (for testing setup without waiting for the cron).

@@ -32,3 +32,21 @@ try{
  assert.deepEqual(success.items,[post]);
  await assert.rejects(collectApifyRun("fixture"),/dataset unavailable/);
 }finally{globalThis.fetch=originalFetch;}
+
+try {
+  process.env.APIFY_LINKEDIN_APPROVED = "true";
+  process.env.APIFY_LINKEDIN_TOKEN = "fixture-linkedin";
+  process.env.APIFY_TOKEN = "fixture-existing";
+  globalThis.fetch = async (url, options) => {
+    assert.equal(url.searchParams.get("maxTotalChargeUsd"), "0.05");
+    assert.equal(url.searchParams.get("restartOnError"), "false");
+    assert.equal(options.headers.Authorization, "Bearer fixture-linkedin");
+    return Response.json({data: {id: "fixture"}});
+  };
+  assert.equal(await startApifyRun("linkedin", s.linkedin.actor, apifyInput("linkedin", s), 0.05), "fixture");
+} finally {
+  globalThis.fetch = originalFetch;
+  delete process.env.APIFY_LINKEDIN_TOKEN;
+  delete process.env.APIFY_LINKEDIN_APPROVED;
+  delete process.env.APIFY_TOKEN;
+}

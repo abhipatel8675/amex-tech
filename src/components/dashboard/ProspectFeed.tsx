@@ -12,7 +12,7 @@ import { buyerReply, type PortfolioEntry } from "@/lib/prospects/proposal";
 import { dmStarter } from "@/lib/salesDrafts";
 import { PLATFORM_LABEL, PLATFORM_COLOR, PLATFORMS, type Platform, type Prospect } from "@/lib/prospects/types";
 import {
-  refreshPublicJobs, importCraigslist, saveBuyerName, testOwnerMailbox, importShortlist, listProspects, markSent, markFollowedUp, markReplied, setProspectStatus, saveDraft, redraft,
+  findLinkedInLeads, refreshPublicJobs, importCraigslist, saveBuyerName, testOwnerMailbox, importShortlist, listProspects, markSent, markFollowedUp, markReplied, setProspectStatus, saveDraft, redraft,
   type FeedQuery, type FeedStats, type FeedView,
 } from "@/app/dashboard/prospecting/actions";
 
@@ -355,6 +355,8 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
   const [service,setService] = useState("");
   const [history,setHistory]=useState("");
   const [showSavedLinkedIn,setShowSavedLinkedIn]=useState(false);
+  const [linkedInNotice, setLinkedInNotice] = useState("");
+  const [startingLinkedIn, setStartingLinkedIn] = useState(false);
   const [kind,setKind]=useState("");
   const [term,setTerm] = useState("");
   const recent=q.recent!==false;
@@ -587,8 +589,26 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
       </div>
       {!freelancer && selection==="linkedin" && q.view==="new" && <>
         <PlatformSearch name="LinkedIn"/>
+        {isDev && <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
+          <button type="button" className="rounded-lg border px-3 py-2 font-semibold disabled:opacity-50"
+            disabled={access!=="Enabled" || startingLinkedIn || lastCheck?.status==="running"}
+            onClick={async () => {
+              setStartingLinkedIn(true);
+              try {
+                setLinkedInNotice(await findLinkedInLeads());
+                await load();
+              } catch {
+                setLinkedInNotice("Cloud search could not be started.");
+              } finally {
+                setStartingLinkedIn(false);
+              }
+            }}>
+            {startingLinkedIn ? "Starting search…" : "Find LinkedIn Leads"}
+          </button>
+          <p role="status">{lastCheck?.status==="running" ? "Cloud search in progress." : linkedInNotice}</p>
+        </div>}
         {access!=="Enabled" && <div className="mb-4 text-sm text-slate-600">
-          <span>Automatic imports {access?.toLowerCase()??"pending"}. </span>
+          <span>Cloud search {access?.toLowerCase()??"pending"}. </span>
           <button type="button" aria-expanded={showSavedLinkedIn} className="underline" onClick={()=>setShowSavedLinkedIn(v=>!v)}>
             {showSavedLinkedIn?"Hide saved LinkedIn posts":"Show saved LinkedIn posts"}
           </button>

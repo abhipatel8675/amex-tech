@@ -67,7 +67,8 @@ export async function apifySpendThisMonth(db: SupabaseClient): Promise<number> {
   const start = new Date();
   start.setUTCDate(1);
   start.setUTCHours(0, 0, 0, 0);
-  const { data } = await db.from("prospect_runs").select("cost_usd").in("source", ["x", "linkedin"]).gte("created_at", start.toISOString());
+  const { data, error } = await db.from("prospect_runs").select("cost_usd").in("source", ["x", "linkedin"]).gte("created_at", start.toISOString());
+  if (error) throw new Error("Could not verify the shared prospecting budget.");
   return (data ?? []).reduce((n, r) => n + Number(r.cost_usd || 0), 0);
 }
 
@@ -76,6 +77,29 @@ type RunLog = { source: AutoSource; result: string };
 async function logRun(db: SupabaseClient, row: Record<string, unknown>) {
   const { error } = await db.from("prospect_runs").insert(row);
   if (error) console.error("prospect_runs:", error.message);
+}
+
+// Both the dashboard and scheduler reserve the same database slot before a paid run.
+export async function requestLinkedInSearch(db: SupabaseClient, s: ProspectSettings) {
+  if (!s.linkedin.enabled || !apifyEnabled("linkedin")) return "Cloud search requires LinkedIn provider approval.";
+  if (!aiConfigured()) return "Cloud search requires draft generation to be configured.";
+  const input = apifyInput("linkedin", s);
+  input.maxPosts = Math.min(s.linkedin.maxPosts, 10);
+  const maxChargeUsd = 0.05;
+  const spend = await apifySpendThisMonth(db);
+  if (spend + maxChargeUsd > s.monthlyBudgetUsd) return "The run limit exceeds the remaining prospecting budget.";
+
+  const { data: reservation, error } = await db.from("prospect_runs").insert({
+    source: "linkedin", status: "running", cost_usd: maxChargeUsd
+  }).select("id").single();
+  if (error?.code === "23505") return "A LinkedIn search is already running.";
+  if (error || !reservation) throw new Error("Could not reserve a LinkedIn search.");
+
+  // Keep the reservation on uncertain provider or database failures to prevent a duplicate paid run.
+  const runId = await startApifyRun("linkedin", s.linkedin.actor, input, maxChargeUsd);
+  const { error: updateError } = await db.from("prospect_runs").update({ apify_run_id: runId }).eq("id", reservation.id);
+  if (updateError) throw new Error("Could not record the LinkedIn search.");
+  return "Cloud search started. Drafts will appear here after screening.";
 }
 
 async function finishRun(db:SupabaseClient,s:ProspectSettings,source:"x"|"linkedin",id:string,state:Awaited<ReturnType<typeof collectApifyRun>>){
@@ -95,7 +119,7 @@ export async function linkedInFinished(db:SupabaseClient,runId:string){
   if(!data || data.status!=="running")return;
   const s=await loadSettings(db);
   if(!s.linkedin.enabled)return;
-  const state=await collectApifyRun(runId);
+  const state=await collectApifyRun(runId, "linkedin");
   if(state.status==="running")return;
   const kept=await finishRun(db,s,"linkedin",data.id,state);
   if(kept)await classifyPending(db,s,Date.now()+20000,"linkedin");
@@ -112,8 +136,15 @@ export async function tick(db: SupabaseClient, deadline: number): Promise<{ runs
   for (const r of running ?? []) {
     const source = r.source as "x" | "linkedin";
     if(!apifyEnabled(source))continue;
+    if (!r.apify_run_id) {
+      if (Date.now() - new Date(r.created_at).getTime() > 3600000) {
+        await db.from("prospect_runs").update({ status: "failed", error: "Provider did not confirm the search" })
+          .eq("id", r.id).eq("status", "running").is("apify_run_id", null);
+      }
+      continue;
+    }
     try {
-      const state = await collectApifyRun(r.apify_run_id);
+      const state = await collectApifyRun(r.apify_run_id, source);
       if (state.status === "running") {
         // Give up on runs stuck for over an hour.
         if (Date.now() - new Date(r.created_at).getTime() > 3600000) await db.from("prospect_runs").update({ status: "failed", error: "Timed out waiting for Apify" }).eq("id", r.id);
@@ -165,6 +196,10 @@ export async function tick(db: SupabaseClient, deadline: number): Promise<{ runs
         const kept = await storePosts(db, posts, s, 24 * 31);
         await logRun(db, { source, found: posts.length, kept });
         runs.push({ source, result: `${posts.length} → ${kept} new` });
+      } else if (source === "linkedin") {
+        if (process.env.APIFY_LINKEDIN_MANUAL_ONLY === "false" && apifyEnabled("linkedin")) {
+          runs.push({ source, result: await requestLinkedInSearch(db, s) });
+        }
       } else {
         if (!apifyEnabled(source)) continue;
         if (spend >= s.monthlyBudgetUsd) {
