@@ -1,3 +1,4 @@
+import { LINKEDIN_CONTRACT_QUERY } from "./linkedinContracts.mjs";
 import type { Platform, ProspectSettings } from "./types";
 
 // A post as fetched, before filtering and AI.
@@ -154,13 +155,18 @@ export async function verifyApify(){
   }catch{return "Verification unavailable";}
 }
 
-export function apifyInput(source: "x" | "linkedin", s: ProspectSettings, now=Date.now()): Record<string, unknown> {
+export function apifyInput(source: "x" | "linkedin", s: ProspectSettings, now=Date.now(), searchKind: "buyer"|"contract" = "buyer"): Record<string, unknown> {
   if (source === "x") {
     const since = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
     return { searchTerms: [`${s.x.query} since:${since}`], sort: "Latest", maxItems: s.x.maxItems, tweetLanguage: "en" };
   }
+  if (!Number.isInteger(s.linkedin.maxPosts) || s.linkedin.maxPosts < 1) throw Error("Check LinkedIn search settings");
+  if (searchKind === "contract") return {
+    searchQueries: [LINKEDIN_CONTRACT_QUERY], maxPosts: Math.min(s.linkedin.maxPosts, 10),
+    postedLimit: "week", sortBy: "date",
+  };
   const queries=s.linkedin.queries.map(q=>q.trim()).filter(Boolean);
-  if(!queries.length || !Number.isInteger(s.linkedin.maxPosts) || s.linkedin.maxPosts<1)throw Error("Check LinkedIn search settings");
+  if(!queries.length)throw Error("Check LinkedIn search settings");
   const slot=Math.floor(now/(Math.max(30,s.linkedin.everyMin)*60000));
   return { searchQueries: [queries[slot%queries.length]], maxPosts: s.linkedin.maxPosts, postedLimit: "24h", sortBy: "date" };
 }

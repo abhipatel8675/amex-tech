@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import {mergeSettings} from "../src/lib/prospects/types.ts";
 import {apifyInput,normalizeApifyItem,startApifyRun} from "../src/lib/prospects/sources.ts";
+import { isLinkedInContract, LINKEDIN_CONTRACT_HOURS } from "../src/lib/prospects/linkedinContracts.mjs";
 const s=mergeSettings({linkedin:{queries:["looking for a developer","need a web developer"]}});
 const queries=new Set();
 for(let n=0;n<4;n++){
@@ -19,6 +20,26 @@ assert.equal(result.body,post.content);
 assert.equal(result.author,"Example");
 assert.equal(result.posted_at,new Date(post.postedAt.timestamp).toISOString());
 assert.equal(normalizeApifyItem("linkedin",{...post,linkedinUrl:"https://example.com/posts/example"}),null);
+const now = Date.now();
+const contractPost = normalizeApifyItem("linkedin", {
+  ...post,
+  content: "Actively hiring Frontend Engineers (Fully Remote)! $65–$120/hour. React and TypeScript. Flexible ad hoc contract. Application link in first comment.",
+  postedAt: { timestamp: now - 4 * 24 * 3600000 },
+});
+assert.ok(isLinkedInContract(contractPost.body));
+const ageHours = (now - Date.parse(contractPost.posted_at)) / 3600000;
+assert.ok(ageHours > 24 && ageHours < LINKEDIN_CONTRACT_HOURS);
+const contractInput = apifyInput("linkedin", mergeSettings({ linkedin: { maxPosts: 50 } }), now, "contract");
+assert.equal(contractInput.postedLimit, "week");
+assert.equal(contractInput.sortBy, "date");
+assert.equal(contractInput.maxPosts, 10);
+assert.equal(contractInput.searchQueries.length, 1);
+assert.match(contractInput.searchQueries[0], /frontend engineer/);
+assert.ok(!isLinkedInContract("Hiring a full-time employee, remote TypeScript engineer. No contracts."));
+assert.ok(!isLinkedInContract("Hiring an unpaid React freelancer, fully remote."));
+assert.ok(!isLinkedInContract("Open to work as a remote React contract engineer. Hire me!"));
+assert.ok(!isLinkedInContract("Hiring a TypeScript contractor, onsite only."));
+assert.ok(!isLinkedInContract("Hiring for a remote frontend contract. Role filled."));
 process.env.APIFY_LINKEDIN_APPROVED="false";
 await assert.rejects(startApifyRun("linkedin",s.linkedin.actor,{}),/paused/);
 

@@ -1,5 +1,6 @@
 "use server";
 
+import { LINKEDIN_CONTRACTS, LINKEDIN_CONTRACT_HOURS } from "@/lib/prospects/linkedinContracts.mjs";
 import { bookmarks } from "@/lib/prospects/craigslist";
 import { revalidatePath } from "next/cache";
 import { currentUser } from "@/lib/access";
@@ -31,7 +32,7 @@ async function requireDevRole() {
 
 const clean = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
 
-export type FeedView = "history" | "shortlist" | "new" | "followup" | "sent" | "replied" | "skipped";
+export type FeedView = "contracts" | "history" | "shortlist" | "new" | "followup" | "sent" | "replied" | "skipped";
 
 export type FeedQuery = { latestLinkedInOnly?: boolean; jobSource?:string; recent?:boolean; search?:string; view: FeedView; platform: Platform | "all"; maxAgeHours: number; minScore: number };
 
@@ -74,12 +75,16 @@ export async function listProspects(q: FeedQuery): Promise<{ items: Prospect[]; 
     if(q.search?.trim())for(const filter of historyFilters(q.search))query=query.or(filter);
   } else if (q.view === "shortlist") {
     query = query.eq("community","Team shortlist").in("status",["new","expired"]).order("created_at",{ascending:false});
+  } else if (q.view === "contracts") {
+    query = query.eq("platform", "linkedin").eq("origin", "auto").eq("community", LINKEDIN_CONTRACTS)
+      .eq("status", "new").gte("posted_at", new Date(Date.now() - LINKEDIN_CONTRACT_HOURS * 3600000).toISOString())
+      .order("posted_at", { ascending: false });
   } else if (q.view === "new") {
     query = query.eq("status", "new");
     if (q.minScore > 0) query = query.gte("score", q.minScore);
     const latestLinkedIn = q.platform === "linkedin" && q.latestLinkedInOnly;
     const maxAgeHours = latestLinkedIn ? 24 : q.maxAgeHours;
-    if (latestLinkedIn) query = query.eq("origin", "auto");
+    if (latestLinkedIn) query = query.eq("origin", "auto").or(`community.is.null,community.neq.${LINKEDIN_CONTRACTS}`);
     if (maxAgeHours > 0) query = query.gte("posted_at", new Date(Date.now() - maxAgeHours * 3600000).toISOString());
     query = query.order(q.recent===false?"score":"posted_at",{ascending:false,nullsFirst:false}).order("created_at", { ascending: false });
   } else if (q.view === "followup") {
@@ -299,10 +304,10 @@ export async function saveProspectSettings(formData: FormData): Promise<{ error?
   return {};
 }
 
-export async function findLinkedInLeads(): Promise<string> {
+export async function findLinkedInLeads(contractsOnly = false): Promise<string> {
   const { db } = await requireDevRole();
   try {
-    return await requestLinkedInSearch(db, await loadSettings(db));
+    return await requestLinkedInSearch(db, await loadSettings(db), contractsOnly === true ? "contract" : "buyer");
   } catch {
     return "Could not confirm the cloud search. Check the latest run before trying again.";
   }

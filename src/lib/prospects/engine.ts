@@ -1,3 +1,4 @@
+import { isLinkedInContract, LINKEDIN_CONTRACTS, LINKEDIN_CONTRACT_HOURS } from "./linkedinContracts.mjs";
 import { analyzeRequest, initialReview, SEARCHES } from "./intent";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { mergeSettings, pacificDay, AUTO_SOURCES, type AutoSource, type Prospect, type ProspectSettings, type ScheduledSource } from "./types";
@@ -37,7 +38,7 @@ export async function storePosts(db: SupabaseClient, posts: RawPost[], s: Prospe
   const { data, error } = await db
     .from("prospects")
     // Without an AI key, show posts unscored rather than holding them for screening.
-    .upsert(keep.map((p) => ({ ...p, ...initialReview(p.title,p.body,p.platform), origin: "auto", status: aiConfigured() ? "pending_ai" : "new" })), { onConflict: "url", ignoreDuplicates: true })
+    .upsert(keep.map((p) => ({ ...p, ...initialReview(p.title,p.body,p.platform), ...(p.community === LINKEDIN_CONTRACTS ? { draft: null } : {}), origin: "auto", status: aiConfigured() ? "pending_ai" : "new" })), { onConflict: "url", ignoreDuplicates: true })
     .select("id");
   if (error) throw new Error(error.message);
   return data?.length ?? 0;
@@ -80,17 +81,17 @@ async function logRun(db: SupabaseClient, row: Record<string, unknown>) {
 }
 
 // Both the dashboard and scheduler reserve the same database slot before a paid run.
-export async function requestLinkedInSearch(db: SupabaseClient, s: ProspectSettings) {
+export async function requestLinkedInSearch(db: SupabaseClient, s: ProspectSettings, searchKind: "buyer"|"contract" = "buyer") {
   if (!s.linkedin.enabled || !apifyEnabled("linkedin")) return "Cloud search requires LinkedIn provider approval.";
   if (!aiConfigured()) return "Cloud search requires draft generation to be configured.";
-  const input = apifyInput("linkedin", s);
+  const input = apifyInput("linkedin", s, Date.now(), searchKind);
   input.maxPosts = Math.min(s.linkedin.maxPosts, 10);
   const maxChargeUsd = 0.05;
   const spend = await apifySpendThisMonth(db);
   if (spend + maxChargeUsd > s.monthlyBudgetUsd) return "The run limit exceeds the remaining prospecting budget.";
 
   const { data: reservation, error } = await db.from("prospect_runs").insert({
-    source: "linkedin", status: "running", cost_usd: maxChargeUsd
+    source: "linkedin", status: "running", cost_usd: maxChargeUsd, search_kind: searchKind
   }).select("id").single();
   if (error?.code === "23505") return "A LinkedIn search is already running.";
   if (error || !reservation) throw new Error("Could not reserve a LinkedIn search.");
@@ -102,9 +103,13 @@ export async function requestLinkedInSearch(db: SupabaseClient, s: ProspectSetti
   return "Cloud search started. Drafts will appear here after screening.";
 }
 
-async function finishRun(db:SupabaseClient,s:ProspectSettings,source:"x"|"linkedin",id:string,state:Awaited<ReturnType<typeof collectApifyRun>>){
+async function finishRun(db:SupabaseClient,s:ProspectSettings,source:"x"|"linkedin",id:string,state:Awaited<ReturnType<typeof collectApifyRun>>, searchKind: string | null){
   const posts=state.items.map(item=>normalizeApifyItem(source,item)).filter((p):p is RawPost=>p!==null && (source!=="linkedin" || Boolean(p.posted_at && Date.parse(p.posted_at)<=Date.now()+60000)));
-  const kept=state.status==="done"?await storePosts(db,posts,s,source==="linkedin"?24:48):0;
+  const contracts = source === "linkedin" && searchKind === "contract";
+  const candidates = contracts ? posts.filter(post => isLinkedInContract(post.body ?? ""))
+    .map(post => ({ ...post, community: LINKEDIN_CONTRACTS })) : posts;
+  const hours = contracts ? LINKEDIN_CONTRACT_HOURS : source === "linkedin" ? 24 : 48;
+  const kept = state.status === "done" ? await storePosts(db, candidates, s, hours, contracts) : 0;
   const cost=Math.max(state.usageUsd,state.items.length*s[source].pricePerItem);
   const {error}=await db.from("prospect_runs").update({status:state.status,found:state.items.length,kept,cost_usd:cost,error:state.error??null}).eq("id",id).eq("status","running");
   if(error)throw error;
@@ -114,14 +119,14 @@ async function finishRun(db:SupabaseClient,s:ProspectSettings,source:"x"|"linked
 // The notification is a wake-up only. Read data from the recorded run using server credentials.
 export async function linkedInFinished(db:SupabaseClient,runId:string){
   if(!apifyEnabled("linkedin"))return;
-  const {data,error}=await db.from("prospect_runs").select("id,status").eq("source","linkedin").eq("apify_run_id",runId).maybeSingle();
+  const {data,error}=await db.from("prospect_runs").select("id,status,search_kind").eq("source","linkedin").eq("apify_run_id",runId).maybeSingle();
   if(error)throw error;
   if(!data || data.status!=="running")return;
   const s=await loadSettings(db);
   if(!s.linkedin.enabled)return;
   const state=await collectApifyRun(runId, "linkedin");
   if(state.status==="running")return;
-  const kept=await finishRun(db,s,"linkedin",data.id,state);
+  const kept=await finishRun(db,s,"linkedin",data.id,state,data.search_kind);
   if(kept)await classifyPending(db,s,Date.now()+20000,"linkedin");
 }
 
@@ -150,7 +155,7 @@ export async function tick(db: SupabaseClient, deadline: number): Promise<{ runs
         if (Date.now() - new Date(r.created_at).getTime() > 3600000) await db.from("prospect_runs").update({ status: "failed", error: "Timed out waiting for Apify" }).eq("id", r.id);
         continue;
       }
-      const kept=await finishRun(db,s,source,r.id,state);
+      const kept=await finishRun(db,s,source,r.id,state,r.search_kind);
       runs.push({ source, result: `collected ${state.items.length} → ${kept} new` });
     } catch (err) {
       await db.from("prospect_runs").update({ status: "failed", error: err instanceof Error ? err.message : String(err) }).eq("id", r.id).eq("status","running");
@@ -246,7 +251,7 @@ export async function classifyPending(db: SupabaseClient, s: ProspectSettings, d
         try {
           const c = await classifyProspect(p, s, timeout);
           // Hand-added posts always reach the feed; the AI only drafts for them.
-          const status = p.origin === "manual" || c.ai.is_buyer ? "new" : "filtered";
+          const status = p.origin === "manual" || p.community === LINKEDIN_CONTRACTS || c.ai.is_buyer ? "new" : "filtered";
           await db.from("prospects").update({ ai: c.ai, score: c.score, draft: c.draft ?? (c.ai.is_buyer ? p.draft : null), status, ai_attempts: p.ai_attempts + 1 }).eq("id", p.id);
           done++;
         } catch (err) {
@@ -268,7 +273,10 @@ async function housekeep(db: SupabaseClient) {
   const today = pacificDay();
   const threeDaysAgo = new Date(Date.now() - 3 * 86400000).toISOString();
   // Unanswered posts go cold fast.
-  const expired = await db.from("prospects").update({ status: "expired" }).is("buyer_email",null).eq("status", "new").or("community.is.null,community.neq.Team shortlist").lt("created_at", threeDaysAgo).select("id");
+  const contractsCutoff = new Date(Date.now() - LINKEDIN_CONTRACT_HOURS * 3600000).toISOString();
+  const expired = await db.from("prospects").update({ status: "expired" }).is("buyer_email",null).eq("status", "new")
+    .or(`and(or(community.is.null,community.not.in.(Team shortlist,${LINKEDIN_CONTRACTS})),created_at.lt.${threeDaysAgo}),and(community.eq.${LINKEDIN_CONTRACTS},posted_at.lt.${contractsCutoff})`)
+    .select("id");
   // Sent + already followed up once + follow-up date passed without a reply → lost.
   const lost = await db
     .from("prospects")
