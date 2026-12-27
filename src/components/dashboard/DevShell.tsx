@@ -31,6 +31,7 @@ const GROUPS = {
      ]},{title:"WordPress",links:[{href:"/dashboard/dev/pipeline/wordpress",label:"WordPress Jobs",icon:Mail}]},
     {title:"Hacker News",links:[{href:"/dashboard/dev/pipeline/hacker-news",label:"Hacker News feed",icon:Mail}]},
     {title:"Bluesky",links:[{href:"/dashboard/dev/pipeline/bluesky",label:"Bluesky feed",icon:Mail}]},
+    {title:"LinkedIn",links:[{href:"/dashboard/dev/linkedin",label:"LinkedIn leads",icon:ContactRound}]},
     {title:"Craigslist",links:[{href:"/dashboard/dev/pipeline/craigslist",label:"Search & drafts",icon:Compass}]},
     {...salesMenu,links:salesMenu.links.filter(link=>link.href!=="/dashboard/sales")},
     { title: "Email", links: [

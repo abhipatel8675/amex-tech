@@ -112,13 +112,13 @@ function PlatformSearch({name}:{name:"LinkedIn"|"Reddit"}){
   </aside>;
 }
 
-function ProspectCard({ p, view, fresh, onDone, isDev, published }: { published: PortfolioEntry[]; p: Prospect; view: FeedView; fresh: boolean; onDone: (msg?: string) => void; isDev: boolean }) {
+function ProspectCard({ p, view, fresh, onDone, isDev, published, allowEmail = true }: { allowEmail?: boolean; published: PortfolioEntry[]; p: Prospect; view: FeedView; fresh: boolean; onDone: (msg?: string) => void; isDev: boolean }) {
   const text = [p.title,p.body].join("\n");
   const mode=voiceFor(text,p.ai?.audience??audienceFor(text));
   const brief=mode==="individual"?text.replace(/\bno agencies\b/gi,""):text;
   const match = analyzeRequest(brief,p.platform==="jobboard");
   const starter = match.blocked || p.ai?.is_buyer===false ? "" : match.draft || dmStarter(text);
-  const recipient=p.community!=="Freelancer Contests"&&p.platform!=="craigslist"&&p.status==="new"&&!p.sent_at&&!match.blocked&&p.ai?.is_buyer!==false?invitation(text):undefined;
+  const recipient=allowEmail&&p.community!=="Freelancer Contests"&&p.platform!=="craigslist"&&p.status==="new"&&!p.sent_at&&!match.blocked&&p.ai?.is_buyer!==false?invitation(text):undefined;
   const suggested = view === "new" && !match.blocked && p.ai?.is_buyer !== false
     ? buyerReply(brief,published,mode==="individual") : undefined;
   const [emailMode,setEmailMode]=useState(p.platform==="craigslist" || !!recipient);
@@ -336,8 +336,13 @@ function OwnerTest(){
   </details>;
 }
 
-export default function ProspectFeed({ isDev, published }: { isDev: boolean; published: PortfolioEntry[] }) {
-  const [q, setQ] = useState<FeedQuery>({ view: "new", platform: "all", maxAgeHours: 24, minScore: 0 });
+export default function ProspectFeed({ isDev, published, linkedinOnly = false }: {
+  isDev: boolean;
+  published: PortfolioEntry[];
+  linkedinOnly?: boolean;
+}) {
+  const defaultPlatform = linkedinOnly ? "linkedin" : "all";
+  const [q, setQ] = useState<FeedQuery>({ view: "new", platform: defaultPlatform, maxAgeHours: linkedinOnly ? 0 : 24, minScore: 0 });
   const [audience,setAudience]=useState("");
   const [freelancer,setFreelancer]=useState(false);
   function leaveFreelancer(){
@@ -374,6 +379,7 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
   const [updated, setUpdated] = useState("");
   const latestLoad = useRef(0);
   useEffect(()=>{
+    if (linkedinOnly) return;
     const openList=()=>{
       setFreelancer(window.location.hash==="#freelancer");
       if(window.location.hash==="#linkedin"){
@@ -385,7 +391,7 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
     openList();
     window.addEventListener("hashchange",openList);
     return ()=>window.removeEventListener("hashchange",openList);
-  },[]);
+  },[linkedinOnly]);
 
   const load = useCallback(async (resetKnown = false) => {
     const request = ++latestLoad.current;
@@ -464,8 +470,10 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
     <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6">
       <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
         <div className="min-w-0 flex-1">
-          <h1 className="text-2xl font-bold text-slate-900">Buyer requests</h1>
-          <p className="text-sm text-slate-500">Worldwide · Review the original post. Where email is invited, review the draft and sender before sending.</p>
+          <h1 className="text-2xl font-bold text-slate-900">{linkedinOnly ? "LinkedIn leads" : "Buyer requests"}</h1>
+          <p className="text-sm text-slate-500">{linkedinOnly
+            ? "Search on demand and review drafts here. Send any replies yourself on LinkedIn."
+            : "Worldwide · Review the original post. Where email is invited, review the draft and sender before sending."}</p>
         </div>
         <div className="flex flex-col items-end gap-2">
           <button type="button" disabled={refreshing} aria-busy={refreshing}
@@ -495,12 +503,12 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
       </div>
 
 
-      {isDev && <OwnerTest/>}
+      {isDev && !linkedinOnly && <OwnerTest/>}
       {isDev && q.view==="new" && (q.platform==="jobboard"||q.platform==="all") && <button className="mb-3 text-sm underline" disabled={saving} onClick={()=>save(async()=>{
         const result=await refreshPublicJobs();
         done(result);
       })}>{saving?"Checking feeds…":"Check public job boards now"}</button>}
-      <details className="mb-5 bg-slate-950 text-white p-4 rounded-2xl">
+      {!linkedinOnly && <details className="mb-5 bg-slate-950 text-white p-4 rounded-2xl">
         <summary className="font-semibold cursor-pointer">Search LinkedIn or save a request</summary>
         <p className="text-sm text-slate-300 mt-1 mb-3">Search LinkedIn posts from the past 24 hours. Save a relevant public link and request text here for scoring and a suggested reply.</p>
         <div className="flex flex-wrap gap-2 text-sm">
@@ -508,8 +516,8 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
             <a key={skill} target="_blank" rel="noreferrer" className="px-3 py-2 bg-white/10 rounded-lg hover:bg-white/20" href={"https://www.linkedin.com/search/results/content/?"+new URLSearchParams({keywords:'("looking for" OR "need" OR "hiring" OR "seeking" OR "recommend") "'+skill+'"',datePosted:'"past-24h"',sortBy:'"date_posted"'})}>{skill} ↗</a>)}
           <a href="/dashboard/sales/add" className="px-3 py-2 bg-amber-300 text-slate-900 rounded-lg font-semibold">+ Save a request</a>
         </div>
-      </details>
-      {stats && (
+      </details>}
+      {!linkedinOnly && stats && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
           {[
             { label: "Found today", value: stats.todayFound, sub: stats.waitingForAi ? `${stats.waitingForAi} being screened` : "across sources" },
@@ -528,10 +536,10 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
 
       <form className="mb-3 flex gap-2 flex-wrap" onSubmit={event=>{
         event.preventDefault();
-        setItems([]);setLoaded(false);setJobSource("");setQ({...q,platform:"all",view:"history",search:history.trim()});
+        setItems([]);setLoaded(false);setJobSource("");setQ({...q,platform:defaultPlatform,view:"history",search:history.trim()});
       }}>
-        <input className={inputCls+" flex-1 min-w-48"} aria-label="Find a conversation" placeholder="Search all platforms by person, post words, email or message" maxLength={100} value={history} onChange={e=>setHistory(e.target.value)}/>
-        <button className="rounded-lg bg-slate-900 text-white px-4 py-2">Search all</button>
+        <input className={inputCls+" flex-1 min-w-48"} aria-label="Find a conversation" placeholder={linkedinOnly ? "Search saved LinkedIn requests" : "Search all platforms by person, post words, email or message"} maxLength={100} value={history} onChange={e=>setHistory(e.target.value)}/>
+        <button className="rounded-lg bg-slate-900 text-white px-4 py-2">{linkedinOnly ? "Search LinkedIn requests" : "Search all"}</button>
       </form>
       {q.view==="history" && <p className="text-sm mb-3">All dates · {q.search||"All requests"} · {items.length===150?"Latest 150 matches. Narrow your search for older results.":items.length+" matches"}</p>}
       <div className="flex gap-1 overflow-x-auto mb-3 border-b border-slate-200" role="tablist">
@@ -540,17 +548,17 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
             key={v.id}
             role="tab"
             aria-selected={q.view === v.id}
-            onClick={() => { leaveFreelancer(); setFresh(new Set()); setItems([]);setLoaded(false);setHistory("");setJobSource("");setQ({ ...q, search:"", view: v.id, platform:"all",jobSource:"" }); setTerm("");setKind(""); setService(""); setAudience(""); }}
+            onClick={() => { leaveFreelancer(); setFresh(new Set()); setItems([]);setLoaded(false);setHistory("");setJobSource("");setQ({ ...q, search:"", view: v.id, platform:defaultPlatform,jobSource:"" }); setTerm("");setKind(""); setService(""); setAudience(""); }}
             className={`px-3 py-2 text-sm whitespace-nowrap border-b-2 ${q.view === v.id ? "border-[#B8860B] text-slate-900 font-medium" : "border-transparent text-slate-500"}`}
           >
             {v.label}
-            {v.id === "followup" && stats?.followUpsDue ? <span className="ml-1 text-xs text-[#7A5807]">({stats.followUpsDue})</span> : null}
+            {v.id === "followup" && !linkedinOnly && stats?.followUpsDue ? <span className="ml-1 text-xs text-[#7A5807]">({stats.followUpsDue})</span> : null}
           </button>
         ))}
       </div>
 
       <div id="requests" className="flex flex-wrap gap-2 mb-4">
-        <select value={freelancer?"freelancer":q.platform} onChange={(e) => {
+        {!linkedinOnly && <select value={freelancer?"freelancer":q.platform} onChange={(e) => {
           if(e.target.value==="freelancer"){window.location.hash="freelancer";return;}
           leaveFreelancer();
           setShowSavedLinkedIn(false);
@@ -563,7 +571,7 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
           <option value="all">All platforms</option>
           <option value="freelancer">Freelancer.com · Live projects</option>
           {PLATFORMS.map((p) => <option key={p} value={p}>{PLATFORM_LABEL[p]}{["craigslist","slack","facebook","discord","nextdoor","indiehackers","other"].includes(p) ? " · saved only" : ""}</option>)}
-        </select>
+        </select>}
         {!freelancer&&!linkedInSearchOnly&&<>
         {q.platform==="jobboard" && <select aria-label="Job source" className={inputCls} value={jobSource} onChange={e=>{
           const next=e.target.value;
@@ -627,7 +635,7 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
             const r=await importShortlist(batch);
             if(r.error){setNotice(r.error);return;}
             setNotice("Added "+r.count+" requests. Existing links were left unchanged.");
-            setBatch("");setQ({...q,platform:"all"});setAudience("");setService("");setTerm("");setKind("");
+            setBatch("");setQ({...q,platform:defaultPlatform});setAudience("");setService("");setTerm("");setKind("");
           })}>{saving?"Saving…":"Add to shortlist"}</button>
           <p role="status">{notice}</p>
         </details>
@@ -685,7 +693,7 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
         </details>
       </aside>}
       {access && q.view==="new" && <div className="mb-3 flex flex-wrap items-center gap-2 rounded-lg border bg-white p-3 text-sm">
-        <strong>Automatic search · {access}</strong>
+        <strong>{selection==="linkedin" ? "Cloud search" : "Automatic search"} · {access}</strong>
         {access!=="Enabled" ? <span>Only saved requests appear here.</span> : lastCheck && <span>{lastCheck.status==="failed"?"Last check failed":lastCheck.status==="running"?"Checking":"Last checked"} {ago(lastCheck.created_at)}{lastCheck.status==="done"?" · "+lastCheck.kept+" new":""}</span>}
         {selection==="hn" && <span>Monthly Who is hiring? thread · contract, consulting and part-time work</span>}
         <a href="/dashboard/sales/sources" className="ml-auto underline">Source details</a>
@@ -696,7 +704,7 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
 
       <div className="space-y-3">
         {visible.map((p) => (
-          <ProspectCard published={published} key={q.view + p.id} p={p} view={q.view==="history"?(p.status==="sent"||p.status==="replied"||p.status==="new"?p.status:"skipped"):q.view==="shortlist"?"new":q.view} fresh={fresh.has(p.id)} isDev={isDev} onDone={done} />
+          <ProspectCard allowEmail={!linkedinOnly} published={published} key={q.view + p.id} p={p} view={q.view==="history"?(p.status==="sent"||p.status==="replied"||p.status==="new"?p.status:"skipped"):q.view==="shortlist"?"new":q.view} fresh={fresh.has(p.id)} isDev={isDev} onDone={done} />
         ))}
         {loaded && !visible.length && !error && (
           <p className="text-sm text-slate-500 bg-white border border-dashed border-slate-300 rounded-xl p-8 text-center">
@@ -705,9 +713,9 @@ export default function ProspectFeed({ isDev, published }: { isDev: boolean; pub
         )}
       </div>
 
-      {isDev && stats && stats.lastRuns.length > 0 && (
+      {isDev && stats && stats.lastRuns.some(run => !linkedinOnly || run.source==="linkedin") && (
         <p className="mt-6 text-xs text-slate-500">
-          Last checks: {stats.lastRuns.map((r) => `${r.source} ${ago(r.created_at)} (${r.status === "failed" ? `failed: ${r.error ?? ""}` : r.status === "running" ? "running" : `${r.kept} new`})`).join(" · ")}
+          Last checks: {stats.lastRuns.filter(run => !linkedinOnly || run.source==="linkedin").map((r) => `${r.source} ${ago(r.created_at)} (${r.status === "failed" ? `failed: ${r.error ?? ""}` : r.status === "running" ? "running" : `${r.kept} new`})`).join(" · ")}
         </p>
       )}
 
