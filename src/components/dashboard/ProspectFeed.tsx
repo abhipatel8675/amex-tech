@@ -342,7 +342,7 @@ export default function ProspectFeed({ isDev, published, linkedinOnly = false }:
   linkedinOnly?: boolean;
 }) {
   const defaultPlatform = linkedinOnly ? "linkedin" : "all";
-  const [q, setQ] = useState<FeedQuery>({ view: "new", platform: defaultPlatform, maxAgeHours: linkedinOnly ? 0 : 24, minScore: 0 });
+  const [q, setQ] = useState<FeedQuery>({ view: "new", platform: defaultPlatform, maxAgeHours: 24, minScore: 0, latestLinkedInOnly: linkedinOnly });
   const [audience,setAudience]=useState("");
   const [freelancer,setFreelancer]=useState(false);
   function leaveFreelancer(){
@@ -583,9 +583,10 @@ export default function ProspectFeed({ isDev, published, linkedinOnly = false }:
         </select>}
         {q.view === "new" && (
           <>
+            {linkedinOnly ? <span className="self-center px-1 text-sm text-slate-600">Cloud posts from the past 24 hours</span> :
             <select value={q.maxAgeHours} onChange={(e) => setQ({ ...q, maxAgeHours: Number(e.target.value) })} className={inputCls} aria-label="Age">
               <option value={0}>All dates including unknown</option>{AGES.map((a) => <option key={a.h} value={a.h}>Posted in last {a.label}</option>)}
-            </select>
+            </select>}
             <select value={q.minScore} onChange={(e) => setQ({ ...q, minScore: Number(e.target.value) })} className={inputCls} aria-label="Minimum score">
               <option value={0}>Any score</option>
               <option value={4}>Score 4+</option>
@@ -708,7 +709,9 @@ export default function ProspectFeed({ isDev, published, linkedinOnly = false }:
         ))}
         {loaded && !visible.length && !error && (
           <p className="text-sm text-slate-500 bg-white border border-dashed border-slate-300 rounded-xl p-8 text-center">
-            {q.platform === "craigslist" ? "No saved Craigslist records match these filters." : q.platform==="linkedin" && q.view==="new" ? "No saved LinkedIn requests match. Clear filters or check Sent and Skipped for previously handled posts." : q.view==="new" && access && access!=="Enabled" ? "No saved posts match these filters. Automatic search is inactive." : q.view === "new" ? "No matches here yet. Try a different service or a wider time range." : "Nothing here yet."}
+            {linkedinOnly && q.view === "new"
+              ? "No cloud results from the past 24 hours match this view. Open Team shortlist for saved leads or All requests for history."
+              : q.platform === "craigslist" ? "No saved Craigslist records match these filters." : q.platform==="linkedin" && q.view==="new" ? "No saved LinkedIn requests match. Clear filters or check Sent and Skipped for previously handled posts." : q.view==="new" && access && access!=="Enabled" ? "No saved posts match these filters. Automatic search is inactive." : q.view === "new" ? "No matches here yet. Try a different service or a wider time range." : "Nothing here yet."}
           </p>
         )}
       </div>

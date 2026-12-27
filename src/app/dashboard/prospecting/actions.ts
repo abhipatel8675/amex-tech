@@ -33,7 +33,7 @@ const clean = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? 
 
 export type FeedView = "history" | "shortlist" | "new" | "followup" | "sent" | "replied" | "skipped";
 
-export type FeedQuery = { jobSource?:string; recent?:boolean; search?:string; view: FeedView; platform: Platform | "all"; maxAgeHours: number; minScore: number };
+export type FeedQuery = { latestLinkedInOnly?: boolean; jobSource?:string; recent?:boolean; search?:string; view: FeedView; platform: Platform | "all"; maxAgeHours: number; minScore: number };
 
 export type FeedStats = {
   availability: Partial<Record<Platform,string>>;
@@ -77,7 +77,10 @@ export async function listProspects(q: FeedQuery): Promise<{ items: Prospect[]; 
   } else if (q.view === "new") {
     query = query.eq("status", "new");
     if (q.minScore > 0) query = query.gte("score", q.minScore);
-    if (q.maxAgeHours > 0) query = query.gte("posted_at", new Date(Date.now() - q.maxAgeHours * 3600000).toISOString());
+    const latestLinkedIn = q.platform === "linkedin" && q.latestLinkedInOnly;
+    const maxAgeHours = latestLinkedIn ? 24 : q.maxAgeHours;
+    if (latestLinkedIn) query = query.eq("origin", "auto");
+    if (maxAgeHours > 0) query = query.gte("posted_at", new Date(Date.now() - maxAgeHours * 3600000).toISOString());
     query = query.order(q.recent===false?"score":"posted_at",{ascending:false,nullsFirst:false}).order("created_at", { ascending: false });
   } else if (q.view === "followup") {
     query = query.eq("status", "sent").lte("follow_up_at", today).order("follow_up_at", { ascending: true });
