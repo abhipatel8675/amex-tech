@@ -1,4 +1,4 @@
-import { serviceQuery } from "./linkedInService.mjs";
+import { serviceQuery, serviceSearch } from "./linkedInService.mjs";
 import { LINKEDIN_CONTRACT_QUERY } from "./linkedinContracts.mjs";
 import type { Platform, ProspectSettings } from "./types";
 
@@ -169,14 +169,12 @@ export function apifyInput(source: "x" | "linkedin", s: ProspectSettings, now=Da
     postedLimit: "week", sortBy: "date",
   };
   if (terms !== undefined) {
-    const query = serviceQuery(terms);
-    if (!query) throw Error("Invalid LinkedIn service search");
-    return { searchQueries: [query], maxPosts: Math.min(s.linkedin.maxPosts, 10), postedLimit: "24h", sortBy: "date" };
+    return { ...serviceSearch(terms, s.linkedin.maxPosts), postedLimit: "24h", sortBy: "date" };
   }
   const queries=s.linkedin.queries.map(q=>q.trim()).filter(Boolean);
   if(!queries.length)throw Error("Check LinkedIn search settings");
   const slot=Math.floor(now/(Math.max(30,s.linkedin.everyMin)*60000));
-  return { searchQueries: [queries[slot%queries.length]], maxPosts: s.linkedin.maxPosts, postedLimit: "24h", sortBy: "date" };
+  return { searchQueries: [queries[slot%queries.length]], maxPosts: Math.min(s.linkedin.maxPosts, 10), postedLimit: "24h", sortBy: "date" };
 }
 
 export async function startApifyRun(source:"x"|"linkedin", actor: string, input: Record<string, unknown>, maxChargeUsd?: number): Promise<string> {

@@ -90,7 +90,7 @@ export async function requestLinkedInSearch(db: SupabaseClient, s: ProspectSetti
   const profileUrl = reactions ? linkedInProfile(profile) : null;
   if (reactions && !profileUrl) return "Paste the exact public LinkedIn profile URL.";
   const input = profileUrl ? { profiles: [profileUrl], maxItems: 10, postedLimit: "week" }
-    : { ...apifyInput("linkedin", s, Date.now(), searchKind === "contract" ? "contract" : "buyer", terms), maxPosts: Math.min(s.linkedin.maxPosts, 10) };
+    : apifyInput("linkedin", s, Date.now(), searchKind === "contract" ? "contract" : "buyer", terms);
   const actor = reactions ? LINKEDIN_REACTIONS_ACTOR : s.linkedin.actor;
   const maxChargeUsd = 0.05;
   const spend = await apifySpendThisMonth(db);

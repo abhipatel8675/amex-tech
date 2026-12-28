@@ -1,5 +1,5 @@
 "use client";
-import { requestWords, serviceQuery, defaultTerms, workplaces, jobTypes } from "@/lib/prospects/linkedInService.mjs";
+import { services, requestWords, serviceQuery, defaultTerms, workplaces, jobTypes } from "@/lib/prospects/linkedInService.mjs";
 import { inArea } from "@/lib/prospects/craigslist";
 import FreelancerProjects from "./FreelancerProjects";
 import BuyerEmail from "./BuyerEmail";
@@ -104,10 +104,18 @@ function PlatformSearch({name, cloud}:{name:"LinkedIn"|"Reddit"; cloud?: {
   return <aside className="mb-4 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-slate-800">
     <strong>{name} · Search by service</strong>
     <p className="mt-1">{cloud ? "Search in Amex for posts from the past 24 hours. Each cloud search costs up to $0.05 and checks up to 10 posts." : "Results open on "+name+", newest first."}</p>
+    {cloud && <p className="mt-1">Includes posts from people and companies. {terms.preset==="all" && "Covers web and mobile, GoHighLevel, automation, design, developers, agencies, freelancers and marketing."}</p>}
     <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      <label>Service
+      {cloud && <label>Service
+        <select className={inputCls+" mt-1 block w-full"} value={terms.preset} onChange={e=>change({...terms,preset:e.target.value})}>
+          <option value="all">All Amex services</option>
+          {services.map(item=><option key={item.label}>{item.label}</option>)}
+          <option value="">Custom keywords</option>
+        </select>
+      </label>}
+      {!terms.preset && <label>Service keywords
         <input aria-label={name+" skill"} placeholder="Skill or service" className={inputCls+" mt-1 block w-full"} maxLength={90} value={skill} onChange={e=>change({...terms,skill:e.target.value})}/>
-      </label>
+      </label>}
       {([
         ["intent","Request wording","Any request",requestWords],
         ["workplace","Work arrangement","Any arrangement",workplaces],
@@ -123,7 +131,7 @@ function PlatformSearch({name, cloud}:{name:"LinkedIn"|"Reddit"; cloud?: {
         <label>Location mentioned
           <input className={inputCls+" mt-1 block w-full"} placeholder="City, region or country" maxLength={60} value={terms.location} onChange={e=>change({...terms,location:e.target.value})}/>
         </label>
-        <button type="button" className="self-end justify-self-start py-2 underline" onClick={()=>{change({...defaultTerms,skill});setPeriod("past-24h");}}>Reset filters</button>
+        <button type="button" className="self-end justify-self-start py-2 underline" onClick={()=>{change({...defaultTerms,skill,preset:terms.preset});setPeriod("past-24h");}}>Reset filters</button>
       </>}
     </div>
     {name==="LinkedIn" && <p className="mt-2 text-sm" role="status">{keywords ? "Filters match words in posts. Clear optional filters for more results." : "Enter a valid service and check the location."}</p>}
@@ -136,7 +144,7 @@ function PlatformSearch({name, cloud}:{name:"LinkedIn"|"Reddit"; cloud?: {
         <option value="past-week">Past week</option>
         <option value="past-month">Past month</option>
       </select>}
-      {phrase && keywords && <a className="rounded-lg bg-[#0A66C2] px-3 py-2 font-semibold text-white" target="_blank" rel="noopener noreferrer" href={href}>{cloud ? "View on LinkedIn" : "Search " + name + " posts"} ↗</a>}
+      {keywords && (phrase || terms.preset) && <a className="rounded-lg bg-[#0A66C2] px-3 py-2 font-semibold text-white" target="_blank" rel="noopener noreferrer" href={href}>{cloud ? "View on LinkedIn" : "Search " + name + " posts"} ↗</a>}
       {name==="LinkedIn" && <a className="underline" href="/dashboard/sales/add">Save a request</a>}
       </div>
     </div>
@@ -392,7 +400,7 @@ export default function ProspectFeed({ isDev, published, linkedinOnly = false }:
   const [service,setService] = useState("");
   const [history,setHistory]=useState("");
   const [showSavedLinkedIn,setShowSavedLinkedIn]=useState(false);
-  const [terms,setTerms] = useState(defaultTerms);
+  const [terms,setTerms] = useState({...defaultTerms,preset:"all"});
   const [linkedInNotice, setLinkedInNotice] = useState("");
   const [startingLinkedIn, setStartingLinkedIn] = useState(false);
   const [reactionProfile, setReactionProfile] = useState(() => linkedinOnly ? readPref("linkedin-reaction-profile", "") : "");
@@ -510,7 +518,7 @@ export default function ProspectFeed({ isDev, published, linkedinOnly = false }:
                 setStartingLinkedIn(false);
               }
             }}>
-            {startingLinkedIn ? "Starting search…" : contractsOnly ? "Find remote contracts" : "Search in Amex"}
+            {startingLinkedIn ? "Starting search…" : contractsOnly ? "Find remote contracts" : terms.preset==="all" ? "Search all services" : "Search in Amex"}
           </button>
           <p role="status">{lastCheck?.status==="running" ? "Cloud search in progress." : linkedInNotice.startsWith("Cloud search started") && (viewRun?.status==="done" || viewRun?.status==="failed") ? "" : linkedInNotice}</p>
           {viewRun?.status==="done" && <span>Last {contractsOnly ? "contract" : "service"} search {ago(viewRun.created_at)} · {viewRun.found} returned · {viewRun.kept} newly saved before AI review</span>}

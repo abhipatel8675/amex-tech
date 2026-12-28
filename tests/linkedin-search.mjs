@@ -113,3 +113,26 @@ assert.match(filtered({workplace:"On-site"}).searchQueries[0], /onsite/);
 assert.equal(filtered({intent:"Contract"}).searchQueries[0].match(/Contract/g).length,1);
 for(const bad of [{workplace:"Office"},{jobType:"Unknown"},{location:"x".repeat(61)},{location:3}])
   assert.throws(()=>filtered(bad));
+
+const { services, defaultTerms, serviceSearch } = await import("../src/lib/prospects/linkedInService.mjs");
+const allTerms = {...defaultTerms, preset:"all", skill:"", workplace:"Remote", location:"Canada"};
+const allInput = apifyInput("linkedin", s, now, "buyer", allTerms);
+assert.equal(allInput.searchQueries.length,5);
+assert.equal(allInput.maxPosts,2);
+assert.equal(allInput.postedLimit,"24h");
+for(const query of allInput.searchQueries) assert.match(query,/AND "Remote" AND "Canada"$/);
+for(const service of services){
+  const one = serviceSearch({...allTerms,preset:service.label},10);
+  assert.equal(one.searchQueries.length,1);
+  assert.equal(one.maxPosts,10);
+  for(const keyword of service.words) {
+    assert.ok(one.searchQueries[0].includes('"'+keyword+'"'));
+    assert.ok(allInput.searchQueries.some(q=>q.includes('"'+keyword+'"')));
+  }
+}
+for(const limit of [1,3,5,8,10,50]){
+  const run = serviceSearch(allTerms,limit);
+  assert.ok(run.maxPosts>0 && run.searchQueries.length*run.maxPosts<=Math.min(10,limit));
+}
+assert.throws(()=>serviceSearch({...allTerms,preset:"unknown"},10));
+assert.throws(()=>serviceSearch(allTerms,0));
