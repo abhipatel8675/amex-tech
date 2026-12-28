@@ -94,7 +94,7 @@ assert.ok(!isRemoteHiring("Hiring a backend developer. Onsite only."));
 assert.equal(normalizeLinkedInReaction({ action: "Example likes this" }), null);
 
 const custom = (skill, intent="") => apifyInput("linkedin", s, now, "buyer", {skill, intent});
-assert.deepEqual(custom(" web developer ").searchQueries, ['("looking for" OR hiring OR seeking OR recommend) AND "web developer"']);
+assert.deepEqual(custom(" web developer ").searchQueries, ['("looking for" OR need OR seeking OR recommend) AND "web developer"']);
 assert.deepEqual(custom("Java developer", "Hiring").searchQueries, ['"Hiring" AND "Java developer"']);
 assert.equal(custom("Design").postedLimit, "24h");
 assert.equal(custom("Design").sortBy, "date");
@@ -109,7 +109,7 @@ const filtered = overrides => apifyInput("linkedin", s, now, "buyer", {
 assert.deepEqual(filtered({}).searchQueries, ['"Hiring" AND "web developer" AND "Remote" AND "Contract" AND "New York"']);
 assert.equal(filtered({}).postedLimit, "24h");
 assert.equal(filtered({}).maxPosts, 10);
-assert.match(filtered({workplace:"On-site"}).searchQueries[0], /onsite/);
+assert.match(filtered({workplace:"On-site"}).searchQueries[0], /On-site/);
 assert.equal(filtered({intent:"Contract"}).searchQueries[0].match(/Contract/g).length,1);
 for(const bad of [{workplace:"Office"},{jobType:"Unknown"},{location:"x".repeat(61)},{location:3}])
   assert.throws(()=>filtered(bad));
@@ -117,18 +117,16 @@ for(const bad of [{workplace:"Office"},{jobType:"Unknown"},{location:"x".repeat(
 const { services, defaultTerms, serviceSearch } = await import("../src/lib/prospects/linkedInService.mjs");
 const allTerms = {...defaultTerms, preset:"all", skill:"", workplace:"Remote", location:"Canada"};
 const allInput = apifyInput("linkedin", s, now, "buyer", allTerms);
-assert.equal(allInput.searchQueries.length,5);
-assert.equal(allInput.maxPosts,2);
+assert.equal(allInput.searchQueries.length,10);
+assert.equal(allInput.maxPosts,1);
 assert.equal(allInput.postedLimit,"24h");
 for(const query of allInput.searchQueries) assert.match(query,/AND "Remote" AND "Canada"$/);
 for(const service of services){
   const one = serviceSearch({...allTerms,preset:service.label},10);
   assert.equal(one.searchQueries.length,1);
   assert.equal(one.maxPosts,10);
-  for(const keyword of service.words) {
-    assert.ok(one.searchQueries[0].includes('"'+keyword+'"'));
-    assert.ok(allInput.searchQueries.some(q=>q.includes('"'+keyword+'"')));
-  }
+  const rotated = service.words.flatMap((_,hour)=>serviceSearch(allTerms,10,hour*3600000).searchQueries);
+  for(const keyword of service.words) assert.ok(rotated.some(q=>q.includes('"'+keyword+'"')));
 }
 for(const limit of [1,3,5,8,10,50]){
   const run = serviceSearch(allTerms,limit);
@@ -136,3 +134,27 @@ for(const limit of [1,3,5,8,10,50]){
 }
 assert.throws(()=>serviceSearch({...allTerms,preset:"unknown"},10));
 assert.throws(()=>serviceSearch(allTerms,0));
+
+const {requestWords, workplaces, jobTypes, projectPriority} = await import("../src/lib/prospects/linkedInService.mjs");
+function checkQuery(q) {
+  assert.ok(q.length<=500 && q.trim());
+  assert.ok((q.match(/\b(?:OR|AND|NOT)\b/g)??[]).length<=5,q);
+}
+for(const q of [...queries,...contractInput.searchQueries,...mergeSettings({}).linkedin.queries])checkQuery(q);
+let checks=0;
+for (const preset of ["","all",...services.map(s=>s.label)])
+for (const intent of ["",...requestWords])
+for (const workplace of ["",...workplaces])
+for (const jobType of ["",...jobTypes])
+for (const location of ["","New York"]) {
+  const input = apifyInput("linkedin",s,now,"buyer",{preset,skill:"web developer",intent,workplace,jobType,location});
+  assert.ok(input.searchQueries.length*input.maxPosts<=10);
+  for (const q of input.searchQueries) {
+    checkQuery(q);
+    for (const word of [intent,workplace,jobType,location].filter(Boolean)) assert.ok(q.includes('"'+word+'"'),q);
+  }
+  checks++;
+}
+assert.ok(projectPriority("I need an agency to rebuild my store") > projectPriority("We are hiring a full-time developer"));
+assert.ok(projectPriority("We are looking for a freelancer to build a CRM") > projectPriority("Open to work as a freelancer"));
+console.log(checks,"service and filter combinations passed");

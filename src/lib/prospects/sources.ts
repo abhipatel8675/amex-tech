@@ -1,4 +1,4 @@
-import { serviceQuery, serviceSearch } from "./linkedInService.mjs";
+import { serviceQuery, serviceSearch, validQuery } from "./linkedInService.mjs";
 import { LINKEDIN_CONTRACT_QUERY } from "./linkedinContracts.mjs";
 import type { Platform, ProspectSettings } from "./types";
 
@@ -169,9 +169,9 @@ export function apifyInput(source: "x" | "linkedin", s: ProspectSettings, now=Da
     postedLimit: "week", sortBy: "date",
   };
   if (terms !== undefined) {
-    return { ...serviceSearch(terms, s.linkedin.maxPosts), postedLimit: "24h", sortBy: "date" };
+    return { ...serviceSearch(terms, s.linkedin.maxPosts, now), postedLimit: "24h", sortBy: "date" };
   }
-  const queries=s.linkedin.queries.map(q=>q.trim()).filter(Boolean);
+  const queries=s.linkedin.queries.map(q=>q.trim()).filter(validQuery);
   if(!queries.length)throw Error("Check LinkedIn search settings");
   const slot=Math.floor(now/(Math.max(30,s.linkedin.everyMin)*60000));
   return { searchQueries: [queries[slot%queries.length]], maxPosts: Math.min(s.linkedin.maxPosts, 10), postedLimit: "24h", sortBy: "date" };

@@ -2,9 +2,7 @@ export const LINKEDIN_CONTRACTS = "LinkedIn remote contracts";
 export const LINKEDIN_CONTRACT_HOURS = 7 * 24;
 
 export const LINKEDIN_CONTRACT_QUERY =
-  '(hiring OR seeking OR "looking for" OR "contract opportunity") AND ' +
-  '(remote OR "work from anywhere") AND (contract OR freelance OR contractor OR "ad hoc") AND ' +
-  '("frontend engineer" OR "frontend developer" OR "front end engineer" OR React OR TypeScript OR "full stack developer")';
+  'remote AND (contract OR freelance) AND ("frontend engineer" OR developer OR "software engineer")';
 
 /** @param {string} text */
 export function isLinkedInContract(text) {

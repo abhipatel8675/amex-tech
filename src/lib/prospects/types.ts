@@ -150,10 +150,10 @@ export const DEFAULT_SETTINGS: ProspectSettings = {
     weekdaysOnly: true,
     actor: "harvestapi~linkedin-post-search",
     queries: [
-      '("looking for" OR hiring OR seeking OR need) AND ("web developer" OR "website developer" OR "web app" OR "web application" OR "software developer" OR "a developer")',
-      '("looking for" OR hiring OR seeking OR need) AND ("app developer" OR "mobile app" OR Flutter OR Android OR iOS)',
-      '("looking for" OR hiring OR seeking OR need) AND (GoHighLevel OR "Go High Level" OR GHL OR "AI agent" OR chatbot OR automation)',
-      '("looking for" OR hiring OR seeking OR need) AND ("graphic designer" OR "graphics designer" OR "social media" OR "performance marketing" OR "media buyer" OR "paid media" OR "Google Ads" OR "Meta Ads" OR SEO OR "email marketing")',
+      '("looking for" OR need) AND ("web developer" OR "website developer" OR "web app" OR "software developer")',
+      '("looking for" OR need) AND ("app developer" OR "mobile app" OR Flutter OR Android)',
+      '("looking for" OR need) AND (GoHighLevel OR "Go High Level" OR "AI agent" OR automation)',
+      '("looking for" OR need) AND ("graphic designer" OR "UI/UX" OR SEO OR "digital marketing")',
     ],
     maxPosts: 10,
     pricePerItem: 0.002,
@@ -190,7 +190,15 @@ export function mergeSettings(stored: unknown): ProspectSettings {
     out[k] = v && typeof v === "object" && !Array.isArray(v) && typeof sv === "object" && !Array.isArray(sv) ? { ...v, ...sv } : sv;
   }
   const settings=out as ProspectSettings;
-  if(JSON.stringify(settings.linkedin.queries)===JSON.stringify(["looking for a developer","need a web developer"])){
+  // Only replace exact historical defaults, preserving user-configured queries.
+  const legacyLinkedInQueries = [
+      '("looking for" OR hiring OR seeking OR need) AND ("web developer" OR "website developer" OR "web app" OR "web application" OR "software developer" OR "a developer")',
+      '("looking for" OR hiring OR seeking OR need) AND ("app developer" OR "mobile app" OR Flutter OR Android OR iOS)',
+      '("looking for" OR hiring OR seeking OR need) AND (GoHighLevel OR "Go High Level" OR GHL OR "AI agent" OR chatbot OR automation)',
+      '("looking for" OR hiring OR seeking OR need) AND ("graphic designer" OR "graphics designer" OR "social media" OR "performance marketing" OR "media buyer" OR "paid media" OR "Google Ads" OR "Meta Ads" OR SEO OR "email marketing")',
+    ];
+  if ([legacyLinkedInQueries, ["looking for a developer","need a web developer"]]
+      .some(previous=>JSON.stringify(settings.linkedin.queries)===JSON.stringify(previous))){
     settings.linkedin={...settings.linkedin,queries:[...DEFAULT_SETTINGS.linkedin.queries]};
   }
   return settings;

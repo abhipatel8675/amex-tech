@@ -1,5 +1,5 @@
 "use client";
-import { services, requestWords, serviceQuery, defaultTerms, workplaces, jobTypes } from "@/lib/prospects/linkedInService.mjs";
+import { projectPriority, services, requestWords, serviceQuery, defaultTerms, workplaces, jobTypes } from "@/lib/prospects/linkedInService.mjs";
 import { inArea } from "@/lib/prospects/craigslist";
 import FreelancerProjects from "./FreelancerProjects";
 import BuyerEmail from "./BuyerEmail";
@@ -96,15 +96,16 @@ function PlatformSearch({name, cloud}:{name:"LinkedIn"|"Reddit"; cloud?: {
   const change=cloud?.change ?? setLocal;
   const {skill,intent}=terms;
   const [period,setPeriod]=useState("past-24h");
+  const [externalService,setExternalService]=useState(services[0].label);
   const phrase=skill.replace(/"/g,"").trim();
-  const keywords=name==="LinkedIn" ? serviceQuery(terms) : (intent?'"'+intent+'"':'("looking for" OR hiring OR seeking OR recommend)')+' "'+phrase+'"';
+  const keywords=name==="LinkedIn" ? serviceQuery(terms.preset==="all" ? {...terms,preset:externalService} : terms) : (intent?'"'+intent+'"':'("looking for" OR hiring OR seeking OR recommend)')+' "'+phrase+'"';
   const href=name==="Reddit"
     ?"https://www.reddit.com/search/?"+new URLSearchParams({q:keywords,sort:"new",t:"day",type:"posts"})
     :"https://www.linkedin.com/search/results/content/?"+new URLSearchParams({keywords,datePosted:JSON.stringify(period),sortBy:'"date_posted"'});
   return <aside className="mb-4 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-slate-800">
     <strong>{name} · Search by service</strong>
     <p className="mt-1">{cloud ? "Search in Amex for posts from the past 24 hours. Each cloud search costs up to $0.05 and checks up to 10 posts." : "Results open on "+name+", newest first."}</p>
-    {cloud && <p className="mt-1">Includes posts from people and companies. {terms.preset==="all" && "Covers web and mobile, GoHighLevel, automation, design, developers, agencies, freelancers and marketing."}</p>}
+    {cloud && <p className="mt-1">Includes posts from people and companies. {terms.preset==="all" && "Checks one post per service with the standard ten-post limit. Keywords rotate hourly."}</p>}
     <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {cloud && <label>Service
         <select className={inputCls+" mt-1 block w-full"} value={terms.preset} onChange={e=>change({...terms,preset:e.target.value})}>
@@ -139,6 +140,9 @@ function PlatformSearch({name, cloud}:{name:"LinkedIn"|"Reddit"; cloud?: {
       {cloud?.controls}
       <div className={cloud ? "flex w-full flex-wrap items-center gap-2 border-t border-blue-200 pt-3" : "contents"}>
       {cloud && <span>Open on LinkedIn only</span>}
+      {cloud && terms.preset==="all" && <select aria-label="Service to open on LinkedIn" className={inputCls} value={externalService} onChange={e=>setExternalService(e.target.value)}>
+        {services.map(item=><option key={item.label}>{item.label}</option>)}
+      </select>}
       {name==="LinkedIn" && <select aria-label="LinkedIn post date" className={inputCls} value={period} onChange={e=>setPeriod(e.target.value)}>
         <option value="past-24h">Past 24 hours</option>
         <option value="past-week">Past week</option>
@@ -406,6 +410,7 @@ export default function ProspectFeed({ isDev, published, linkedinOnly = false }:
   const [reactionProfile, setReactionProfile] = useState(() => linkedinOnly ? readPref("linkedin-reaction-profile", "") : "");
   const [kind,setKind]=useState("");
   const [term,setTerm] = useState("");
+  const [projectsFirst,setProjectsFirst]=useState(true);
   const recent=q.recent!==false;
   const [items, setItems] = useState<Prospect[]>([]);
   const [stats, setStats] = useState<FeedStats | null>(null);
@@ -497,6 +502,11 @@ export default function ProspectFeed({ isDev, published, linkedinOnly = false }:
     return (!service || analyzeRequest([p.title,p.body].join("\n")).service===service) && (wording.find(([name])=>name===kind)?.[1].test(text)??true) && term.trim().toLowerCase().split(/\s+/).every(word=>text.toLowerCase().includes(word));
   });
   if (recent && (q.view==="new"||q.view==="shortlist")) visible.sort((a,b)=>(b.posted_at?Date.parse(b.posted_at):0)-(a.posted_at?Date.parse(a.posted_at):0)||Date.parse(b.created_at)-Date.parse(a.created_at));
+  const projectSort = linkedinOnly && q.view==="new";
+  if (projectSort && projectsFirst) {
+    const rank = (item: Prospect) => projectPriority([item.title,item.body].join(" "));
+    visible.sort((a,b)=>rank(b)-rank(a));
+  }
   const contractsOnly = linkedinOnly && q.view === "contracts";
   const reactionsOnly = linkedinOnly && q.view === "reactions";
   const viewRun = stats?.latestLinkedInRun;
@@ -506,7 +516,7 @@ export default function ProspectFeed({ isDev, published, linkedinOnly = false }:
   const lastCheck=stats?.lastRuns.find(run=>run.source===(selection==="jobboard"?"jobs":selection));
   const cloudControls = isDev && <div className="flex flex-wrap items-center gap-3 text-sm">
           <button type="button" className="rounded-lg bg-slate-900 text-white px-4 py-2 font-semibold disabled:opacity-50"
-            disabled={(!contractsOnly && !serviceQuery(terms)) || access!=="Enabled" || startingLinkedIn || lastCheck?.status==="running"}
+            disabled={(!contractsOnly && !serviceQuery(terms.preset==="all" ? {...terms,preset:services[0].label} : terms)) || access!=="Enabled" || startingLinkedIn || lastCheck?.status==="running"}
             onClick={async () => {
               setStartingLinkedIn(true);
               try {
@@ -740,7 +750,11 @@ export default function ProspectFeed({ isDev, published, linkedinOnly = false }:
         <select aria-label="Service" value={service} onChange={e=>setService(e.target.value)} className={inputCls}>
           <option value="">All services</option>{[...REQUESTS.map(r=>r[0]),"Other"].map(s=><option key={s}>{s}</option>)}
         </select>
-        <select aria-label="Sort requests" value={recent?"recent":"score"} onChange={e=>setQ({...q,recent:e.target.value==="recent"})} className={inputCls}>
+        <select aria-label="Sort requests" value={projectSort && projectsFirst ? "projects" : recent?"recent":"score"} onChange={e=>{
+          setProjectsFirst(e.target.value==="projects");
+          setQ({...q,recent:e.target.value!=="score"});
+        }} className={inputCls}>
+          {projectSort && <option value="projects">Project requests first</option>}
           <option value="score">Best match first</option><option value="recent">Newest first</option>
         </select>
         <button type="button" className="text-sm underline" onClick={()=>{

@@ -21,47 +21,66 @@ function quoted(text, max) {
   return /[\p{L}\p{N}]/u.test(phrase) ? '"' + phrase + '"' : "";
 }
 
-/** @param {{preset?:string, skill:string, intent:string, workplace?:string, jobType?:string, location?:string}} terms */
-export function serviceQuery(terms) {
-  return buildQuery(terms);
+// LinkedIn permits five Boolean operators per search. Each additional
+// quoted phrase consumes one operator, including optional filters.
+function anyOf(words) {
+  return words.length === 1 ? words[0] : "(" + words.join(" OR ") + ")";
 }
 
-/** @param {Parameters<typeof serviceQuery>[0]} terms @param {string[] | undefined} [group] */
-function buildQuery(terms, group) {
+export function validQuery(query) {
+  return !!query.trim() && query.length <= 500 &&
+    (query.replace(/"[^"]*"/g, "").match(/\b(?:AND|OR|NOT)\b/g) ?? []).length <= 5;
+}
+
+/** @param {{preset?:string, skill:string, intent:string, workplace?:string, jobType?:string, location?:string}} terms */
+export function serviceQuery(terms, offset = 0) {
   if (!terms) return "";
-  const {skill, intent, workplace = "", jobType = "", location = ""} = terms;
-  const preset = terms.preset ?? "";
-  const selected = preset === "all" ? services : services.filter(item => item.label === preset);
-  const phrase = preset === "" ? quoted(skill, 90) : selected.length
-    ? "(" + (group ?? selected.flatMap(item => item.words)).map(word => quoted(word,90)).join(" OR ") + ")" : "";
-  if (!phrase || typeof location !== "string" || location.length > 60 ||
+  const {skill, intent, workplace = "", jobType = "", location = "", preset = ""} = terms;
+  if (typeof location !== "string" || location.length > 60 ||
       (intent !== "" && !requestWords.includes(intent)) ||
       (workplace !== "" && !workplaces.includes(workplace)) ||
       (jobType !== "" && !jobTypes.includes(jobType))) return "";
   const place = quoted(location, 60);
   if (location.trim() && !place) return "";
-  const match = intent ? '"' + intent + '"' : '("looking for" OR hiring OR seeking OR recommend)';
-  const words = [match, phrase];
-  if (workplace) words.push(workplace === "On-site" ? '("on-site" OR onsite OR "on site")' : quoted(workplace, 30));
-  if (jobType && jobType !== intent) words.push(quoted(jobType, 30));
-  if (place) words.push(place);
-  return words.join(" AND ");
+  const filters = [];
+  if (workplace) filters.push(quoted(workplace, 30));
+  if (jobType && jobType !== intent) filters.push(quoted(jobType, 30));
+  if (place) filters.push(place);
+  const service = services.find(s => s.label === preset);
+  const words = preset === "" ? [quoted(skill,90)] : service?.words;
+  if (!words?.[0]) return "";
+  const cues = intent ? [quoted(intent,30)] : ['"looking for"', 'need', 'seeking', 'recommend'];
+  const remaining = 6 - filters.length;
+  const cueCount = Math.min(cues.length, Math.max(2, remaining - words.length));
+  const capacity = remaining - cueCount;
+  const start = words.length > capacity ? offset % words.length : 0;
+  const group = service ? [...words.slice(start), ...words.slice(0,start)]
+    .slice(0,capacity).map(w => quoted(w,90)) : words;
+  const query = [anyOf(cues.slice(0,cueCount)), anyOf(group), ...filters].join(" AND ");
+  return validQuery(query) ? query : "";
 }
 
-// The provider's post limit applies to EACH query. Divide the overall budget
-// between groups, including when the owner has set a smaller maximum.
- /** @param {Parameters<typeof serviceQuery>[0]} terms @param {number} limit */
-export function serviceSearch(terms, limit) {
-  const query = serviceQuery(terms);
-  if (!query || !Number.isInteger(limit) || limit < 1) throw Error("Invalid LinkedIn service search");
+// One query per category. Rotate synonyms and, for smaller account limits,
+// categories hourly without dropping explicit filters or adding paid runs.
+/** @param {Parameters<typeof serviceQuery>[0]} terms @param {number} limit */
+export function serviceSearch(terms, limit, now = Date.now()) {
+  if (!Number.isInteger(limit) || limit < 1) throw Error("Invalid LinkedIn service search");
   const cap = Math.min(limit, 10);
-  if (terms.preset !== "all") return {searchQueries:[query],maxPosts:cap};
-  const count = Math.min(cap, 5);
+  const hour = Math.floor(now / 3600000);
+  const all = terms?.preset === "all";
+  const count = all ? Math.min(cap,services.length) : 1;
   const searchQueries = Array.from({length:count}, (_,i) => {
-    const first = Math.floor(i * services.length / count);
-    const end = Math.floor((i+1) * services.length / count);
-    const words = services.slice(first,end).flatMap(item => item.words);
-    return buildQuery(terms, words);
+    const service = services[(hour*count+i)%services.length];
+    const query = serviceQuery(all ? {...terms,preset:service.label} : terms, hour);
+    if (!query) throw Error("Invalid LinkedIn service search");
+    return query;
   });
   return {searchQueries, maxPosts:Math.floor(cap/count)};
+}
+
+export function projectPriority(text) {
+  if (/\b(?:open to work|hire me|seeking work|looking for (?:a )?job|available for hire)\b/i.test(text)) return -2;
+  const project = /\b(?:contracts?|contractors?|freelanc(?:e|er)|agenc(?:y|ies)|fixed[- ]price|project[- ]based|proposal|quote|redesign|rebuild|to (?:build|fix|develop|design|automate))\b/i.test(text);
+  if (/\b(?:full[- ]time|permanent|salaried)\b/i.test(text) && !/\b(?:or contract|or freelance)\b/i.test(text)) return -1;
+  return project && /\b(?:need|looking for|seeking|recommend|hiring|hire|request|wanted)\b/i.test(text) ? 1 : 0;
 }
