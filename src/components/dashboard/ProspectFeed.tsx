@@ -1,5 +1,5 @@
 "use client";
-import { isClientRequest, projectPriority, services, requestWords, serviceQuery, defaultTerms, workplaces, jobTypes } from "@/lib/prospects/linkedInService.mjs";
+import { projectPriority, services, requestWords, serviceQuery, defaultTerms, workplaces, jobTypes } from "@/lib/prospects/linkedInService.mjs";
 import { inArea } from "@/lib/prospects/craigslist";
 import FreelancerProjects from "./FreelancerProjects";
 import BuyerEmail from "./BuyerEmail";
@@ -31,7 +31,7 @@ const VIEWS: { id: FeedView; label: string }[] = [
   { id: "replied", label: "Replied" },
   { id: "skipped", label: "Skipped / closed" },
 ];
-const AGES = [{ h: 1, label: "1h" }, { h: 2, label: "2h" }, { h: 6, label: "6h" }, { h: 24, label: "24h" }, { h: 72, label: "3 days" }, { h: 168, label: "7 days" }, { h: 744, label: "31 days" }];
+const AGES = [{ h: 1, label: "1h" }, { h: 2, label: "2h" }, { h: 6, label: "6h" }, { h: 24, label: "24h" }];
 
 const inputCls = "bg-white border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-[#B8860B]/50";
 
@@ -103,6 +103,13 @@ function PlatformSearch({name, cloud}:{name:"LinkedIn"|"Reddit"; cloud?: {
     ?"https://www.reddit.com/search/?"+new URLSearchParams({q:keywords,sort:"new",t:"day",type:"posts"})
     :"https://www.linkedin.com/search/results/content/?"+new URLSearchParams({keywords,datePosted:JSON.stringify(period),sortBy:'"date_posted"'});
   return <aside className="mb-4 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-slate-800">
+    {cloud && <>
+      <strong>Find client projects · {terms.preset==="all" ? "All ten services" : terms.preset || skill}</strong>
+      <p className="my-2">One search checks up to {terms.extended ? 20 : 10} posts from the last 24 hours for up to $0.05. Includes individual and company buyers. No messages are sent.</p>
+      {cloud.controls}
+    </>}
+    <details open={!cloud} className="mt-3">
+    <summary className="cursor-pointer font-semibold">{cloud ? "Optional filters and external LinkedIn search" : "Search by service"}</summary>
     <strong>{name} · Search by service</strong>
     <p className="mt-1">{cloud ? "Search in Amex for posts from the past 24 hours. Each cloud search costs up to $0.05." : "Results open on "+name+", newest first."}</p>
     {cloud && <p className="mt-1">Includes posts from people and companies. {terms.preset==="all" && "Searches for client requests across ten services."}</p>}
@@ -143,7 +150,6 @@ function PlatformSearch({name, cloud}:{name:"LinkedIn"|"Reddit"; cloud?: {
     </div>
     {name==="LinkedIn" && <p className="mt-2 text-sm" role="status">{keywords ? "Filters match words in posts. Clear optional filters for more results." : "Enter a valid service and check the location."}</p>}
     <div className="mt-3 flex flex-wrap items-center gap-2">
-      {cloud?.controls}
       <div className={cloud ? "flex w-full flex-wrap items-center gap-2 border-t border-blue-200 pt-3" : "contents"}>
       {cloud && <span>Open on LinkedIn only</span>}
       {cloud && terms.preset==="all" && <select aria-label="Service to open on LinkedIn" className={inputCls} value={externalService} onChange={e=>setExternalService(e.target.value)}>
@@ -158,6 +164,7 @@ function PlatformSearch({name, cloud}:{name:"LinkedIn"|"Reddit"; cloud?: {
       {name==="LinkedIn" && <a className="underline" href="/dashboard/sales/add">Save a request</a>}
       </div>
     </div>
+    </details>
   </aside>;
 }
 
@@ -410,13 +417,12 @@ export default function ProspectFeed({ isDev, published, linkedinOnly = false }:
   const [service,setService] = useState("");
   const [history,setHistory]=useState("");
   const [showSavedLinkedIn,setShowSavedLinkedIn]=useState(false);
-  const [terms,setTerms] = useState({...defaultTerms,preset:"all"});
+  const [terms,setTerms] = useState({...defaultTerms,preset:"all",extended:true});
   const [linkedInNotice, setLinkedInNotice] = useState("");
   const [startingLinkedIn, setStartingLinkedIn] = useState(false);
   const [reactionProfile, setReactionProfile] = useState(() => linkedinOnly ? readPref("linkedin-reaction-profile", "") : "");
   const [kind,setKind]=useState("");
   const [term,setTerm] = useState("");
-  const [clientsOnly,setClientsOnly]=useState(true);
   const [projectsFirst,setProjectsFirst]=useState(true);
   const recent=q.recent!==false;
   const [items, setItems] = useState<Prospect[]>([]);
@@ -438,10 +444,10 @@ export default function ProspectFeed({ isDev, published, linkedinOnly = false }:
       setFreelancer(window.location.hash==="#freelancer");
       if(window.location.hash==="#linkedin"){
         setShowSavedLinkedIn(false);
-        setQ(prev=>({...prev,platform:"linkedin",view:"new",minScore:0,maxAgeHours:0}));
+        setQ(prev=>({...prev,platform:"linkedin",view:"new",minScore:0,maxAgeHours:24}));
       }
       if(window.location.hash==="#freelancer")setQ(prev=>({...prev,view:"new",platform:"all"}));
-      if(window.location.hash==="#craigslist")setQ(prev=>({...prev,view:"new",platform:"craigslist",maxAgeHours:0}));else if(window.location.hash==="#shortlist") setQ(prev=>({...prev,view:"shortlist",platform:"all"}));};
+      if(window.location.hash==="#craigslist")setQ(prev=>({...prev,view:"new",platform:"craigslist",maxAgeHours:24}));else if(window.location.hash==="#shortlist") setQ(prev=>({...prev,view:"shortlist",platform:"all"}));};
     openList();
     window.addEventListener("hashchange",openList);
     return ()=>window.removeEventListener("hashchange",openList);
@@ -499,7 +505,6 @@ export default function ProspectFeed({ isDev, published, linkedinOnly = false }:
   };
 
   const visible = q.view!=="new" && q.view!=="shortlist" ? items.filter(p=>q.platform!=="jobboard"||!jobSource||p.community?.split(" · ")[0]===jobSource) : items.filter(p=>{
-    if(linkedinOnly && q.view==="new" && clientsOnly && !isClientRequest(p.body || p.title || "")) return false;
     if(q.platform==="craigslist"&&!inArea(p.community??"",area))return false;
     const text = [p.title,p.body,p.ai?.need,p.author,p.community,PLATFORM_LABEL[p.platform]].join(" ");
     if(q.view==="new" && p.platform==="bluesky" && p.origin==="auto" && analyzeRequest([p.title,p.body].join(" ")).blocked)return false;
@@ -536,7 +541,7 @@ export default function ProspectFeed({ isDev, published, linkedinOnly = false }:
                 setStartingLinkedIn(false);
               }
             }}>
-            {startingLinkedIn ? "Starting search…" : contractsOnly ? "Find remote contracts" : terms.preset==="all" ? "Search all services" : "Search in Amex"}
+            {startingLinkedIn ? "Starting search…" : contractsOnly ? "Find remote contracts" : terms.preset==="all" ? "Search all 10 services" : "Search in Amex"}
           </button>
           <p role="status">{lastCheck?.status==="running" ? "Cloud search in progress." : linkedInNotice.startsWith("Cloud search started") && (viewRun?.status==="done" || viewRun?.status==="failed") ? "" : linkedInNotice}</p>
           {viewRun?.status==="done" && <span>Last {contractsOnly ? "contract" : "service"} search {ago(viewRun.created_at)} · {viewRun.found} returned · {viewRun.kept} newly saved before AI review</span>}
@@ -649,7 +654,7 @@ export default function ProspectFeed({ isDev, published, linkedinOnly = false }:
           setArea("all");setService("");setAudience("");setTerm("");setKind("");setJobSource("");setItems([]);setLoaded(false);
           setQ({...q,jobSource:"",platform,view:q.view==="shortlist"&&platform!=="linkedin"&&platform!=="all"?"new":q.view,
             minScore:["craigslist","linkedin","hn"].includes(platform)?0:q.minScore,
-            maxAgeHours:platform==="hn"?744:["craigslist","linkedin"].includes(platform)?0:["craigslist","linkedin","hn"].includes(q.platform)?24:q.maxAgeHours});
+            maxAgeHours:24});
         }} className={inputCls} aria-label="Platform">
           <option value="all">All platforms</option>
           <option value="freelancer">Freelancer.com · Live projects</option>
@@ -659,16 +664,16 @@ export default function ProspectFeed({ isDev, published, linkedinOnly = false }:
         {q.platform==="jobboard" && <select aria-label="Job source" className={inputCls} value={jobSource} onChange={e=>{
           const next=e.target.value;
           setJobSource(next);
-          setQ({...q,jobSource:next,maxAgeHours:next==="RemoteJobs.org"?168:next==="Freelancer Contests"?72:["RemoteJobs.org","Freelancer Contests"].includes(jobSource)?24:q.maxAgeHours});
+          setQ({...q,jobSource:next,maxAgeHours:24});
         }}>
           <option value="">All job boards</option>
           {["Ashby","Lever","Greenhouse","SmartRecruiters","Arbeitnow","Workable","RemoteJobs.org","Freelancer Contests","WordPress Jobs","Jobicy","Himalayas","Remotive","We Work Remotely","RemoteOK"].map(name=><option key={name}>{name}</option>)}
         </select>}
         {q.view === "new" && (
           <>
-            {linkedinOnly ? <span className="self-center px-1 text-sm text-slate-600">Cloud posts from the past 24 hours</span> :
+            {linkedinOnly ? <span className="self-center px-1 text-sm text-slate-600">Company projects from the past 24 hours</span> :
             <select value={q.maxAgeHours} onChange={(e) => setQ({ ...q, maxAgeHours: Number(e.target.value) })} className={inputCls} aria-label="Age">
-              <option value={0}>All dates including unknown</option>{AGES.map((a) => <option key={a.h} value={a.h}>Posted in last {a.label}</option>)}
+              {AGES.map((a) => <option key={a.h} value={a.h}>Posted in last {a.label}</option>)}
             </select>}
             <select value={q.minScore} onChange={(e) => setQ({ ...q, minScore: Number(e.target.value) })} className={inputCls} aria-label="Minimum score">
               <option value={0}>Any score</option>
@@ -681,9 +686,9 @@ export default function ProspectFeed({ isDev, published, linkedinOnly = false }:
       </div>
       {!freelancer && selection==="linkedin" && (q.view==="new" || contractsOnly) && <>
         {contractsOnly
-          ? <p className="mb-3 text-sm text-slate-600">Paid remote developer contracts from the past 7 days. Check the original post for eligibility and how to apply.</p>
+          ? <p className="mb-3 text-sm text-slate-600">Paid remote developer contracts from the past 24 hours. Check the original post for eligibility and how to apply.</p>
            : <PlatformSearch name="LinkedIn" cloud={isDev && access==="Enabled" ? {
-            terms, change:next=>{setTerms(next);if(next.jobType==="Full-time" || next.jobType==="Part-time" || next.intent==="Hiring" || !next.preset)setClientsOnly(false);setLinkedInNotice("");}, controls:cloudControls,
+            terms, change:next=>{setTerms(next);setLinkedInNotice("");}, controls:cloudControls,
           } : undefined}/>}
         {contractsOnly && cloudControls}
         {access!=="Enabled" && !contractsOnly && <div className="mb-4 text-sm text-slate-600">
@@ -710,7 +715,7 @@ export default function ProspectFeed({ isDev, published, linkedinOnly = false }:
           setStartingLinkedIn(false);
         }
       }}>
-        <p className="mb-3 text-sm text-slate-600">Check up to 10 reactions for public remote developer openings posted in the past 7 days. Includes full-time and contract roles. Up to $0.05 per check.</p>
+        <p className="mb-3 text-sm text-slate-600">Check up to 10 reactions for public remote developer openings posted in the past 24 hours. Only company-compatible project requests qualify. Up to $0.05 per check.</p>
         <label className="mb-1 block text-sm font-medium" htmlFor="linkedin-reaction-profile">Public LinkedIn profile URL</label>
         <div className="flex flex-wrap gap-2">
           <input id="linkedin-reaction-profile" className={inputCls + " min-w-0 flex-1"} type="url" required maxLength={500}
@@ -758,7 +763,6 @@ export default function ProspectFeed({ isDev, published, linkedinOnly = false }:
         <select aria-label="Service" value={service} onChange={e=>setService(e.target.value)} className={inputCls}>
           <option value="">All services</option>{[...REQUESTS.map(r=>r[0]),"Other"].map(s=><option key={s}>{s}</option>)}
         </select>
-        {projectSort && <label className="flex gap-2 items-center"><input type="checkbox" checked={clientsOnly} onChange={e=>setClientsOnly(e.target.checked)}/>Client requests only</label>}
         <select aria-label="Sort requests" value={projectSort && projectsFirst ? "projects" : recent?"recent":"score"} onChange={e=>{
           setProjectsFirst(e.target.value==="projects");
           setQ({...q,recent:e.target.value!=="score"});
@@ -767,12 +771,12 @@ export default function ProspectFeed({ isDev, published, linkedinOnly = false }:
           <option value="score">Best match first</option><option value="recent">Newest first</option>
         </select>
         <button type="button" className="text-sm underline" onClick={()=>{
-          setClientsOnly(false);setKind("");setTerm("");setService("");setAudience("");setJobSource("");setArea("all");
-          setQ({...q,jobSource:"",maxAgeHours:0,minScore:0,recent:true});
+          setKind("");setTerm("");setService("");setAudience("");setJobSource("");setArea("all");
+          setQ({...q,jobSource:"",maxAgeHours:24,minScore:0,recent:true});
         }}>Clear filters</button>
         <span className="text-xs text-slate-600">{visible.length} of {items.length} loaded</span>
       </div>}
-      {q.platform==="jobboard"&&jobSource==="RemoteJobs.org"&&<p className="mb-3 text-sm">Listings from <a href="https://remotejobs.org/" target="_blank" rel="noreferrer" className="underline">RemoteJobs.org</a> appear at least 72 hours after publication. Original posting dates are shown.</p>}
+      {q.platform==="jobboard"&&jobSource==="RemoteJobs.org"&&<p className="mb-3 text-sm">Listings from <a href="https://remotejobs.org/" target="_blank" rel="noreferrer" className="underline">RemoteJobs.org</a> arrive at least 72 hours after publication, outside the 24-hour window for new projects.</p>}
       {q.platform==="craigslist" && <aside className="mb-4 rounded-xl border border-slate-200 bg-white p-4 text-sm">
         <strong>Craigslist · Newest listings</strong>
         <p className="my-2">Choose a city and open the latest results on Craigslist. Only saved links appear in the list below.</p>
@@ -799,7 +803,7 @@ export default function ProspectFeed({ isDev, published, linkedinOnly = false }:
             const r=await importCraigslist(clNotes);
             if(r.error){setClNotice(r.error);return;}
             setClNotes("");setClNotice("Saved "+r.count+" new bookmarks. Existing links unchanged.");
-            setService("");setTerm("");setKind("");setArea("all");setAudience("");setQ({...q,view:"new",search:"",minScore:0,maxAgeHours:0});
+            setService("");setTerm("");setKind("");setArea("all");setAudience("");setQ({...q,view:"new",search:"",minScore:0,maxAgeHours:24});
           })}>Save bookmarks</button><p role="status">{clNotice}</p>
         </details>
       </aside>}
@@ -821,9 +825,9 @@ export default function ProspectFeed({ isDev, published, linkedinOnly = false }:
           <p className="text-sm text-slate-500 bg-white border border-dashed border-slate-300 rounded-xl p-8 text-center">
             {reactionsOnly ? "No matching posts from profile reactions have been collected yet."
               : contractsOnly
-              ? "No remote contracts from the past 7 days have been collected yet."
+              ? "No remote contracts from the past 24 hours have been collected yet."
               : linkedinOnly && q.view === "new"
-              ? clientsOnly && items.length ? "No clear client requests. Uncheck Client requests only to see other posts from the past 24 hours." : "No cloud results from the past 24 hours match this view. Open Team shortlist for saved leads or All requests for history."
+              ? "No matching company projects from the last 24 hours. Previously saved posts remain in All requests."
               : q.platform === "craigslist" ? "No saved Craigslist records match these filters." : q.platform==="linkedin" && q.view==="new" ? "No saved LinkedIn requests match. Clear filters or check Sent and Skipped for previously handled posts." : q.view==="new" && access && access!=="Enabled" ? "No saved posts match these filters. Automatic search is inactive." : q.view === "new" ? "No matches here yet. Try a different service or a wider time range." : "Nothing here yet."}
           </p>
         )}

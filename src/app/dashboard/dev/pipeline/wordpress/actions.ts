@@ -1,4 +1,5 @@
 "use server";
+import { companyFit, freshPost } from "@/lib/prospects/companyFit.mjs";
 import { currentUser } from "@/lib/access";
 import { localReview } from "@/lib/localOutreach";
 import { destination, validJob, mailbox } from "./listing";
@@ -146,6 +147,7 @@ export async function jobBoard() {
           } catch {}
         }
         return {
+          companyEligible: freshPost(j.posted_at) && companyFit([j.title,j.body].join("\n")),
           title: j.title || "WordPress project",
           url: j.url,
           brief: j.body || "",

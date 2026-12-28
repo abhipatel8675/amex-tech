@@ -15,15 +15,15 @@ export const services = [
 ];
 const projectPhrases = {
   "Web development": ["looking for a web developer","need a website","looking for a Shopify developer","need a WordPress developer","redesign our website","looking for a web development agency","website developer needed"],
-  "Mobile apps": ["looking for an app developer","need a mobile app","looking for a Flutter developer","build an MVP","looking for a React Native developer","mobile app developer needed"],
-  "GoHighLevel": ["looking for a GoHighLevel","need a GHL","looking for a GHL","GoHighLevel expert needed","help with Go High Level","help with GoHighLevel"],
-  "AI & automation": ["looking for an automation expert","need help automating","looking for an n8n","need a chatbot","build an AI agent","help with Zapier"],
+  "Mobile apps": ["looking for an app developer","need a mobile app","looking for a Flutter developer","need a mobile app developer","looking for a React Native developer","mobile app developer needed"],
+  "GoHighLevel": ["looking for a GoHighLevel expert","need a GHL expert","looking for a GHL expert","GoHighLevel expert needed","help with Go High Level","help with GoHighLevel"],
+  "AI & automation": ["looking for an automation expert","need help automating","looking for an n8n expert","need a chatbot","need an AI agent","help with Zapier"],
   "UI/UX": ["looking for a UI/UX designer","need a UX designer","looking for a freelance product designer","UI designer needed","looking for a UI designer","looking for a UX designer"],
-  "Graphic design": ["looking for a graphic designer","need a logo","graphic designer needed","looking for a brand designer","need a graphic designer","looking for a freelance graphic designer"],
-  "Developers": ["looking for a freelance developer","need a software developer","looking for a full stack developer","looking for a Java developer","looking for a development partner","need help with Microsoft 365"],
-  "Agencies & freelancers": ["looking for a development agency","recommend a digital agency","looking for a web agency","need a development partner","looking for a software agency","looking for a freelance web developer"],
-  "Search marketing": ["looking for an SEO","need an SEO","SEO expert needed","recommend an SEO","looking for an AEO","looking for a GEO specialist"],
-  "Digital marketing": ["looking for a digital marketing agency","need help with Google Ads","looking for a Meta Ads","looking for an email marketing","looking for a digital marketer","looking for a Google Ads"],
+  "Graphic design": ["looking for a graphic designer","looking for a logo designer","graphic designer needed","looking for a brand designer","need a graphic designer","looking for a freelance graphic designer"],
+  "Developers": ["looking for a freelance developer","need a software developer","looking for a freelance full stack developer","need a development team","looking for a development partner","need help with Microsoft 365"],
+  "Agencies & freelancers": ["looking for a development agency","can anyone recommend a digital agency","looking for a web agency","need a development partner","looking for a software agency","looking for a freelance web developer"],
+  "Search marketing": ["looking for an SEO agency","need an SEO specialist","SEO expert needed","can anyone recommend an SEO expert","looking for an AEO expert","looking for a GEO specialist"],
+  "Digital marketing": ["looking for a digital marketing agency","need help with Google Ads","looking for a Meta Ads expert","looking for an email marketing expert","looking for a digital marketing partner","looking for a Google Ads expert"],
 };
 export const defaultTerms = { extended:false, preset:"", skill: "web developer", intent: "", workplace: "", jobType: "", location: "" };
 
@@ -104,16 +104,4 @@ export function projectPriority(text) {
   const project = /\b(?:contracts?|contractors?|freelanc(?:e|er)|agenc(?:y|ies)|fixed[- ]price|project[- ]based|proposal|quote|redesign|rebuild|to (?:build|fix|develop|design|automate))\b/i.test(text);
   if (/\b(?:full[- ]time|permanent|salaried)\b/i.test(text) && !/\b(?:or contract|or freelance)\b/i.test(text)) return -1;
   return project && /\b(?:need|looking for|seeking|recommend|hiring|hire|request|wanted)\b/i.test(text) ? 1 : 0;
-}
-
-// Evaluate the original request, never an AI summary or the author's tags.
-const domain = /\b(?:web ?sites?|web dev\w*|web design\w*|web agency|wordpress|shopify|woocommerce|mobile apps?|app develop\w*|flutter|react native|mvp|go\s*high\s*level|ghl|automation|automat(?:e|ing)|n8n|zapier|chatbots?|ai agents?|ui|ux|product design\w*|graphic design\w*|brand design\w*|logo|developers?|development (?:partner|agency)|software (?:agency|engineer)|microsoft 365|seo|aeo|geo specialist|digital (?:agency|market\w*)|email marketing|(?:google|meta) ads|crm|saas|landing page)\b/i;
-export function isClientRequest(text) {
-  const body = text.replace(/https?:\/\/\S+/gi," ").replace(/#[\w-]+/g," ");
-  if (projectPriority(body)<0 || /\b(?:internship|are you looking for|do you need|we offer|my portfolio|looking for clients|position filled)\b/i.test(body)) return false;
-  return body.split(/[.!?\n]/).some(line=>{
-    const ask = /\b(?:looking for|looking to hire|need(?:s)?|seeking|recommend(?:ations)?|anyone know|can someone|request for proposals|hiring (?:a |an )?(?:freelance|contract))\b/i.exec(line);
-    if (ask && domain.test(line.slice(ask.index,ask.index+100))) return true;
-    return domain.test(line) && /\b(?:needed|wanted|help with|redesign our|build an? |quote for)\b/i.test(line);
-  });
 }

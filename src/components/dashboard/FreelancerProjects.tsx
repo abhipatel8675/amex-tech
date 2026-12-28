@@ -2,6 +2,7 @@
 import {useState,useEffect,useCallback,useImperativeHandle,useRef,type Ref} from "react";
 import {liveFreelancer} from "@/app/dashboard/prospecting/actions";
 import {buyerReply} from "@/lib/prospects/proposal";
+import {companyFit} from "@/lib/prospects/companyFit.mjs";
 import {terms} from "@/lib/prospects/freelancer";
 
 export default function FreelancerProjects({ref}:{ref:Ref<()=>Promise<void>>}){
@@ -28,7 +29,7 @@ export default function FreelancerProjects({ref}:{ref:Ref<()=>Promise<void>>}){
     const timer=setInterval(load,300000);
     return ()=>{clearTimeout(initial);clearInterval(timer);};
   },[load]);
-  const rows=data?.items.filter(p=>!term||p.topics.includes(term))??[];
+  const rows=data?.items.filter(p=>companyFit(p.title+"\n"+p.brief,true) && (!term||p.topics.includes(term)))??[];
   return <section id="freelancer" className="mb-4 rounded-xl border border-slate-200 bg-white text-sm">
     <a className="flex justify-between p-4 font-semibold text-slate-900" href="#requests">Freelancer.com · Latest projects <span>Close</span></a>
     <div className="px-4 pb-4">

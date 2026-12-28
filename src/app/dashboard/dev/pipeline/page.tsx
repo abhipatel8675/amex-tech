@@ -61,7 +61,7 @@ export default async function Pipeline() {
 }
 async function collectRequests() {
   const now = Date.now(),
-    since = now - 7 * 86400000;
+    since = now - 86400000;
   const details = new Map<
     string,
     {
@@ -149,7 +149,7 @@ async function collectRequests() {
       )
         continue;
       const text = [p.title, p.body].join(" ").replace(/\s+/g, " ").trim();
-      const match=qualify(text,source,p.platform,p.title);
+      const match=qualify([p.title,p.body,details.get(p.url)?.brief].join("\n"),source,p.platform,p.title);
       if(!match)continue;
       items.set(p.url, {
         ...details.get(p.url),

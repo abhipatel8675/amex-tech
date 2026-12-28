@@ -205,10 +205,11 @@ export default function Board({
     !!c.due && c.due <= today && !stages.slice(-3).includes(c.stage);
   const [recent, hide] = useState<{account?:number;id:number}[]>([]);
   const sentIds = recent.filter(relevant).map(d=>d.id);
-  const completed = new Set([...sentIds, ...submitted.map((d) => d.id)]);
+  const completed = new Set([...allDrafts.filter(d=>relevant(d) && d.stage==="Skip").map(d=>d.id), ...sentIds, ...submitted.map((d) => d.id)]);
   const focused = !tracking && source === "Freelancer projects";
   const shown = cards.filter(
     (c) =>
+      (tracking || (!["Won","Lost","Do not contact"].includes(c.stage) && (c.stage==="New" || currentRows.some(r=>canonical(r.url)===canonical(c.url))))) &&
       (!focused || !verified || c.buyer?.payment===true) &&
       (tracking || !c.projectId || !completed.has(c.projectId)) &&
       (tracking
@@ -244,7 +245,7 @@ export default function Board({
           <>
             <h1>Source activity</h1>
             <p className="sub">
-              Matches from the past week · Public feeds refresh every 15 minutes
+              Company projects from the past 24 hours · Public feeds refresh every 15 minutes
               while this page is open and idle.
             </p>
             <div className="panel">
@@ -465,7 +466,7 @@ export default function Board({
         {focused && /^[1-9]\d{0,11}$/.test(search.trim()) && <button className="outlineBtn" disabled={looking}
           onClick={()=>lookup(async()=>{
             const id=Number(search.trim());
-            if(completed.has(id)){explain("Already submitted. See My bids.");return}
+            if(completed.has(id)){explain("Already submitted or skipped. Check your bid history.");return}
             try{
               const result=await lookupProject(id);
               setFound(result);

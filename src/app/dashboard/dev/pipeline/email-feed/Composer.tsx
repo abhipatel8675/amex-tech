@@ -30,7 +30,7 @@ export default function Composer({
   feed: Feed;
   direct: boolean;
 }) {
-  const [sender, as] = useState<Sender>("person");
+  const [sender, as] = useState<Sender>("company");
   const [selected, select] = useState<string[]>([]);
   const [drafts, save] = useState<Record<string, Draft>>({});
   const [updates, record] = useState<Record<string, ApplicationReceipt>>({});

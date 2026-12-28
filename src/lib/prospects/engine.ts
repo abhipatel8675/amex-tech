@@ -1,4 +1,4 @@
-import { isClientRequest } from "./linkedInService.mjs";
+import { companyFit, freshPost } from "./companyFit.mjs";
 import type { LinkedInTerms } from "@/lib/prospects/sources";
 import { isRemoteHiring, linkedInProfile, LINKEDIN_REACTIONS, LINKEDIN_REACTIONS_ACTOR } from "./linkedinReactions.mjs";
 import { isLinkedInContract, LINKEDIN_CONTRACTS, LINKEDIN_CONTRACT_HOURS } from "./linkedinContracts.mjs";
@@ -21,20 +21,18 @@ export function passesKeywords(p: RawPost, s: ProspectSettings): boolean {
   if (s.exclude.some((k) => k && text.includes(k.toLowerCase()))) return false;
   const match = analyzeRequest(text);
   if (match.blocked || (p.platform==="bluesky" && !match.explicit && !aiConfigured())) return false;
-  return match.explicit || (p.platform==="linkedin" && isClientRequest(p.body || p.title || "")) || s.keywords.some((k) => k && text.includes(k.toLowerCase()));
+  return match.explicit || companyFit(text) || s.keywords.some((k) => k && text.includes(k.toLowerCase()));
 }
 
 // Inserts new posts, skipping URLs already stored. Returns how many were new.
 // Job-board posts are already filtered to project and contract roles, so they skip the keyword gate.
-export async function storePosts(db: SupabaseClient, posts: RawPost[], s: ProspectSettings, maxAgeHours = 48, skipKeywords = false): Promise<number> {
+export async function storePosts(db: SupabaseClient, posts: RawPost[], s: ProspectSettings, skipKeywords = false): Promise<number> {
   const now = Date.now();
   const seen = new Set<string>();
   const keep = posts.filter((p) => {
+    if (!freshPost(p.posted_at,now) || !companyFit([p.title,p.body].join("\n"),p.community==="Freelancer Contests")) return false;
     if (!/^https?:\/\//i.test(p.url) || seen.has(p.url)) return false;
     seen.add(p.url);
-    // RemoteJobs.org withholds listings for 72h. Preserve original dates and allow a week there only.
-    const hours=p.platform==="jobboard"&&p.community?.startsWith("RemoteJobs.org · ")?168:maxAgeHours;
-    if (p.posted_at && new Date(p.posted_at).getTime() < now-hours*3600000) return false;
     return skipKeywords || passesKeywords(p, s);
   });
   if (!keep.length) return 0;
@@ -90,7 +88,7 @@ export async function requestLinkedInSearch(db: SupabaseClient, s: ProspectSetti
   const reactions = searchKind === "reactions";
   const profileUrl = reactions ? linkedInProfile(profile) : null;
   if (reactions && !profileUrl) return "Paste the exact public LinkedIn profile URL.";
-  const input = profileUrl ? { profiles: [profileUrl], maxItems: 10, postedLimit: "week" }
+  const input = profileUrl ? { profiles: [profileUrl], maxItems: 10, postedLimit: "24h" }
     : apifyInput("linkedin", s, Date.now(), searchKind === "contract" ? "contract" : "buyer", terms);
   const actor = reactions ? LINKEDIN_REACTIONS_ACTOR : s.linkedin.actor;
   const maxChargeUsd = 0.05;
@@ -119,8 +117,7 @@ async function finishRun(db:SupabaseClient,s:ProspectSettings,source:"x"|"linked
     ? posts.filter(post => (reactions ? isRemoteHiring : isLinkedInContract)(post.body ?? ""))
       .map(post => ({ ...post, community: reactions ? LINKEDIN_REACTIONS : LINKEDIN_CONTRACTS }))
     : posts;
-  const hours = reactions || contracts ? LINKEDIN_CONTRACT_HOURS : source === "linkedin" ? 24 : 48;
-  const kept = state.status === "done" ? await storePosts(db, candidates, s, hours, reactions || contracts) : 0;
+  const kept = state.status === "done" ? await storePosts(db, candidates, s, reactions || contracts) : 0;
   const cost = Math.max(state.usageUsd, state.items.length * (reactions ? 0.002 : s[source].pricePerItem));
   const {error}=await db.from("prospect_runs").update({status:state.status,found:state.items.length,kept,cost_usd:cost,error:state.error??null}).eq("id",id).eq("status","running");
   if(error)throw error;
@@ -203,13 +200,13 @@ export async function tick(db: SupabaseClient, deadline: number): Promise<{ runs
         runs.push({ source, result: `${posts.length} → ${kept} new` });
       } else if (source === "jobs") {
         const posts = await fetchJobBoards();
-        const kept = await storePosts(db, posts, s, 72, true);
+        const kept = await storePosts(db, posts, s, true);
         await logRun(db, { source, found: posts.length, kept });
         runs.push({ source, result: `${posts.length} → ${kept} new` });
       } else if (source === "hn") {
         const since = Math.floor((last || Date.now() - 86400000) / 1000) - 60;
         const posts = await fetchHn(since);
-        const kept = await storePosts(db, posts, s, 24 * 31);
+        const kept = await storePosts(db, posts, s);
         await logRun(db, { source, found: posts.length, kept });
         runs.push({ source, result: `${posts.length} → ${kept} new` });
       } else if (source === "linkedin") {
@@ -262,17 +259,17 @@ export async function classifyPending(db: SupabaseClient, s: ProspectSettings, d
         try {
           const c = await classifyProspect(p, s, timeout);
           // Hand-added posts always reach the feed; the AI only drafts for them.
-          const status = p.origin === "manual" || [LINKEDIN_CONTRACTS, LINKEDIN_REACTIONS].includes(p.community ?? "") || c.ai.is_buyer ? "new" : "filtered";
-          await db.from("prospects").update({ ai: c.ai, score: c.score, draft: c.draft ?? (c.ai.is_buyer ? p.draft : null), status, ai_attempts: p.ai_attempts + 1 }).eq("id", p.id);
+          const status = p.origin === "manual" || c.ai.is_buyer ? "new" : "filtered";
+          await db.from("prospects").update({ ai: c.ai, score: c.score, draft: c.draft ?? (c.ai.is_buyer ? p.draft : null), status, ai_attempts: p.ai_attempts + 1 }).eq("id", p.id).eq("status","pending_ai");
           done++;
         } catch (err) {
           const attempts = p.ai_attempts + 1;
           const msg = err instanceof Error ? err.message : String(err);
-          // After 3 failures, show it anyway (unscored) rather than lose it.
+          // Never promote a failed automatic review into the sales queue.
           await db
             .from("prospects")
-            .update({ ai_attempts: attempts, ai: { ...p.ai, error: msg }, ...(attempts >= 3 ? { status: "new" } : {}) })
-            .eq("id", p.id);
+            .update({ ai_attempts: attempts, ai: { ...p.ai, error: msg }, ...(attempts >= 3 ? { status: p.origin==="manual" ? "new" : "filtered" } : {}) })
+            .eq("id", p.id).eq("status","pending_ai");
         }
       }),
     );

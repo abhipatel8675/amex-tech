@@ -30,7 +30,7 @@ assert.ok(isLinkedInContract(contractPost.body));
 const ageHours = (now - Date.parse(contractPost.posted_at)) / 3600000;
 assert.ok(ageHours > 24 && ageHours < LINKEDIN_CONTRACT_HOURS);
 const contractInput = apifyInput("linkedin", mergeSettings({ linkedin: { maxPosts: 50 } }), now, "contract");
-assert.equal(contractInput.postedLimit, "week");
+assert.equal(contractInput.postedLimit, "24h");
 assert.equal(contractInput.sortBy, "date");
 assert.equal(contractInput.maxPosts, 10);
 assert.equal(contractInput.searchQueries.length, 1);
@@ -158,7 +158,7 @@ for (const location of ["","New York"]) {
 assert.ok(projectPriority("I need an agency to rebuild my store") > projectPriority("We are hiring a full-time developer"));
 assert.ok(projectPriority("We are looking for a freelancer to build a CRM") > projectPriority("Open to work as a freelancer"));
 console.log(checks,"service and filter combinations passed");
-const {isClientRequest} = await import("../src/lib/prospects/linkedInService.mjs");
+const {companyFit:isClientRequest} = await import("../src/lib/prospects/companyFit.mjs");
 for (const text of [
  "Hiring Senior R&D Electrical Engineer to develop power distribution equipment",
  "Hiring Clinical Nurse I - Nursing Float Pool",

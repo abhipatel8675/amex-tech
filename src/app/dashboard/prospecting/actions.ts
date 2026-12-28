@@ -1,8 +1,9 @@
 "use server";
 
+import { activeCompanyLead } from "@/lib/prospects/companyFit.mjs";
 import type { LinkedInTerms } from "@/lib/prospects/sources";
 import { LINKEDIN_REACTIONS } from "@/lib/prospects/linkedinReactions.mjs";
-import { LINKEDIN_CONTRACTS, LINKEDIN_CONTRACT_HOURS } from "@/lib/prospects/linkedinContracts.mjs";
+import { LINKEDIN_CONTRACTS } from "@/lib/prospects/linkedinContracts.mjs";
 import { bookmarks } from "@/lib/prospects/craigslist";
 import { revalidatePath } from "next/cache";
 import { currentUser } from "@/lib/access";
@@ -80,13 +81,13 @@ export async function listProspects(q: FeedQuery): Promise<{ items: Prospect[]; 
     query = query.eq("community","Team shortlist").in("status",["new","expired"]).order("created_at",{ascending:false});
   } else if (q.view === "contracts" || q.view === "reactions") {
     query = query.eq("platform", "linkedin").eq("origin", "auto").eq("community", q.view === "reactions" ? LINKEDIN_REACTIONS : LINKEDIN_CONTRACTS)
-      .eq("status", "new").gte("posted_at", new Date(Date.now() - LINKEDIN_CONTRACT_HOURS * 3600000).toISOString())
+      .eq("status", "new").gte("posted_at", new Date(Date.now() - 24 * 3600000).toISOString())
       .order("posted_at", { ascending: false });
   } else if (q.view === "new") {
     query = query.eq("status", "new");
     if (q.minScore > 0) query = query.gte("score", q.minScore);
     const latestLinkedIn = q.platform === "linkedin" && q.latestLinkedInOnly;
-    const maxAgeHours = latestLinkedIn ? 24 : q.maxAgeHours;
+    const maxAgeHours = latestLinkedIn ? 24 : Math.min(24,q.maxAgeHours || 24);
     if (latestLinkedIn) query = query.eq("origin", "auto").or(`community.is.null,community.not.in.(${LINKEDIN_CONTRACTS},${LINKEDIN_REACTIONS})`);
     if (maxAgeHours > 0) query = query.gte("posted_at", new Date(Date.now() - maxAgeHours * 3600000).toISOString());
     query = query.order(q.recent===false?"score":"posted_at",{ascending:false,nullsFirst:false}).order("created_at", { ascending: false });
@@ -123,7 +124,7 @@ export async function listProspects(q: FeedQuery): Promise<{ items: Prospect[]; 
   for (const r of runs.data ?? []) if (!latest.has(r.source)) latest.set(r.source, r);
 
   return {
-    items: (data as Prospect[]) ?? [],
+    items: ((data as Prospect[]) ?? []).filter(p => !["new","contracts","reactions"].includes(q.view) || activeCompanyLead(p)),
     stats: {
       availability: {
         linkedin: !s.linkedin.enabled?"Off":!apifyEnabled("linkedin")?"Paused · approval required":"Enabled",
@@ -457,7 +458,7 @@ export async function refreshPublicJobs(){
   if(!settings.jobs.enabled)return "Enable job boards in Search settings first.";
   try{
     const posts=await fetchJobBoards();
-    const kept=await storePosts(db,posts,settings,72,true);
+    const kept=await storePosts(db,posts,settings,true);
     await db.from("prospect_runs").insert({source:"jobs",status:"done",found:posts.length,kept});
     return "Public job boards checked. "+kept+" new records saved.";
   }catch{

@@ -36,7 +36,7 @@ function Editor({
 }) {
   const [draft, set] = useState<Draft>(
     saved ?? {
-      subject: "Application for " + job.title + " — Abhi Patel",
+      subject: "Application for " + job.title + " — Amex Technology",
       body: "",
     }
   );
@@ -73,10 +73,10 @@ function Editor({
     run(true);
     tell("");
     try {
-      const text = await writeEmail(job.title + "\n" + job.brief, "person", true);
+      const text = await writeEmail(job.title + "\n" + job.brief, "company", true);
       if (!text) throw Error();
       const answers = draft.answers?.trim();
-      const signature = text.lastIndexOf("\n\n— Abhi Patel");
+      const signature = text.lastIndexOf("\n\nAbhi Patel · Amex Technology");
       const body =
         answers && signature > 0
           ? text.slice(0, signature) + "\n\n" + answers + text.slice(signature)
@@ -184,7 +184,7 @@ function Editor({
         />
       </label>
       <aside className="rounded-xl border border-[#dfd4bc] bg-[#fbf8f0] p-4 text-sm">
-        <strong>Individual application · Abhi Patel</strong>
+        <strong>Company application · Amex Technology</strong>
         <p>Los Angeles, CA · Nearly five years of experience</p>
         {checks.length > 0 && (
           <div className="mt-2">
@@ -222,7 +222,7 @@ function Editor({
           disabled={locked}
           value={draft.body}
           maxLength={5000}
-          placeholder="Write your application or generate a personal draft."
+          placeholder="Write your application or generate a company draft."
           onChange={(e) => change({ ...draft, body: e.target.value })}
         />
       </label>
@@ -241,8 +241,8 @@ function Editor({
             {busy
               ? "Working…"
               : draft.body
-              ? "Rewrite as Abhi Patel"
-              : "Email Writer · Abhi Patel"}
+              ? "Rewrite as Amex Technology"
+              : "Email Writer · Amex Technology"}
           </button>
         )}
         <button
@@ -377,14 +377,14 @@ export default function Applications({
       ? "Check sent mail"
       : saved[j.url]?.body
       ? "Drafts"
-      : "Open";
+      : j.companyEligible ? "Open" : "Excluded";
   const candidates = jobs.filter((j) =>
-    eligibleForReview(j.status, saved[j.url]?.applied)
+    j.companyEligible && eligibleForReview(j.status, saved[j.url]?.applied)
   );
   const rows = jobs.filter((j) => state(j) === tab);
   return (
     <main className="view space-y-4">
-      <span className="eyebrow">Individual applications</span>
+      <span className="eyebrow">Company applications</span>
       <div className="line">
         <h1>WordPress Jobs</h1>
         <div className="flex flex-wrap gap-2">
@@ -408,9 +408,9 @@ export default function Applications({
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#191816] p-5 text-white">
         <div>
-          <strong>Abhi Patel</strong> · Los Angeles, CA
+          <strong>Amex Technology</strong> · Abhi Patel
           <p className="text-sm text-[#f2d292]">
-            Software Developer · Nearly five years of experience ·{" "}
+            Web, mobile, design and automation ·{" "}
             {direct ? mailbox : "Zoho disconnected"}
           </p>
         </div>
@@ -439,7 +439,7 @@ export default function Applications({
         })}
       </div>
       <small className="block">
-        Current WordPress Jobs feed · Drafts and manual marks are saved in this
+        Company projects from the last 24 hours · Drafts and manual marks are saved in this
         browser.
       </small>
       {error && <p role="alert">{error}</p>}

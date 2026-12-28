@@ -1,9 +1,9 @@
 export const REQUESTS = [
-  ["Graphic design", /\b(graphics? design\w*|visual designer|motion design\w*|ui\/ux|ux designer|brand designer|logo designer|illustrator|brand identity)\b/i, "Which designs do you need first, and do you already have brand guidelines?"],
+  ["Graphic design", /\b(graphics? design\w*|visual designer|motion design\w*|ui\/ux|ux designer|ui designer|product designer|figma|brand designer|logo designer|illustrator|brand identity)\b/i, "Which designs do you need first, and do you already have brand guidelines?"],
   ["GoHighLevel", /\b(go\s*high\s*level|ghl)\b/i, "I’d start by tracing one new inquiry from the form to a booked call. Do you need help setting up GoHighLevel or fixing a step that already exists?"],
   ["Online store", /\b(shopify|woocommerce|e-?commerce|online store)\b/i, "I’d check the steps between choosing a product and paying on a phone. Are you setting up a new store or changing an existing one?"],
   ["Apps", /\b(mobile apps?|an app|ios|android|flutter|react native|app developers?)\b/i, "I’d start with one task someone should be able to finish on their phone. What’s the most important thing the first version needs to do?"],
-  ["AI and automation", /\b(ai agents?|chatbots?|ai assistants?|automation|zapier|n8n)\b/i, "I’d start with one task your team repeats and let someone check the result before it goes out. Which step takes up the most time today?"],
+  ["AI and automation", /\b(ai agents?|chatbots?|ai assistants?|automating|automate|automation|zapier|n8n)\b/i, "I’d start with one task your team repeats and let someone check the result before it goes out. Which step takes up the most time today?"],
   ["Marketing", /\b(seo|geo expert|aeo|generative engine optimi[sz]ation|answer engine optimi[sz]ation|social media|paid media|paid social|performance marketing|media buyer|paid search|ppc|google ads|meta ads|facebook ads|email marketing|digital marketing|local search)\b/i, "I’d start by checking which visits actually turn into calls or quote requests. Which service would you most like to get more inquiries for?"],
   ["Websites", /\b(web ?sites?|website developer|web (?:design\w*|dev\w*)|wordpress|webflow|wix|landing pages?|site redesign)\b/i, "I’d start with the page your customers see first and make the next step easy on a phone. Do you want more calls, bookings or quote requests?"],
   ["Hosting", /\b(vps|web hosting|hostinger|devops|server (?:setup|migration|deployment)|linux server)\b/i, "Which application should be deployed first, and what downtime is acceptable for the move?"],
@@ -11,6 +11,7 @@ export const REQUESTS = [
 ] as const;
 
 export const SEARCHES = [
+  "looking for a development agency","need a chatbot","looking for an automation expert","looking for a UI/UX designer",
   "looking for a website developer","looking for an app developer","looking for a web developer",
   "hiring a web developer","hiring an app developer","need an app built","seeking a website designer",
   "looking for someone to build an app","website redesign needed","hiring a graphic designer",

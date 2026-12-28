@@ -27,7 +27,7 @@ export default async function FeedPage({ feed }: { feed: Feed }) {
         {feed === "hacker-news"
           ? "Contract and freelance posts from the latest Who is hiring? thread."
           : "Public developer, engineering and design searches."}{" "}
-        Only posts from the last 31 days with one identifiable email invitation
+        Only company-fit projects from the last 24 hours with one identifiable email invitation
         appear here.
       </p>
       {board ? (

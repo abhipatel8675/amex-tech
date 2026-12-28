@@ -166,7 +166,7 @@ export function apifyInput(source: "x" | "linkedin", s: ProspectSettings, now=Da
   if (!Number.isInteger(s.linkedin.maxPosts) || s.linkedin.maxPosts < 1) throw Error("Check LinkedIn search settings");
   if (searchKind === "contract") return {
     searchQueries: [LINKEDIN_CONTRACT_QUERY], maxPosts: Math.min(s.linkedin.maxPosts, 10),
-    postedLimit: "week", sortBy: "date",
+    postedLimit: "24h", sortBy: "date",
   };
   if (terms !== undefined) {
     return { ...serviceSearch(terms, s.linkedin.maxPosts, now), postedLimit: "24h", sortBy: "date" };

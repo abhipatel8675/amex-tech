@@ -91,7 +91,7 @@ export function ApplyAll({
     jobs.map((job) => ({
       job,
       draft: saved[job.url] ?? {
-        subject: "Application for " + job.title + " — Abhi Patel",
+        subject: "Application for " + job.title + " — Amex Technology",
         body: "",
       },
     }))
@@ -146,7 +146,7 @@ export function ApplyAll({
           seen.add(target.to.toLowerCase());
           const body = draft.body.trim()
             ? draft.body
-            : await writeEmail(job.title + "\n" + job.brief, "person", true);
+            : await writeEmail(job.title + "\n" + job.brief, "company", true);
           if (!body) {
             patch(item, {
               note: "Draft unavailable. Open this job individually.",
@@ -156,8 +156,8 @@ export function ApplyAll({
           const next = { ...draft, body };
           if (!draft.body.trim() && draft.answers?.trim())
             next.body = body.replace(
-              "\n\n— Abhi Patel",
-              "\n\n" + draft.answers.trim() + "\n\n— Abhi Patel"
+              "\n\nAbhi Patel · Amex Technology",
+              "\n\n" + draft.answers.trim() + "\n\nAbhi Patel · Amex Technology"
             );
           patch(item, {
             to: target.to,
