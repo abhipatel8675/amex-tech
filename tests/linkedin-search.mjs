@@ -158,3 +158,23 @@ for (const location of ["","New York"]) {
 assert.ok(projectPriority("I need an agency to rebuild my store") > projectPriority("We are hiring a full-time developer"));
 assert.ok(projectPriority("We are looking for a freelancer to build a CRM") > projectPriority("Open to work as a freelancer"));
 console.log(checks,"service and filter combinations passed");
+const {isClientRequest} = await import("../src/lib/prospects/linkedInService.mjs");
+for (const text of [
+ "Hiring Senior R&D Electrical Engineer to develop power distribution equipment",
+ "Hiring Clinical Nurse I - Nursing Float Pool",
+ "We're hiring 2 SDRs for a business funding offer. Experience with GHL required.",
+ "We're hiring a freelance video editor!",
+ "Are you looking for a web developer? We offer services.",
+ "Looking for a full-time graphic designer",
+]) assert.equal(isClientRequest(text),false,text);
+for (const text of ["We need a Shopify developer","Looking for a UI/UX designer","Can anyone recommend a digital agency?","Need help automating order tracking","GHL expert needed"]) assert.ok(isClientRequest(text),text);
+for(let hour=0;hour<10;hour++){
+ const expanded=apifyInput("linkedin",s,hour*3600000,"buyer",{...defaultTerms,preset:"all",extended:true});
+ assert.equal(expanded.postedLimit,"24h");
+ assert.equal(expanded.maxPosts,2);
+ assert.equal(expanded.searchQueries.length,10);
+ for(const query of expanded.searchQueries) {
+   checkQuery(query);
+   for(const phrase of query.matchAll(/"([^"]+)"/g)) assert.ok(isClientRequest(phrase[1]),phrase[1]);
+ }
+}

@@ -1,3 +1,4 @@
+import { isClientRequest } from "./linkedInService.mjs";
 import type { LinkedInTerms } from "@/lib/prospects/sources";
 import { isRemoteHiring, linkedInProfile, LINKEDIN_REACTIONS, LINKEDIN_REACTIONS_ACTOR } from "./linkedinReactions.mjs";
 import { isLinkedInContract, LINKEDIN_CONTRACTS, LINKEDIN_CONTRACT_HOURS } from "./linkedinContracts.mjs";
@@ -20,7 +21,7 @@ export function passesKeywords(p: RawPost, s: ProspectSettings): boolean {
   if (s.exclude.some((k) => k && text.includes(k.toLowerCase()))) return false;
   const match = analyzeRequest(text);
   if (match.blocked || (p.platform==="bluesky" && !match.explicit && !aiConfigured())) return false;
-  return match.explicit || s.keywords.some((k) => k && text.includes(k.toLowerCase()));
+  return match.explicit || (p.platform==="linkedin" && isClientRequest(p.body || p.title || "")) || s.keywords.some((k) => k && text.includes(k.toLowerCase()));
 }
 
 // Inserts new posts, skipping URLs already stored. Returns how many were new.
