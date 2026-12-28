@@ -1,4 +1,5 @@
 "use client";
+import { requestWords, serviceQuery, defaultTerms, workplaces, jobTypes } from "@/lib/prospects/linkedInService.mjs";
 import { inArea } from "@/lib/prospects/craigslist";
 import FreelancerProjects from "./FreelancerProjects";
 import BuyerEmail from "./BuyerEmail";
@@ -87,31 +88,57 @@ const wording = [
   ["Remote mentioned",/\b(remote|work from home|distributed team|anywhere)\b/i],
 ] as const;
 
-function PlatformSearch({name}:{name:"LinkedIn"|"Reddit"}){
-  const [skill,setSkill]=useState("web developer");
-  const [intent,setIntent]=useState("");
+function PlatformSearch({name, cloud}:{name:"LinkedIn"|"Reddit"; cloud?: {
+  terms:typeof defaultTerms; change:(terms:typeof defaultTerms)=>void; controls:React.ReactNode;
+}}){
+  const [local,setLocal]=useState(defaultTerms);
+  const terms=cloud?.terms ?? local;
+  const change=cloud?.change ?? setLocal;
+  const {skill,intent}=terms;
   const [period,setPeriod]=useState("past-24h");
   const phrase=skill.replace(/"/g,"").trim();
-  const keywords=(intent?'"'+intent+'"':'("looking for" OR hiring OR seeking OR recommend)')+' "'+phrase+'"';
+  const keywords=name==="LinkedIn" ? serviceQuery(terms) : (intent?'"'+intent+'"':'("looking for" OR hiring OR seeking OR recommend)')+' "'+phrase+'"';
   const href=name==="Reddit"
     ?"https://www.reddit.com/search/?"+new URLSearchParams({q:keywords,sort:"new",t:"day",type:"posts"})
     :"https://www.linkedin.com/search/results/content/?"+new URLSearchParams({keywords,datePosted:JSON.stringify(period),sortBy:'"date_posted"'});
   return <aside className="mb-4 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-slate-800">
     <strong>{name} · Search by service</strong>
-    <p className="mt-1">Results open on {name}, newest first.</p>
+    <p className="mt-1">{cloud ? "Search in Amex for posts from the past 24 hours. Each cloud search costs up to $0.05 and checks up to 10 posts." : "Results open on "+name+", newest first."}</p>
+    <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <label>Service
+        <input aria-label={name+" skill"} placeholder="Skill or service" className={inputCls+" mt-1 block w-full"} maxLength={90} value={skill} onChange={e=>change({...terms,skill:e.target.value})}/>
+      </label>
+      {([
+        ["intent","Request wording","Any request",requestWords],
+        ["workplace","Work arrangement","Any arrangement",workplaces],
+        ["jobType","Job type","Any job type",jobTypes],
+      ] as const).map(([field,label,any,options]) =>
+        (name==="LinkedIn" || field==="intent") && <label key={field}>{label}
+          <select className={inputCls+" mt-1 block w-full"} value={terms[field]} onChange={e=>change({...terms,[field]:e.target.value})}>
+            <option value="">{any}</option>
+            {options.map(option=><option key={option}>{option}</option>)}
+          </select>
+        </label>)}
+      {name==="LinkedIn" && <>
+        <label>Location mentioned
+          <input className={inputCls+" mt-1 block w-full"} placeholder="City, region or country" maxLength={60} value={terms.location} onChange={e=>change({...terms,location:e.target.value})}/>
+        </label>
+        <button type="button" className="self-end justify-self-start py-2 underline" onClick={()=>{change({...defaultTerms,skill});setPeriod("past-24h");}}>Reset filters</button>
+      </>}
+    </div>
+    {name==="LinkedIn" && <p className="mt-2 text-sm" role="status">{keywords ? "Filters match words in posts. Clear optional filters for more results." : "Enter a valid service and check the location."}</p>}
     <div className="mt-3 flex flex-wrap items-center gap-2">
-      <input aria-label={name+" skill"} placeholder="Skill or service" className={inputCls} maxLength={90} value={skill} onChange={e=>setSkill(e.target.value)}/>
-      <select aria-label={name+" request wording"} className={inputCls} value={intent} onChange={e=>setIntent(e.target.value)}>
-        <option value="">Any request</option>
-        {["Hiring","Looking for","Seeking","Recommend","Freelance","Contract"].map(name=><option key={name}>{name}</option>)}
-      </select>
+      {cloud?.controls}
+      <div className={cloud ? "flex w-full flex-wrap items-center gap-2 border-t border-blue-200 pt-3" : "contents"}>
+      {cloud && <span>Open on LinkedIn only</span>}
       {name==="LinkedIn" && <select aria-label="LinkedIn post date" className={inputCls} value={period} onChange={e=>setPeriod(e.target.value)}>
         <option value="past-24h">Past 24 hours</option>
         <option value="past-week">Past week</option>
         <option value="past-month">Past month</option>
       </select>}
-      {phrase && <a className="rounded-lg bg-[#0A66C2] px-3 py-2 font-semibold text-white" target="_blank" rel="noopener noreferrer" href={href}>Search {name} posts ↗</a>}
+      {phrase && keywords && <a className="rounded-lg bg-[#0A66C2] px-3 py-2 font-semibold text-white" target="_blank" rel="noopener noreferrer" href={href}>{cloud ? "View on LinkedIn" : "Search " + name + " posts"} ↗</a>}
       {name==="LinkedIn" && <a className="underline" href="/dashboard/sales/add">Save a request</a>}
+      </div>
     </div>
   </aside>;
 }
@@ -365,9 +392,10 @@ export default function ProspectFeed({ isDev, published, linkedinOnly = false }:
   const [service,setService] = useState("");
   const [history,setHistory]=useState("");
   const [showSavedLinkedIn,setShowSavedLinkedIn]=useState(false);
+  const [terms,setTerms] = useState(defaultTerms);
   const [linkedInNotice, setLinkedInNotice] = useState("");
   const [startingLinkedIn, setStartingLinkedIn] = useState(false);
-  const [reactionProfile, setReactionProfile] = useState("");
+  const [reactionProfile, setReactionProfile] = useState(() => linkedinOnly ? readPref("linkedin-reaction-profile", "") : "");
   const [kind,setKind]=useState("");
   const [term,setTerm] = useState("");
   const recent=q.recent!==false;
@@ -429,10 +457,6 @@ export default function ProspectFeed({ isDev, published, linkedinOnly = false }:
     }
   }, []);
 
-  useEffect(() => {
-    if (linkedinOnly) setReactionProfile(readPref("linkedin-reaction-profile", ""));
-  }, [linkedinOnly]);
-
   // Keep the poller reading the latest filters, then reload with them.
   useEffect(() => {
     qRef.current = q;
@@ -467,11 +491,31 @@ export default function ProspectFeed({ isDev, published, linkedinOnly = false }:
   if (recent && (q.view==="new"||q.view==="shortlist")) visible.sort((a,b)=>(b.posted_at?Date.parse(b.posted_at):0)-(a.posted_at?Date.parse(a.posted_at):0)||Date.parse(b.created_at)-Date.parse(a.created_at));
   const contractsOnly = linkedinOnly && q.view === "contracts";
   const reactionsOnly = linkedinOnly && q.view === "reactions";
-  const reactionRun = stats?.latestReactionRun;
+  const viewRun = stats?.latestLinkedInRun;
   const selection=q.platform;
   const access=selection==="all"?undefined:stats?.availability?.[selection];
   const linkedInSearchOnly=!freelancer && selection==="linkedin" && q.view==="new" && access!=="Enabled" && !showSavedLinkedIn;
   const lastCheck=stats?.lastRuns.find(run=>run.source===(selection==="jobboard"?"jobs":selection));
+  const cloudControls = isDev && <div className="flex flex-wrap items-center gap-3 text-sm">
+          <button type="button" className="rounded-lg bg-slate-900 text-white px-4 py-2 font-semibold disabled:opacity-50"
+            disabled={(!contractsOnly && !serviceQuery(terms)) || access!=="Enabled" || startingLinkedIn || lastCheck?.status==="running"}
+            onClick={async () => {
+              setStartingLinkedIn(true);
+              try {
+                setLinkedInNotice(await findLinkedInLeads(contractsOnly, contractsOnly ? undefined : terms));
+                await load();
+              } catch {
+                setLinkedInNotice("Cloud search could not be started.");
+              } finally {
+                setStartingLinkedIn(false);
+              }
+            }}>
+            {startingLinkedIn ? "Starting search…" : contractsOnly ? "Find remote contracts" : "Search in Amex"}
+          </button>
+          <p role="status">{lastCheck?.status==="running" ? "Cloud search in progress." : linkedInNotice.startsWith("Cloud search started") && (viewRun?.status==="done" || viewRun?.status==="failed") ? "" : linkedInNotice}</p>
+          {viewRun?.status==="done" && <span>Last {contractsOnly ? "contract" : "service"} search {ago(viewRun.created_at)} · {viewRun.found} returned · {viewRun.kept} newly saved before AI review</span>}
+          {viewRun?.status==="failed" && <span role="alert">Last search failed. Check Source details.</span>}
+        </div>;
   const capLine = stats
     ? (["reddit", "x", "linkedin", "hn", "bluesky", "jobboard"] as Platform[])
         .filter((p) => stats.caps[p])
@@ -500,7 +544,7 @@ export default function ProspectFeed({ isDev, published, linkedinOnly = false }:
             }}
             className="flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700 disabled:opacity-60">
             <RefreshCw aria-hidden="true" className={refreshing?"w-4 h-4 animate-spin":"w-4 h-4"}/>
-            {refreshing?"Refreshing…":"Refresh"}
+            {refreshing?"Refreshing…":linkedinOnly?"Refresh saved list":"Refresh"}
           </button>
           {!freelancer && updated && !error && <span className="text-xs text-slate-500">List updated {updated}</span>}
         </div>
@@ -612,25 +656,10 @@ export default function ProspectFeed({ isDev, published, linkedinOnly = false }:
       {!freelancer && selection==="linkedin" && (q.view==="new" || contractsOnly) && <>
         {contractsOnly
           ? <p className="mb-3 text-sm text-slate-600">Paid remote developer contracts from the past 7 days. Check the original post for eligibility and how to apply.</p>
-          : <PlatformSearch name="LinkedIn"/>}
-        {isDev && <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
-          <button type="button" className="rounded-lg border px-3 py-2 font-semibold disabled:opacity-50"
-            disabled={access!=="Enabled" || startingLinkedIn || lastCheck?.status==="running"}
-            onClick={async () => {
-              setStartingLinkedIn(true);
-              try {
-                setLinkedInNotice(await findLinkedInLeads(contractsOnly));
-                await load();
-              } catch {
-                setLinkedInNotice("Cloud search could not be started.");
-              } finally {
-                setStartingLinkedIn(false);
-              }
-            }}>
-            {startingLinkedIn ? "Starting search…" : contractsOnly ? "Find remote contracts" : "Find LinkedIn Leads"}
-          </button>
-          <p role="status">{lastCheck?.status==="running" ? "Cloud search in progress." : linkedInNotice}</p>
-        </div>}
+           : <PlatformSearch name="LinkedIn" cloud={isDev && access==="Enabled" ? {
+            terms, change:next=>{setTerms(next);setLinkedInNotice("");}, controls:cloudControls,
+          } : undefined}/>}
+        {contractsOnly && cloudControls}
         {access!=="Enabled" && !contractsOnly && <div className="mb-4 text-sm text-slate-600">
           <span>Cloud search {access?.toLowerCase()??"pending"}. </span>
           <button type="button" aria-expanded={showSavedLinkedIn} className="underline" onClick={()=>setShowSavedLinkedIn(v=>!v)}>
@@ -668,8 +697,8 @@ export default function ProspectFeed({ isDev, published, linkedinOnly = false }:
         <p role="status" className="mt-2 text-sm text-slate-600">
           {startingLinkedIn ? "Connecting to the search provider."
             : lastCheck?.status === "running" ? "A LinkedIn check is running. Results may take a few minutes."
-            : reactionRun?.status === "done" ? `Last check ${ago(reactionRun.created_at)} · ${reactionRun.found} reactions returned · ${reactionRun.kept} new posts saved`
-            : reactionRun?.status === "failed" ? "The last profile check failed."
+            : viewRun?.status === "done" ? `Last check ${ago(viewRun.created_at)} · ${viewRun.found} reactions returned · ${viewRun.kept} new posts saved`
+            : viewRun?.status === "failed" ? "The last profile check failed."
             : access !== "Enabled" ? "Cloud search is unavailable." : ""}
         </p>
         {linkedInNotice && <p className="mt-1 text-sm text-slate-600">{linkedInNotice}</p>}
@@ -745,7 +774,7 @@ export default function ProspectFeed({ isDev, published, linkedinOnly = false }:
       </aside>}
       {access && (q.view==="new" || contractsOnly) && <div className="mb-3 flex flex-wrap items-center gap-2 rounded-lg border bg-white p-3 text-sm">
         <strong>{selection==="linkedin" ? "Cloud search" : "Automatic search"} · {access}</strong>
-        {access!=="Enabled" ? <span>Only saved requests appear here.</span> : !contractsOnly && lastCheck && <span>{lastCheck.status==="failed"?"Last check failed":lastCheck.status==="running"?"Checking":"Last checked"} {ago(lastCheck.created_at)}{lastCheck.status==="done"?" · "+lastCheck.kept+" new":""}</span>}
+        {access!=="Enabled" ? <span>Only saved requests appear here.</span> : selection!=="linkedin" && lastCheck && <span>{lastCheck.status==="failed"?"Last check failed":lastCheck.status==="running"?"Checking":"Last checked"} {ago(lastCheck.created_at)}{lastCheck.status==="done"?" · "+lastCheck.kept+" new":""}</span>}
         {selection==="hn" && <span>Monthly Who is hiring? thread · contract, consulting and part-time work</span>}
         <a href="/dashboard/sales/sources" className="ml-auto underline">Source details</a>
       </div>}

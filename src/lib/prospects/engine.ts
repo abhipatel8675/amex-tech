@@ -1,3 +1,4 @@
+import type { LinkedInTerms } from "@/lib/prospects/sources";
 import { isRemoteHiring, linkedInProfile, LINKEDIN_REACTIONS, LINKEDIN_REACTIONS_ACTOR } from "./linkedinReactions.mjs";
 import { isLinkedInContract, LINKEDIN_CONTRACTS, LINKEDIN_CONTRACT_HOURS } from "./linkedinContracts.mjs";
 import { analyzeRequest, initialReview, SEARCHES } from "./intent";
@@ -82,14 +83,14 @@ async function logRun(db: SupabaseClient, row: Record<string, unknown>) {
 }
 
 // Both the dashboard and scheduler reserve the same database slot before a paid run.
-export async function requestLinkedInSearch(db: SupabaseClient, s: ProspectSettings, searchKind: "buyer"|"contract"|"reactions" = "buyer", profile?: unknown) {
+export async function requestLinkedInSearch(db: SupabaseClient, s: ProspectSettings, searchKind: "buyer"|"contract"|"reactions" = "buyer", profile?: unknown, terms?: LinkedInTerms) {
   if (!s.linkedin.enabled || !apifyEnabled("linkedin")) return "Cloud search requires LinkedIn provider approval.";
   if (!aiConfigured()) return "Cloud search requires draft generation to be configured.";
   const reactions = searchKind === "reactions";
   const profileUrl = reactions ? linkedInProfile(profile) : null;
   if (reactions && !profileUrl) return "Paste the exact public LinkedIn profile URL.";
   const input = profileUrl ? { profiles: [profileUrl], maxItems: 10, postedLimit: "week" }
-    : { ...apifyInput("linkedin", s, Date.now(), searchKind === "contract" ? "contract" : "buyer"), maxPosts: Math.min(s.linkedin.maxPosts, 10) };
+    : { ...apifyInput("linkedin", s, Date.now(), searchKind === "contract" ? "contract" : "buyer", terms), maxPosts: Math.min(s.linkedin.maxPosts, 10) };
   const actor = reactions ? LINKEDIN_REACTIONS_ACTOR : s.linkedin.actor;
   const maxChargeUsd = 0.05;
   const spend = await apifySpendThisMonth(db);

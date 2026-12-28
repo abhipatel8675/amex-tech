@@ -92,3 +92,24 @@ assert.ok(!isLinkedInContract(likedPost.body));
 assert.ok(!isRemoteHiring("I am open to work as a remote React developer. Hire me."));
 assert.ok(!isRemoteHiring("Hiring a backend developer. Onsite only."));
 assert.equal(normalizeLinkedInReaction({ action: "Example likes this" }), null);
+
+const custom = (skill, intent="") => apifyInput("linkedin", s, now, "buyer", {skill, intent});
+assert.deepEqual(custom(" web developer ").searchQueries, ['("looking for" OR hiring OR seeking OR recommend) AND "web developer"']);
+assert.deepEqual(custom("Java developer", "Hiring").searchQueries, ['"Hiring" AND "Java developer"']);
+assert.equal(custom("Design").postedLimit, "24h");
+assert.equal(custom("Design").sortBy, "date");
+assert.throws(()=>custom("   "));
+assert.throws(()=>custom("x".repeat(91)));
+assert.throws(()=>custom("web developer","unexpected"));
+assert.throws(()=>custom(null));
+
+const filtered = overrides => apifyInput("linkedin", s, now, "buyer", {
+  skill:"web developer", intent:"Hiring", workplace:"Remote", jobType:"Contract", location:"New York", ...overrides
+});
+assert.deepEqual(filtered({}).searchQueries, ['"Hiring" AND "web developer" AND "Remote" AND "Contract" AND "New York"']);
+assert.equal(filtered({}).postedLimit, "24h");
+assert.equal(filtered({}).maxPosts, 10);
+assert.match(filtered({workplace:"On-site"}).searchQueries[0], /onsite/);
+assert.equal(filtered({intent:"Contract"}).searchQueries[0].match(/Contract/g).length,1);
+for(const bad of [{workplace:"Office"},{jobType:"Unknown"},{location:"x".repeat(61)},{location:3}])
+  assert.throws(()=>filtered(bad));
