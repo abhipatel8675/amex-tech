@@ -1,12 +1,16 @@
 export type Sender = "person" | "company";
 export const names = { person: "Abhi Patel", company: "Amex Technology" };
 export const signatures = {
-  person: "— Abhi Patel",
+  person: "— Abhi Patel\nabhi@amextech.org\n+1 (623) 301-2035",
   company: "Abhi Patel · Amex Technology",
 };
 export function signed(body: string, sender: Sender) {
-  const text = body
-    .trim()
+  let text = body.trim();
+  for (const signature of Object.values(signatures)) {
+    if (text === signature || text.endsWith("\n" + signature))
+      text = text.slice(0, -signature.length).trimEnd();
+  }
+  text = text
     .replace(/(?:^|\n)(?:— )?Abhi Patel(?: · Amex Technology)?$/i, "")
     .trim();
   return text + "\n\n" + signatures[sender];

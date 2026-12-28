@@ -20,6 +20,7 @@ for (const example of [
  "Looking for a web developer for an onsite contract",
  "Need a hybrid UI designer",
  "Need an iOS developer. Individuals only",
+ "Looking for a freelance web developer to build a WordPress website. Not an agency.",
  "Looking for a developer to build an app. No agencies.",
  "I need a job as a Shopify developer",
  "Are you looking for an AI agent? Book a demo",

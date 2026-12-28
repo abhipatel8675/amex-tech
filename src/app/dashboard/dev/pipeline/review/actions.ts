@@ -1,7 +1,7 @@
 "use server";
 import { currentUser } from "@/lib/access";
 import { localReview } from "@/lib/localOutreach";
-import { batchTerms, type Snapshot } from "../batchTerms";
+import { batchTerms } from "../batchTerms";
 import {
   existsSync,
   mkdirSync,
@@ -100,10 +100,9 @@ export async function storePreparedDraft(item: {
   url: string;
   budget: string;
   description: string;
-  snapshot: Snapshot | null;
 }) {
   if (!(await access())) throw Error("Owner only");
-  const terms = batchTerms(item.budget, item.snapshot);
+  const terms = batchTerms(item.budget, null);
   if (
     !terms ||
     !Number.isSafeInteger(item.id) ||
@@ -141,13 +140,11 @@ export async function storePreparedDraft(item: {
       brief: item.brief,
       budget: item.budget,
       amount: terms.amount,
-      period: terms.period,
+      period: 0,
       description: item.description,
       stage: "Draft",
       version: 1,
-      note: terms.period
-        ? "Fastest visible estimate. Confirm this deadline against the scope."
-        : "No recent delivery comparison. Choose a realistic deadline before review.",
+      note: "Set your delivery days based on the scope before review.",
     };
     writeFileSync(file, JSON.stringify(draft), { mode: 0o600, flag: "wx" });
     return true;

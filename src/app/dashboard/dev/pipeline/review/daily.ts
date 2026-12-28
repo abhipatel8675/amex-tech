@@ -18,3 +18,11 @@ export function countDays(bids: { stage: string; submittedAt?: string }[]) {
   }
   return counts;
 }
+
+export function bidPage(page: number, total: number) {
+  const size = 10;
+  const pages = Math.max(1, Math.ceil(total / size));
+  const current = Math.max(1, Math.min(page, pages));
+  const start = (current - 1) * size;
+  return { current, pages, start, end: Math.min(total, start + size) };
+}

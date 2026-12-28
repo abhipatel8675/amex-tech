@@ -3,9 +3,9 @@ import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { Layers } from "lucide-react";
 import { base } from "./Nav";
-import { compose } from "./compose";
+import { composeFreelancer } from "./compose";
 import type { Opportunity } from "./Board";
-import { batchTerms, comparison, type Snapshot } from "./batchTerms";
+import { batchTerms } from "./batchTerms";
 import { Editor } from "./review/ReviewList";
 import { ProjectLink, useFreelancerAccount } from "./Bid";
 import { listDrafts, type Draft, storePreparedDraft } from "./review/actions";
@@ -17,7 +17,6 @@ type Item = {
   brief: string;
   url: string;
   budget: string;
-  snapshot: Snapshot | null;
 };
 export default function Batch({
   rows,
@@ -103,7 +102,6 @@ export default function Batch({
         brief: r.brief,
         url: r.url,
         budget: r.budget,
-        snapshot: comparison(r.projectId),
       });
     }
     setQueue(null);
@@ -123,7 +121,7 @@ export default function Batch({
           report((prev) => ({ ...prev, [item.id]: text }));
         status("Writing…");
         try {
-          const description = await compose(item.title + "\n" + item.brief);
+          const { text: description } = await composeFreelancer(item.title + "\n" + item.brief);
           if (!description) {
             status("No draft · review manually");
             continue;
@@ -229,9 +227,7 @@ export default function Batch({
               writes one draft at a time. No bids are sent.
             </p>
             <small>
-              Each draft uses the listed minimum. Check bids on a project first
-              to use its fastest visible delivery from the last 15 minutes.
-              Otherwise the deadline stays blank.
+              Each draft uses the listed minimum. Set your delivery days in review.
             </small>
             <div className="line">
               <div className="flex gap-3">
@@ -263,7 +259,7 @@ export default function Batch({
                 </p>
               )}
               {items.map((item) => {
-                const terms = batchTerms(item.budget, item.snapshot)!;
+                const terms = batchTerms(item.budget, null)!;
                 const checked = selected.includes(item.id);
                 return (
                   <div key={item.id}>
@@ -298,11 +294,7 @@ export default function Batch({
                           {item.budget.includes("/ hour")
                             ? " / hour"
                             : ""} ·{" "}
-                          {terms.period
-                            ? terms.period +
-                              (terms.period === 1 ? " day" : " days") +
-                              " suggested"
-                            : "Set delivery in review"}
+                          Set delivery in review
                         </small>
                       </span>
                       {results[item.id] && (

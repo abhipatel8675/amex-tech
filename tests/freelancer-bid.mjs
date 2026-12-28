@@ -47,6 +47,7 @@ const project = {
   budget: { minimum: 100, maximum: 500 },
 };
 let connected = 11;
+let failProjectLookup = false;
 let history = false, match = false,
   failure = "";
 async function fakeFetch(url, init) {
@@ -55,6 +56,7 @@ async function fakeFetch(url, init) {
   if (url.endsWith("/self/")) result = { id: connected, username: "test" };
   else if (url.includes("/bids/?")) {
     assert.equal(init.method, "GET");
+    if (failProjectLookup && url.includes("projects%5B%5D")) throw Error("offline");
     if (url.includes("bidders%5B%5D"))
       return Response.json({
         status: "success",
@@ -293,10 +295,14 @@ await post(connect);
 assert.equal((await post({action:"status"})).account,22);
 match = false;
 assert.equal((await post({...verify,account:22})).found,false);
+failProjectLookup = true;
+assert.equal((await post({...verify,account:22})).status,502);
+assert.equal((await post({...restore,account:22})).status,502);
 assert.deepEqual((await listing()).pending,[22]);
 assert.equal((await post(hourly)).status,400);
 match = true;
 assert.equal((await post({...verify,account:22})).found,true);
+failProjectLookup = false;
 const snapshot = [secondFile,second].map(f=>readFileSync(f,"utf8"));
 assert.equal((await post({...verify,account:22})).found,true);
 assert.deepEqual([secondFile,second].map(f=>readFileSync(f,"utf8")),snapshot);

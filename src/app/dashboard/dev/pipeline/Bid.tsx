@@ -201,15 +201,6 @@ export function Bid({
   const [checking, setChecking] = useState(false);
   const compare = useRef<ComparisonHandle>(null);
   const touched = useRef(false);
-  function suggest(period: number) {
-    if (draft || touched.current) return;
-    setDuration(period ? String(period) : "");
-    setTimingSource(
-      period
-        ? "Fastest visible bid · Confirm you can meet it"
-        : "No comparison available · Enter your estimate"
-    );
-  }
   const hourly = budget?.includes("/ hour") ?? false;
   const minimum = budget?.match(/^(\d+(?:\.\d+)?)–/)?.[1];
   const [writing, write] = useState(false);
@@ -245,10 +236,10 @@ export function Bid({
   const [progress, setProgress] = useState("");
   const ready = !!(account && name && budget && !uncertain && !checking && !writing &&
     (draft ? draft.period && draft.amount && draft.description.trim().length >= 100 :
-      direct === "new" && minimum && brief && !opened && !message));
+      direct === "new" && /^[1-9]\d{0,2}$/.test(duration) && Number(duration) <= 365 && minimum && brief && !opened && !message));
   const register = selection?.register;
   const terms = amount + " " + budget?.split(" ")[1] + (hourly ? "/hr" : "") +
-    " · " + (draft ? days(draft.period) + " · Reviewed" : "Fastest visible delivery");
+    " · " + (draft ? days(draft.period) + " · Reviewed" : days(Number(duration)) + " · Your estimate");
   const latest = useRef(() => send(true));
   useEffect(() => { latest.current = () => send(true); });
   useEffect(() => {
@@ -263,16 +254,11 @@ export function Bid({
     let submitted = false;
     try {
       let proposal = message;
-      let period = Number(duration);
+      const period = Number(duration);
       const fresh = fromRow && !draft;
       if (fresh) {
         if (!brief || !account || !budget || started.current || touched.current || message)
           throw Error("Finish your edits in Bid in Amex.");
-        const snapshot = await request({ action: "compare", id, account });
-        const terms = batchTerms(budget, { ...snapshot, budget, checked: Date.now() });
-        if (!terms?.period || terms.amount !== Number(amount))
-          throw Error("No reliable delivery estimate. Use Bid in Amex to set your terms.");
-        period = terms.period;
         setProgress(days(period) + " · Writing proposal…");
         try {
           proposal = await prepareProposal(brief);
@@ -348,6 +334,14 @@ export function Bid({
     return <a className="textLink" href="/dashboard/dev/pipeline/review">Review saved draft</a>;
   return (
     <div className={direct ? "grid gap-1 max-w-xs" : undefined} data-applying={busy ? "" : undefined}>
+      {direct === "new" && !draft && !opened && account && (
+        <label className="text-sm">Your delivery estimate (days)
+          <input type="number" min="1" max="365" className={field}
+            aria-label={"Delivery days for " + title} value={duration}
+            disabled={busy || selection?.locked}
+            onChange={e => setDuration(e.target.value)} />
+        </label>
+      )}
       {direct && ready && (
         <>
           <button type="button" className="action" disabled={busy || selection?.locked}
@@ -356,7 +350,7 @@ export function Bid({
             {busy ? progress || "Checking bids…" : "Apply directly"}
           </button>
           <small className="text-center text-stone-600">
-            {amount} {budget?.split(" ")[1]}{hourly ? "/hr" : ""} · {draft ? days(draft.period) : "Fastest visible delivery"}<br />
+            {amount} {budget?.split(" ")[1]}{hourly ? "/hr" : ""} · {draft ? days(draft.period) : days(Number(duration)) + " · Your estimate"}<br />
             {draft ? "Reviewed proposal" : "AI proposal"} · Sends a live bid
           </small>
         </>
@@ -419,7 +413,6 @@ export function Bid({
             ref={compare}
             id={id}
             budget={budget}
-            onTiming={suggest}
             onChecking={setChecking}
           />
         )}
@@ -581,13 +574,11 @@ export function BidStats({
   onChecking,
   id,
   budget,
-  onTiming,
 }: {
   id: number;
   budget: string;
   ref?: Ref<ComparisonHandle>;
   onChecking?: (value: boolean) => void;
-  onTiming?: (period: number) => void;
 }) {
   const [result, show] = useState<Stats | null>(null),
     [error, say] = useState(""),
@@ -609,7 +600,6 @@ export function BidStats({
       "medianDays" in cached
     ) {
       show(cached as Stats);
-      onTiming?.(period);
       return;
     }
     active.current = true;
@@ -620,7 +610,6 @@ export function BidStats({
       const snapshot: Stats = await request({ action: "compare", id });
       const entry = { ...snapshot, checked: Date.now(), budget };
       show(snapshot);
-      onTiming?.(batchTerms(budget, entry)?.period || 0);
       try {
         sessionStorage.setItem("amex.comparison." + id, JSON.stringify(entry));
       } catch {
@@ -632,7 +621,6 @@ export function BidStats({
       } catch {
         /* storage optional */
       }
-      onTiming?.(0);
       say(e instanceof Error ? e.message : "Unable to check bids.");
     } finally {
       active.current = false;
@@ -682,7 +670,7 @@ export function BidStats({
             ],
             [
               Timer,
-              "Fastest delivery",
+              "Shortest competing bid",
               result?.count ? days(result.days) : "—",
               result?.count ? money(result.daysAmount) : "Time & price",
               "bg-amber-50 text-amber-950",

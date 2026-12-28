@@ -2,6 +2,25 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import ts from "typescript";
 
+import { freelancerIntro } from "../src/app/dashboard/dev/pipeline/freelancerIntro.ts";
+
+const body = "We can build the project. ".repeat(5).trim();
+const intro = freelancerIntro(body);
+assert.ok(intro.startsWith("Hi, I’m Abhi Patel from Amex Technology."));
+assert.equal(freelancerIntro(intro),intro);
+assert.equal(freelancerIntro(""),"");
+assert.equal(freelancerIntro("x".repeat(1500)),"");
+const links = Array.from({length:4}, (_,i) => "https://example.org/project-" + i);
+const signoff = "\n\nAbhi Patel · Amex Technology";
+const tail = "\n\nPortfolio\n" + links.join("\n") + signoff;
+const longBody = "x".repeat(1500-tail.length);
+const fitted = freelancerIntro(longBody + tail);
+assert.ok(fitted.includes(longBody) && fitted.endsWith(signoff));
+assert.ok(fitted.length <= 1500);
+assert.deepEqual(fitted.split("\n").filter(line=>line.startsWith("https://")),links.slice(0,2));
+assert.equal(freelancerIntro("Hi, " + "x".repeat(1500)), "");
+assert.equal(freelancerIntro("x".repeat(1500) + "\n\nPortfolio\nBuyer instructions" + signoff), "");
+
 // Run the row click handler with isolated React hooks and no network or AI calls.
 const compile = (file) => ts.transpileModule(
   readFileSync("src/app/dashboard/dev/pipeline/" + file, "utf8"),
@@ -45,12 +64,17 @@ async function run({hourly=false, days=2, wrong=false, draft, direct="new", acco
     return api.Bid({id:7,account,name:"demo",direct,draft,title:"Demo",brief:"Demo",
       budget:"10–25 USD"+(hourly?" / hour":""),onSuccess:()=>receipt++});
   };
-  const find = element => {
-    if(Array.isArray(element)) return element.map(find).find(Boolean);
+  const find = (element, label="Apply directly to Demo") => {
+    if(Array.isArray(element)) return element.map(child => find(child, label)).find(Boolean);
     if(!element?.props || element.type==="dialog") return;
-    if(element.props["aria-label"]==="Apply directly to Demo") return element.props;
-    return find(element.props.children);
+    if(element.props["aria-label"]===label) return element.props;
+    return find(element.props.children, label);
   };
+  const input=find(render(),"Delivery days for Demo");
+  if(input){
+    assert.equal(find(render()),undefined);
+    input.onChange({target:{value:String(days)}});
+  }
   const button=find(render());
   button?.onClick();
   button?.onClick();
@@ -59,7 +83,7 @@ async function run({hourly=false, days=2, wrong=false, draft, direct="new", acco
 }
 for(const hourly of [true,false]){
   const r=await run({hourly});
-  assert.deepEqual(r.calls,["compare","review","submit"]);
+  assert.deepEqual(r.calls,["review","submit"]);
   assert.equal(r.receipt,1);
   assert.equal(r.review.amount,10);
   assert.equal(r.review.period,2);
@@ -67,9 +91,10 @@ for(const hourly of [true,false]){
   assert.equal(r.review.fresh,true);
   assert.equal(r.available,false);
 }
-assert.deepEqual((await run({draftFailed:true})).calls,["compare"]);
-assert.deepEqual((await run({days:0})).calls,["compare"]);
-assert.deepEqual((await run({wrong:true})).calls,["compare","review"]);
+assert.deepEqual((await run({draftFailed:true})).calls,[]);
+for (const days of [0, -1, 366, 1.5]) assert.deepEqual((await run({days})).calls,[]);
+assert.equal((await run({days:17})).review.period,17);
+assert.deepEqual((await run({wrong:true})).calls,["review"]);
 assert.deepEqual((await run({direct:"saved"})).calls,[]);
 assert.deepEqual((await run({account:null})).calls,[]);
 assert.equal((await run({lost:true})).available,false);

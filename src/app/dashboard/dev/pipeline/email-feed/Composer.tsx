@@ -400,7 +400,7 @@ export default function Composer({
                           }
                         />
                       </label>
-                      <p>{signatures[sender]}</p>
+                      <p className="whitespace-pre-line">{signatures[sender]}</p>
                       <div className={css.bar}>
                         <button
                           className="outlineBtn"

@@ -1,9 +1,9 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { countDays, dayKey, zone } from "./daily";
+import { bidPage, countDays, dayKey, zone } from "./daily";
 import Link from "next/link";
 import { BidLinks } from "../BidLinks";
-import { compose } from "../compose";
+import { composeFreelancer } from "../compose";
 import { useState, useRef } from "react";
 
 import {
@@ -35,16 +35,20 @@ export function Editor({
   const [message, change] = useState(draft.description);
   const [writing, write] = useState(false);
   const [dirty, edit] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [status, say] = useState("");
   const [sent, mark] = useState(false);
   const submitted = sent || d.stage === "Submitted";
   const currency = d.budget.split(" ")[1];
-  const [delivery, setDelivery] = useState(String(draft.period || ""));
+  // Older batch drafts copied a competitor's deadline into this field.
+  const legacyEstimate = draft.stage === "Draft" && draft.version === 1 &&
+    draft.note === "Fastest visible estimate. Confirm this deadline against the scope.";
+  const [delivery, setDelivery] = useState(legacyEstimate ? "" : String(draft.period || ""));
   const custom = useRef(false);
   const compare = useRef<ComparisonHandle>(null);
   const [checking, setChecking] = useState(false);
   const [timing, setTiming] = useState(
-    draft.period ? "Saved estimate" : "Enter delivery days"
+    !legacyEstimate && draft.period ? "Saved estimate" : "Enter delivery days"
   );
   const hourly = d.budget.includes("/ hour");
   return (
@@ -71,7 +75,7 @@ export function Editor({
         <small className="block mt-1">
           {submitted ? "Submitted" : "Your rate"} · {d.amount} {currency}
           {hourly ? " / hour" : ""} · Budget {d.budget}
-          {d.period
+          {d.period && !legacyEstimate
             ? " · " + d.period + (d.period === 1 ? " day" : " days")
             : " · Set delivery"}
         </small>
@@ -89,20 +93,11 @@ export function Editor({
           budget={d.budget}
           ref={compare}
           onChecking={setChecking}
-          onTiming={(period) => {
-            if (custom.current || d.stage === "Reviewed") return;
-            const next = String(period || "");
-            setTiming(
-              period
-                ? "Fastest visible bid · Verify scope"
-                : "No visible estimate · Set days"
-            );
-            setDelivery(next);
-            if (next !== String(d.period || "")) edit(true);
-          }}
         />
       )}
       <form
+        data-unsaved={dirty || undefined}
+        data-working={saving || writing || undefined}
         className="space-y-3"
         onChange={() => {
           edit(true);
@@ -111,6 +106,7 @@ export function Editor({
         onSubmit={async (e) => {
           e.preventDefault();
           const f = new FormData(e.currentTarget);
+          setSaving(true);
           try {
             const result = await saveDraft({
               ...d,
@@ -128,11 +124,13 @@ export function Editor({
             say(
               "Could not save. Check the fields and refresh if another reviewer saved changes."
             );
+          } finally {
+            setSaving(false);
           }
         }}
       >
         <fieldset
-          disabled={writing || sent || d.stage === "Submitted"}
+          disabled={saving || writing || sent || d.stage === "Submitted"}
           className="space-y-3"
         >
           <div className="grid gap-3 sm:grid-cols-3">
@@ -200,7 +198,7 @@ export function Editor({
                 write(true);
                 say("");
                 try {
-                  const next = await compose(d.title + "\n" + d.brief);
+                  const { text: next } = await composeFreelancer(d.title + "\n" + d.brief);
                   if (!next) throw Error();
                   change(next);
                   edit(true);
@@ -241,7 +239,7 @@ export function Editor({
               name="note"
               maxLength={1000}
               className={field}
-              defaultValue={d.note}
+              defaultValue={legacyEstimate ? "" : d.note}
             />
           </label>
           <button
@@ -364,8 +362,10 @@ export function SubmittedCard({ draft: d }: { draft: Draft }) {
     </article>
   );
 }
+const draftKey = (d: Draft) => d.account + "-" + d.id;
+
 export default function ReviewList({
-  drafts,
+  drafts: incoming,
   today,
   initialTab,
   pending,
@@ -384,6 +384,19 @@ export default function ReviewList({
 }) {
   const router = useRouter();
   const { name, account } = useFreelancerIdentity(owner);
+  const container = useRef<HTMLElement>(null);
+  const [saved, setSaved] = useState<Record<string, Draft>>({});
+  // Pagination unmounts editors. Keep local saves until the server catches up.
+  const drafts = incoming.map(d => {
+    const local = saved[draftKey(d)];
+    return local && local.version > d.version && d.stage !== "Submitted" ? local : d;
+  });
+  function canLeave() {
+    const root = container.current;
+    if (root?.querySelector("[data-working], [data-applying]")) return false;
+    return !root?.querySelector("[data-unsaved]") ||
+      window.confirm("Leave this view and discard unsaved bid edits?");
+  }
   const [search, filter] = useState("");
   const [tab, show] = useState(
     initialTab === "unconfirmed"
@@ -413,7 +426,10 @@ export default function ReviewList({
       .toISOString()
       .slice(0, 10)
   ).reverse();
+  const [page, setPage] = useState(1);
   function pick(date: string) {
+    if (!canLeave()) return;
+    setPage(1);
     selectDay(date);
     show("Submitted");
     filter("");
@@ -427,8 +443,10 @@ export default function ReviewList({
         .toLowerCase()
         .includes(search.trim().toLowerCase())
   );
+  const total = tab === "Unconfirmed" ? unresolved.length : visible.length;
+  const { current, pages, start, end } = bidPage(page, total);
   return (
-    <main className="view space-y-4">
+    <main ref={container} className="view space-y-4">
       <span className="eyebrow">Freelancer</span>
       <div className="line">
         <h1>My bids</h1>
@@ -501,6 +519,8 @@ export default function ReviewList({
               key={label}
               aria-pressed={tab === label}
               onClick={() => {
+                if (!canLeave()) return;
+                setPage(1);
                 show(String(label));
                 filter("");
                 selectDay("");
@@ -520,9 +540,16 @@ export default function ReviewList({
               : "Search projects or proposals"
           }
           value={search}
-          onChange={(e) => filter(e.target.value)}
+          onChange={(e) => { if (canLeave()) { setPage(1); filter(e.target.value); } }}
         />
       </div>
+      {pages > 1 && (
+        <nav aria-label="Bid pages" className="flex items-center gap-3">
+          <button className="outlineBtn" disabled={current === 1} onClick={() => { if (canLeave()) setPage(current - 1); }}>Previous</button>
+          <span aria-live="polite">{start + 1}–{end} of {total} · Page {current} of {pages}</span>
+          <button className="outlineBtn" disabled={current === pages} onClick={() => { if (canLeave()) setPage(current + 1); }}>Next</button>
+        </nav>
+      )}
       {tab === "Unconfirmed" ? (
         <section className="pendingList" aria-label="Unconfirmed bids">
           <header>
@@ -532,7 +559,7 @@ export default function ReviewList({
               a proposal.
             </p>
           </header>
-          {unresolved.map((d) => (
+          {unresolved.slice(start, end).map((d) => (
             <article key={d.account + "-" + d.id}>
               <div>
                 <strong>{d.title}</strong>
@@ -594,13 +621,14 @@ export default function ReviewList({
                 : "No drafts yet."}
             </p>
           )}
-          {visible.map((d) =>
+          {visible.slice(start, end).map((d) =>
             onlySent ? (
               <SubmittedCard key={d.account + "-" + d.id} draft={d} />
             ) : (
               <Editor
                 key={d.account + "-" + d.id + "-" + d.version}
                 draft={d}
+                onSaved={result => setSaved(prev => ({ ...prev, [draftKey(result)]: result }))}
                 onSubmitted={() => router.refresh()}
                 owner={
                   owner &&

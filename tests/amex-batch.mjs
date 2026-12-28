@@ -70,7 +70,7 @@ assert.equal(
 );
 const { drafts } = await api.listDrafts();
 assert.equal(drafts.length, 2);
-assert.equal(drafts.find((d) => d.id === 12).period, 2);
+assert.equal(drafts.find((d) => d.id === 12).period, 0);
 const missing = drafts.find((d) => d.id === 13);
 assert.equal(missing.period, 0);
 await assert.rejects(api.saveDraft({ ...missing, stage: "Reviewed" }));
@@ -89,6 +89,6 @@ const pair = await read();
 assert.equal(pair.length, 2);
 const left = pair.find(d => d.account === 11);
 const right = pair.find(d => d.account === 22);
-await api.saveDraft({ ...left, amount: 300 });
-await assert.rejects(api.saveDraft(left));
+await api.saveDraft({ ...left, period: 4, amount: 300 });
+await assert.rejects(api.saveDraft({...left, period: 4}));
 assert.deepEqual((await read()).find(d => d.account === 22), right);

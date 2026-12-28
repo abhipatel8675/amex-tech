@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { sendFollowUp, saveFollowUp, type ApplicationReceipt } from "../wordpress/actions";
 import type { Feed } from "./selection";
-import { names } from "./sender";
+import { names, signatures } from "./sender";
 import css from "./feed.module.css";
 
 export default function ApplicationHistory({ item, feed, direct, onSave }: {
@@ -20,7 +20,7 @@ export default function ApplicationHistory({ item, feed, direct, onSave }: {
   const [blocked, block] = useState(false);
   const [message, write] = useState(
     "Hi,\n\nI wanted to follow up on my application. Are you still considering candidates? I’d be happy to answer questions or share a relevant example of my work.\n\nBest,\n" +
-    (item.sender === "company" ? "Abhi Patel · Amex Technology" : names.person)
+    signatures[item.sender]
   );
   const eligible = item.sent && item.stage === "Waiting" && stage === "Waiting" && !item.followUp && !blocked;
   async function send() {

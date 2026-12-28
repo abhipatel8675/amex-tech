@@ -91,7 +91,7 @@ export function useBidQueue(scope: string) {
         {busy && approved && <button type="button" className="outlineBtn" onClick={() => { stop.current = true; }}>Stop after current</button>}
         <small className="w-full">{blocked
           ? "Apply All requires Freelancer approval for multiple bids. Select one project or use Apply directly on a row."
-          : "Sends live bids for checked projects in list order. New bids use AI and the fastest visible delivery."}</small>
+          : "Sends live bids for checked projects in list order. New bids use AI and your entered delivery days."}</small>
         {!busy && selected.length === 1 && <small className="w-full">Selected · {entries.get(selected[0])?.title} · {entries.get(selected[0])?.terms}</small>}
         {status && <span role="status">{status}</span>}
       </div>

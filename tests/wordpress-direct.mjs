@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import ts from "typescript";
 import { createRequire } from "node:module";
+import * as fit from "../src/lib/prospects/companyFit.mjs";
 import * as listing from "../src/app/dashboard/dev/pipeline/wordpress/listing.ts";
 import * as sender from "../src/app/dashboard/dev/pipeline/email-feed/sender.ts";
 const require = createRequire(import.meta.url);
@@ -39,6 +40,7 @@ const post = {
   to: "client@example.org",
 };
 const mocks = {
+  "@/lib/prospects/companyFit.mjs": fit,
   "../email-feed/sender": sender,
   "../email-feed/source": { listings: async () => [post] },
   "../hosted": { hosted: false },
@@ -55,7 +57,10 @@ const mocks = {
   "@/lib/access": { currentUser: () => ({ role: "dev", email }) },
   "@/lib/localOutreach": { localReview: true },
   "@/lib/prospects/sources": {
-    wordpressJobs: async () => [{ url }, { url: other }],
+    wordpressJobs: async () => [
+      {url, posted_at:new Date().toISOString(), title:"Need a WordPress developer to build our website"},
+      {url:other, posted_at:new Date().toISOString(), title:"Need a WordPress developer. Not an agency."}
+    ],
   },
   "./listing": listing,
   nodemailer: {
@@ -88,6 +93,7 @@ const submit = (job = url, to = "client@example.org") =>
 assert.equal(await api.connectMailbox("invalid"), false);
 assert.equal(await api.connectMailbox("mock"), true);
 assert.equal((await api.jobBoard()).direct, true);
+assert.deepEqual((await api.jobBoard()).jobs.map(j => j.companyEligible), [true, false]);
 email = "other@example.org";
 assert.equal((await api.jobBoard()).direct, false);
 email = "user@example.org";

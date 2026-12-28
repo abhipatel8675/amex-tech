@@ -277,14 +277,18 @@ export async function POST(req: NextRequest) {
           Number(b.id) > 0 &&
           !b.retracted &&
           !b.deleted;
-        const filtered = await bids("projects%5B%5D=" + id + "&" + bidder);
-        let mine = filtered.find(matches);
+        // A failed project lookup must never enable restoration. Account history
+        // can still confirm a positive match without resubmitting anything.
+        const filtered = await bids("projects%5B%5D=" + id + "&" + bidder).catch(() => null);
+        let mine = filtered?.find(matches);
         if (!mine) {
           const recent = await bids(bidder);
           mine = recent.find(matches);
           if (sessions.get(key) !== session)
             return error("Reconnect your Freelancer account.", 401);
           if (!mine) {
+            if (!filtered)
+              return error("Project lookup failed. Bid remains unconfirmed. Retry Sync now.", 502);
             const count = recent.filter(
               (b) => Number(b?.bidder_id) === session.id
             ).length;

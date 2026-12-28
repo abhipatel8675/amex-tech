@@ -1,6 +1,6 @@
 "use server";
 
-import { activeCompanyLead } from "@/lib/prospects/companyFit.mjs";
+import { activeCompanyLead, rejectedPost } from "@/lib/prospects/companyFit.mjs";
 import type { LinkedInTerms } from "@/lib/prospects/sources";
 import { LINKEDIN_REACTIONS } from "@/lib/prospects/linkedinReactions.mjs";
 import { LINKEDIN_CONTRACTS } from "@/lib/prospects/linkedinContracts.mjs";
@@ -124,7 +124,9 @@ export async function listProspects(q: FeedQuery): Promise<{ items: Prospect[]; 
   for (const r of runs.data ?? []) if (!latest.has(r.source)) latest.set(r.source, r);
 
   return {
-    items: ((data as Prospect[]) ?? []).filter(p => !["new","contracts","reactions"].includes(q.view) || activeCompanyLead(p)),
+    items: ((data as Prospect[]) ?? []).filter(p => ["new","contracts","reactions"].includes(q.view)
+      ? activeCompanyLead(p)
+      : !(p.status === "new" && rejectedPost(p))),
     stats: {
       availability: {
         linkedin: !s.linkedin.enabled?"Off":!apifyEnabled("linkedin")?"Paused · approval required":"Enabled",

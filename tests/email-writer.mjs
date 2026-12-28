@@ -45,11 +45,16 @@ const wp = await api.writeEmail(
 assert.equal(mode, "person-email");
 assert(wp.includes("Example site\nhttps://example.org/"));
 assert.equal(wp.split(item.url).length, 2);
-assert(wp.endsWith("— Abhi Patel\n" + listing.profile));
+assert(wp.endsWith(sender.signatures.person + "\n" + listing.profile));
 assert(
   !/https/.test(await api.writeEmail("No portfolio links", "person", true))
 );
 assert.equal(matches, 1);
+const personal = sender.signed("Sample", "person");
+assert.match(personal, /abhi@amextech\.org/);
+assert.ok(personal.includes("+1 (623) 301-2035"));
+assert.equal(sender.signed(personal, "person"), personal);
+assert.equal(sender.signed(personal, "company"), sender.signed("Sample", "company"));
 const company = sender.signed(
   await api.writeEmail("web design", "company"),
   "company"

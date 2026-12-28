@@ -3,6 +3,7 @@ import { currentUser } from "@/lib/access";
 import { localReview } from "@/lib/localOutreach";
 import { execFile } from "node:child_process";
 import path from "node:path";
+import { freelancerIntro } from "./freelancerIntro";
 import { loadSkill, liveMatches } from "./skillCore";
 import { hostedDraft } from "./hostedDraft";
 let running = false;
@@ -141,18 +142,22 @@ export async function portfolioMatch(brief: string): Promise<Matches | null> {
   }
 }
 
-// Preserve the string contract for other platforms and batch drafting.
+// Keep the introduction specific to Freelancer across all draft entry points.
 export async function composeFreelancer(brief: string) {
   if (typeof brief !== "string" || !brief.trim())
     return { text: "", reason: "This project has no brief." };
-  if (process.env.NODE_ENV !== "production")
-    return { text: await compose(brief), reason: "Local drafting is unavailable." };
+  if (process.env.NODE_ENV !== "production") {
+    const body = await compose(brief);
+    const text = freelancerIntro(body);
+    return { text, reason: body && !text ? "Proposal exceeds 1,500 characters with the introduction." : "Local drafting is unavailable." };
+  }
   if ((await currentUser())?.role !== "dev")
     return { text: "", reason: "Sign in to Amex again." };
   let reason = "The hosted proposal skill could not load.";
   try {
-    const text = await hostedDraft(brief, false, false, false, (value) => { reason = value; });
-    return { text, reason: text ? "" : reason };
+    const body = await hostedDraft(brief, false, false, false, (value) => { reason = value; });
+    const text = freelancerIntro(body);
+    return { text, reason: body && !text ? "Proposal exceeds 1,500 characters with the introduction." : reason };
   } catch {
     return { text: "", reason };
   }

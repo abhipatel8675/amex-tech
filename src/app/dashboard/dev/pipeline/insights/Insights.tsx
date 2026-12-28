@@ -39,6 +39,7 @@ export default function Insights({
   const router = useRouter();
   const [data, setData] = useState<Data>();
   const [busy, setBusy] = useState(false);
+  const [summary, setSummary] = useState("");
   const [error, setError] = useState("");
   const [seen, setSeen] = useState(0);
   const [saved, setSaved] = useState<Saved[]>([]);
@@ -58,6 +59,7 @@ export default function Insights({
       active.current = true;
       setBusy(true);
       setError("");
+      setSummary("");
       try {
         let d: Data = await request({ action: "overview" });
         const pending = d.pending.filter(
@@ -68,7 +70,7 @@ export default function Insights({
             )
         );
         const results: Record<number, Check> = {};
-        let changed = false,
+        let confirmed = 0,
           failed = 0;
         for (const p of pending) {
           try {
@@ -77,7 +79,7 @@ export default function Insights({
               account: d.id,
               id: p.project,
             });
-            if (result.found) changed = true;
+            if (result.found) confirmed++;
             else results[p.project] = result;
           } catch {
             results[p.project] = {
@@ -86,12 +88,20 @@ export default function Insights({
             failed++;
           }
         }
-        if (changed) d = await request({ action: "overview", account: d.id });
+        if (confirmed) d = await request({ action: "overview", account: d.id });
         if (failed)
           setError(
             failed + " status checks failed. Review unresolved bids in My bids."
           );
-        if (manual) setChecks({ account: d.id, results });
+        if (manual) {
+          setChecks({ account: d.id, results });
+          setSummary([
+            d.incomplete ? "History unavailable" : d.bids.length + " recent bids",
+            pending.length + " checked",
+            confirmed + " confirmed",
+            d.pending.length + " unresolved",
+          ].join(" · "));
+        }
         setData(d);
         setSeen(local(readKey(d.id), 0));
         setSaved(local("amex.review.v1", []));
@@ -135,6 +145,8 @@ export default function Insights({
         <small role="status">
           {busy
             ? "Syncing Freelancer…"
+            : data?.incomplete
+            ? "Sync incomplete · Bid history unavailable"
             : data
             ? "@" +
               data.name +
@@ -206,6 +218,7 @@ export default function Insights({
   return (
     <main className="view insight">
       {header}
+      {summary && <p role="status">{summary}</p>}
       {error && <p role="alert">{error}</p>}
       {data.incomplete && (
         <p role="alert">

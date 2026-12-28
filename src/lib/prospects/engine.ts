@@ -5,7 +5,7 @@ import { isLinkedInContract, LINKEDIN_CONTRACTS, LINKEDIN_CONTRACT_HOURS } from 
 import { analyzeRequest, initialReview, SEARCHES } from "./intent";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { mergeSettings, pacificDay, AUTO_SOURCES, type AutoSource, type Prospect, type ProspectSettings, type ScheduledSource } from "./types";
-import { classifyProspect, aiConfigured } from "./ai";
+import { classifyProspect, aiConfigured, ScreeningUnavailable } from "./ai";
 import { fetchRecentX, officialX, xConfigured, fetchReddit, fetchHn, fetchBluesky, fetchJobBoards, redditConfigured, apifyEnabled, apifyInput, startApifyRun, collectApifyRun, normalizeApifyItem, normalizeLinkedInReaction, type RawPost } from "./sources";
 
 export async function loadSettings(db: SupabaseClient): Promise<ProspectSettings> {
@@ -253,6 +253,7 @@ export async function classifyPending(db: SupabaseClient, s: ProspectSettings, d
       .limit(3);
     const batch = (data as Prospect[]) ?? [];
     if (!batch.length) break;
+    let unavailable = false;
     const timeout = Math.max(5000, Math.min(25000, deadline - Date.now() - 3000));
     await Promise.all(
       batch.map(async (p) => {
@@ -265,6 +266,14 @@ export async function classifyPending(db: SupabaseClient, s: ProspectSettings, d
         } catch (err) {
           const attempts = p.ai_attempts + 1;
           const msg = err instanceof Error ? err.message : String(err);
+          // A missing model is a configuration problem, not a verdict on the post.
+          if (err instanceof ScreeningUnavailable) {
+            unavailable = true;
+            await db.from("prospects").update({
+              ai: { ...p.ai, error: msg }
+            }).eq("id", p.id).eq("status", "pending_ai");
+            return;
+          }
           // Never promote a failed automatic review into the sales queue.
           await db
             .from("prospects")
@@ -273,6 +282,7 @@ export async function classifyPending(db: SupabaseClient, s: ProspectSettings, d
         }
       }),
     );
+    if (unavailable) break;
   }
   return done;
 }
