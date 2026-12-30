@@ -226,6 +226,41 @@ const toIso = (v: unknown): string | null => {
   return Number.isNaN(d.getTime()) ? null : d.toISOString();
 };
 
+function parsePostDate(value: unknown): string | null {
+  if (typeof value !== "number" && typeof value !== "string") return null;
+  const raw = String(value).trim();
+  // Actors serialize Unix seconds or milliseconds as numbers or strings.
+  const epoch = /^(\d{10}|\d{13})(?:\.(\d+))?$/.exec(raw);
+  if (epoch) {
+    const [, whole, fraction = ""] = epoch;
+    const millis = whole.length === 13 ? whole : whole + fraction.slice(0, 3).padEnd(3, "0");
+    return toIso(Number(millis));
+  }
+  if (typeof value === "number" || /^[+-]?\d+(?:\.\d+)?$/.test(raw)) return null;
+
+  // Date.parse rolls impossible days forward. Check the written calendar day
+  // before applying a timezone offset that can legitimately change the UTC day.
+  const day = /^\d{4}-\d{2}-\d{2}/.exec(raw)?.[0];
+  if (day && toIso(day)?.slice(0, 10) !== day) return null;
+  const month = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/i.exec(raw)?.[1];
+  if (month) {
+    const calendar = raw.replace(/\d{1,2}:\d{2}(?::\d{2})?|[+-]\d{2}:?\d{2}/g, "");
+    const year = /\b\d{4}\b/.exec(calendar)?.[0];
+    const date = /\b\d{1,2}\b/.exec(calendar)?.[0];
+    if (year && date && new Date(date + " " + month + " " + year + " GMT").getUTCDate() !== Number(date)) return null;
+  }
+  return toIso(raw);
+}
+
+function apifyPostDate(item: Record<string, unknown>): string | null {
+  // A stale or future post date must reach freshPost, never be replaced by a fresher fallback.
+  for (const path of ["postedAt.timestamp", "postedAt.date", "postedAt", "postedDate", "createdAt", "date", "timestamp"]) {
+    const iso = parsePostDate(pick(item, [path]));
+    if (iso) return iso;
+  }
+  return null;
+}
+
 export function normalizeLinkedInReaction(item: Record<string, unknown>): RawPost | null {
   const post = item.post;
   if (!post || typeof post !== "object" || Array.isArray(post)) return null;
@@ -253,7 +288,7 @@ export function normalizeApifyItem(platform: "x" | "linkedin", o: Record<string,
     author_url: str(pick(o, ["author.url", "author.linkedinUrl", "author.profileUrl", "authorProfileUrl"])) ?? (platform === "x" && handle ? `https://x.com/${handle}` : null),
     title: null,
     body,
-    posted_at: toIso(pick(o, ["postedAt.timestamp", "postedAt.date", "createdAt", "postedAt", "postedDate", "date", "timestamp"])),
+    posted_at: apifyPostDate(o),
     community: null,
   };
 }
