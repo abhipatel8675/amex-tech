@@ -2409,13 +2409,18 @@ export function projectsForCategoryGroup(list: Project[], group: string): Projec
 // Technology groups used as the second portfolio filter. A project belongs to
 // a group when any of its technologies match.
 export const stackGroups = [
-  { name: "Next.js & React", match: ["Next.js", "React", "Vite", "TypeScript"] },
-  { name: "Node.js & APIs", match: ["Node.js", "Express"] },
-  { name: "Databases & Auth", match: ["Supabase", "PostgreSQL", "Neon Postgres", "MySQL", "Drizzle ORM", "Prisma"] },
+  { name: "Next.js & React", match: ["Next.js", "React", "Vite", "TypeScript", "Redux", "TanStack Query"] },
   { name: "React Native", match: ["React Native", "Expo"] },
-  { name: "WordPress & PHP", match: ["WordPress", "Elementor Pro", "PHP"] },
+  { name: "WordPress & PHP", match: ["WordPress", "PHP", "Elementor", "Elementor Pro", "SiteOrigin Page Builder"] },
   { name: "Shopify", match: ["Shopify"] },
-  { name: "AI & CRM Platforms", match: ["OpenAI", "AI Voice Agents", "GoHighLevel", "GoHighLevel API", "Lovable"] },
+  { name: "Node.js & APIs", match: ["Node.js", "Express", "NestJS", "Notion API", "Netlify Functions"] },
+  { name: "Databases & Auth", match: ["Supabase", "PostgreSQL", "Neon Postgres", "MySQL", "Drizzle ORM", "Prisma", "MongoDB", "Firebase", "NextAuth", "Clerk"] },
+  { name: "AI & CRM Platforms", match: ["OpenAI", "AI Voice Agents", "GoHighLevel", "GoHighLevel API", "Lovable", "Wavv"] },
+  { name: "Design & Motion", match: ["Figma", "Tailwind CSS", "Framer Motion", "Three.js"] },
+  { name: "Python & Testing", match: ["Python", "Playwright"] },
+  { name: "Payments & Banking", match: ["Plaid", "Square"] },
+  { name: "Email & Scheduling", match: ["Resend", "Calendly"] },
+  { name: "Hosting & Cloud", match: ["Vercel", "Cloudflare R2", "Railway", "Ubuntu", "Caddy", "cPanel", "Hostinger"] },
 ] as const;
 export type StackName = (typeof stackGroups)[number]["name"];
 

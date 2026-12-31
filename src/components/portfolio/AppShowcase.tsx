@@ -1,14 +1,14 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import { FAIRPOUR_PLAY, FairPourTrailer } from "./FairPourTrailer";
+import { FairPourTrailer } from "./FairPourTrailer";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Gamepad2, Smartphone } from "lucide-react";
 import s from "./app-showcase.module.css";
 import NotaryPreview from "./NotaryPreview";
 import { IpoPreview } from "./MobileAppPreviews";
-import { IPO_SKY_PAGE, IPO_SKY_PLAY_URL } from "@/data/apps";
+import { FAIRPOUR_PLAY, IPO_SKY_PAGE, IPO_SKY_PLAY_URL } from "@/data/apps";
 
 import { FairPourPreview, fairPourUrl } from "./FairPourPreview";
 
@@ -45,8 +45,8 @@ export default function AppShowcase({ showTrailer = true }: { showTrailer?: bool
   return (
     <section id="mobile-portfolio" className={s.showcase} aria-labelledby="mobile-portfolio-title">
       <div className={s.wrap} data-app={active}>
-        <div id="attestbook-demo" className={s.copy}>
-          <div id="fairpour" className={s.anchor} />
+        <div id="attestbook-demo" tabIndex={-1} className={s.copy}>
+          <div id="fairpour" tabIndex={-1} className={s.anchor} />
           <p className={s.kicker}><Smartphone size={16} aria-hidden="true" /> Mobile app and game portfolio</p>
           <h2 id="mobile-portfolio-title">Try our apps <em>in your browser.</em></h2>
           <div className={s.apps} role="group" aria-label="Choose a mobile app">

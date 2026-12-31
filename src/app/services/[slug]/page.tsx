@@ -254,7 +254,7 @@ export default async function ServiceDetailPage({ params }: Props) {
               <Link
                 key={s.slug}
                 href={`/services/${s.slug}`}
-                className="text-sm font-medium text-[#111111] border border-[#dadcd1] bg-white px-4 py-2 rounded-xl hover:border-[#9a722a] hover:text-[#7A5807] transition-colors"
+                className="inline-flex min-h-11 items-center text-sm font-medium text-[#111111] border border-[#dadcd1] bg-white px-4 py-2 rounded-xl hover:border-[#9a722a] hover:text-[#7A5807] transition-colors"
               >
                 {s.title}
               </Link>

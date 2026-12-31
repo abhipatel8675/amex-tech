@@ -172,7 +172,7 @@ export default function ProjectGrid({ projects }: { projects: Project[] }) {
               aria-label="Filter by technology"
               value={activeStack}
               onChange={(e) => chooseStack(e.target.value)}
-              className="h-12 w-full appearance-none rounded-lg border border-[#dadcd1] bg-white pl-4 pr-11 text-[15px] font-medium text-[#111111] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9a722a]"
+              className="h-12 w-full appearance-none rounded-lg border border-[#dadcd1] bg-white pl-4 pr-11 text-base font-medium text-[#111111] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9a722a]"
             >
               {stackOptions.map(({ name, count }) => (
                 <option key={name} value={name}>

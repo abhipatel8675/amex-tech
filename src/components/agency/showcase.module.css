@@ -66,10 +66,10 @@
 .detailBar nav { display: flex; gap: .3rem 1rem; flex-wrap: wrap; }
 .detailBar a { display: inline-flex; align-items: center; min-height: 46px; padding-inline: .3rem; color: #523e22; font-size: .9rem; font-weight: 650; }
 .detailBar a:hover { text-decoration: underline; }
-.faq details { padding: .9rem 1.1rem; border: 1px solid #c9b693; border-radius: .55rem; background: #fbf8ef; }
+.faq details { padding: .3rem 1.1rem; border: 1px solid #c9b693; border-radius: .55rem; background: #fbf8ef; }
 .faq details + details { margin-top: .65rem; }
-.faq summary { cursor: pointer; font-weight: 650; }
-.faq p { margin-top: .65rem; }
+.faq summary { cursor: pointer; font-weight: 650; padding-block: .6rem; }
+.faq p { margin-block: .2rem .7rem; }
 @media (max-width: 560px) { .deliverables { grid-template-columns: minmax(0, 1fr); } }
 
 .appSkills { margin-top: 1.6rem; max-width: 31rem; }

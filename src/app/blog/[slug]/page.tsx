@@ -154,7 +154,7 @@ export default async function BlogPostPage({ params }: Props) {
           <div className="max-w-7xl mx-auto px-6">
             <Link
               href="/blog"
-              className="inline-flex items-center gap-1.5 text-sm text-[#111111] hover:text-[#111111] transition-colors mb-8"
+              className="inline-flex min-h-11 items-center gap-1.5 text-sm text-[#111111] hover:text-[#111111] transition-colors mb-6"
             >
               <ArrowLeft className="w-3.5 h-3.5" /> Back to Blog
             </Link>

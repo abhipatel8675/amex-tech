@@ -19,7 +19,7 @@ const links = [
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [servicesOpen,setServicesOpen]=useState(false);
-  const [phoneOverlap, setPhoneOverlap] = useState(false);
+  const [obstructedPath, setObstructedPath] = useState<string | null>(null);
   const pathname = usePathname();
   const toggle = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
@@ -55,21 +55,28 @@ export default function Navbar() {
       if (window.innerWidth > 1240) setOpen(false);
     }
     window.addEventListener("keydown", onKey);
+    // Browser Back should not leave the menu open over the previous page.
+    const onPop = () => setOpen(false);
+    window.addEventListener("popstate", onPop);
     window.addEventListener("resize", onResize);
     return () => {
       document.body.style.overflow = previous;
       window.removeEventListener("keydown", onKey);
+      window.removeEventListener("popstate", onPop);
       window.removeEventListener("resize", onResize);
     };
   }, [open]);
   useEffect(() => {
-    const phone = document.querySelector("[data-portfolio-phone]");
-    if (!phone) return;
-    // Keep the floating chat button clear of the demo controls on narrow screens.
-    const observer = new IntersectionObserver(([entry]) => {
-      setPhoneOverlap(entry.isIntersecting);
+    const visible = new Set<Element>();
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) visible.add(entry.target);
+        else visible.delete(entry.target);
+      }
+      setObstructedPath(visible.size ? pathname : null);
     });
-    observer.observe(phone);
+    document.querySelectorAll("#start-project, [data-portfolio-phone], [data-chat-clear], #fairpour-trailer, #technologies, #services-overview, #footer-mobile-apps + ul")
+      .forEach(element => observer.observe(element));
     return () => observer.disconnect();
   }, [pathname]);
   const active = (href: string) =>
@@ -100,7 +107,9 @@ export default function Navbar() {
                 <Link href={href} onClick={()=>setServicesOpen(false)} aria-current={active(href)?"page":undefined}>{label}</Link>
                 <button aria-label="Show service categories" aria-expanded={servicesOpen} aria-controls="service-mega-menu" onClick={()=>setServicesOpen(v=>!v)}><ChevronDown size={16}/></button>
                 {servicesOpen&&<div id="service-mega-menu" className={s.mega}>{serviceGroups.map(group=><section key={group.title}><h3>{group.title}</h3>{group.links.map(link=><Link key={link.href} href={link.href} onClick={()=>setServicesOpen(false)}>{link.label}</Link>)}</section>)}</div>}
-              </div>:<Link key={href} href={href} onClick={()=>setServicesOpen(false)} aria-current={active(href)?"page":undefined}>{label}</Link>
+              </div> : pathname === "/" && href === "/#technologies" ? (
+                <a key={href} href="#technologies" onClick={() => setServicesOpen(false)}>{label}</a>
+              ) : <Link key={href} href={href} onClick={()=>setServicesOpen(false)} aria-current={active(href)?"page":undefined}>{label}</Link>
             ))}
           </div>
           <Link className={s.cta} href="/contact">
@@ -118,7 +127,7 @@ export default function Navbar() {
           </button>
         </nav>
         {open && (
-          <div
+          <nav
             className={s.mobile}
             ref={panel}
             id="mobile-navigation"
@@ -129,7 +138,9 @@ export default function Navbar() {
               ...links,
               ["Free App Check", "/tools/app-checker"],
               ["Free Website Grader", "/tools/website-grader"],
-            ].map(([label, href]) => (
+            ].map(([label, href]) => pathname === "/" && href === "/#technologies" ? (
+              <a key={href} href="#technologies" onClick={() => setOpen(false)}>{label}</a>
+            ) : (
               <Link
                 key={href}
                 href={href}
@@ -139,7 +150,7 @@ export default function Navbar() {
                 {label}
               </Link>
             ))}
-            <details className={s.mobileServices}><summary>Explore service categories</summary>{serviceGroups.map(group=><section key={group.title}><h3>{group.title}</h3>{group.links.map(link=><Link key={link.href} href={link.href} onClick={()=>setOpen(false)}>{link.label}</Link>)}</section>)}</details>
+            <details className={s.mobileServices}><summary>Explore service categories <ChevronDown size={18} aria-hidden="true" /></summary>{serviceGroups.map(group=><section key={group.title}><h3>{group.title}</h3>{group.links.map(link=><Link key={link.href} href={link.href} onClick={()=>setOpen(false)}>{link.label}</Link>)}</section>)}</details>
             <Link
               className={s.cta}
               href="/contact"
@@ -147,14 +158,14 @@ export default function Navbar() {
             >
               Tell us about your project <ArrowUpRight size={17} />
             </Link>
-          </div>
+          </nav>
         )}
       </header>
       {!open && (
         <a
           href={WHATSAPP_BUSINESS_URL}
           className={s.whatsapp}
-          data-phone-overlap={phoneOverlap && (pathname === "/" || pathname === "/portfolio")}
+          data-obstructs-content={obstructedPath === pathname}
           aria-label="Chat with Amex Technology on WhatsApp"
           target="_blank"
           rel="noopener noreferrer"

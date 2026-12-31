@@ -17,7 +17,7 @@ import launch from "./launch-preview.module.css";
 export function ProjectEnquiry({ standalone = false }: { standalone?: boolean }) {
   const Heading = standalone ? "h1" : "h2";
   return (
-    <section id="start-project" className={`${launch.enquiry} ${standalone ? launch.enquiryPage : ""}`} aria-labelledby="enquiry-heading">
+    <section id="start-project" tabIndex={-1} className={`${launch.enquiry} ${standalone ? launch.enquiryPage : ""}`} aria-labelledby="enquiry-heading">
       <div className={`${s.wrap} ${launch.enquiryFrame}`}>
         <div className={`${launch.enquiryIntro} ${launch.reveal}`}>
           <p className={launch.sectionLabel}><Sparkles size={15} aria-hidden="true" /> Start a project</p>

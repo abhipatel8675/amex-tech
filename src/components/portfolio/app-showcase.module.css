@@ -35,7 +35,7 @@
 .trailer { margin: 1.25rem 0 0; max-width: 28rem; }
 .trailer video { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; background: #081d27; border-radius: .8rem; }
 .trailer figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem; margin-top: .5rem; color: #e9decd; font-size: .82rem; }
-.trailer a { display: inline-flex; align-items: center; gap: .2rem; color: #f4d394; }
+.trailer a { min-height: 44px; display: inline-flex; align-items: center; gap: .2rem; color: #f4d394; }
 .trailer a:hover { text-decoration: underline; }
 .phone { grid-area: device; width: min(100%, 370px); justify-self: center; overflow: clip; background: #171614; border: 1px solid #9a7851; border-radius: 2.15rem; padding: .6rem; box-shadow: 0 1.25rem 4rem #0008; }
 .phoneTop, .phoneBottom { display: grid; place-items: center; height: 20px; }

@@ -64,11 +64,11 @@ export default function FixItCTA({ topic, source, variant, showHowItWorks = true
       <div className="flex flex-wrap items-center gap-4">
         {contactButton}
         {showHowItWorks && (
-          <Link href="/fix" className="text-sm font-medium text-[#111111] hover:text-[#111111] transition-colors">
+          <Link href="/fix" className="inline-flex min-h-11 items-center text-sm font-medium text-[#111111] hover:text-[#111111] transition-colors">
             How it works
           </Link>
         )}
-        <Link href="/contact" className="text-sm font-medium text-[#111111] hover:text-[#111111] transition-colors">
+        <Link href="/contact" className="inline-flex min-h-11 items-center text-sm font-medium text-[#111111] hover:text-[#111111] transition-colors">
           Bigger project? Get a free quote
         </Link>
       </div>

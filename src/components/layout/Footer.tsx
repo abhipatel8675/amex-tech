@@ -5,7 +5,7 @@ import { ArrowUpRight } from "lucide-react";
 import { useState } from "react";
 import { LogoMark } from "@/components/ui/Logo";
 import { services } from "@/data/services";
-import { IPO_SKY_PAGE, IPO_SKY_PLAY_URL } from "@/data/apps";
+import { ATTESTBOOK_PLAY_URL, FAIRPOUR_PLAY, IPO_SKY_PAGE, IPO_SKY_PLAY_URL } from "@/data/apps";
 import {
   COMPANY_ADDRESS_LINE,
   OFFICE_PHONE,
@@ -86,7 +86,7 @@ const socials = [
 ];
 
 const linkClass =
-  "inline-flex min-h-[32px] items-center text-sm text-[#f3e9d8] transition-colors hover:text-[#ffe2aa]";
+  "inline-flex min-h-11 items-center text-sm text-[#f3e9d8] lg:min-h-[32px] transition-colors hover:text-[#ffe2aa]";
 const appLinkClass = "inline-flex min-h-11 items-center text-sm font-semibold text-[#f3e9d8] hover:text-[#ffe2aa]";
 const headingClass =
   "mb-4 text-xs font-semibold uppercase tracking-[0.12em] text-[#f3e9d8]";
@@ -184,11 +184,12 @@ export default function Footer() {
                   setEmail(e.target.value);
                   if (status !== "idle") setStatus("idle");
                 }}
-                placeholder="abhi@amextech.org"
+                autoComplete="email"
+                placeholder="you@company.com"
                 required
                 disabled={status === "loading"}
                 aria-label="Email address"
-                className="min-h-[50px] min-w-0 flex-[1_1_10rem] rounded-[5px] border border-[#806b4e] bg-[#1b1713] px-4 text-sm text-[#f3e9d8] placeholder-[#cfc1ad] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#936a20] disabled:opacity-60 sm:w-60"
+                className="min-h-[50px] min-w-0 flex-[1_1_10rem] rounded-[5px] border border-[#806b4e] bg-[#1b1713] px-4 text-base text-[#f3e9d8] placeholder-[#cfc1ad] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#936a20] disabled:opacity-60 sm:w-60"
               />
               <button
                 type="submit"
@@ -212,12 +213,12 @@ export default function Footer() {
         </div>
 
         {/* Main grid */}
-        <div className="mb-14 grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
+        <div className="mb-14 grid grid-cols-2 gap-x-6 gap-y-10 max-[359px]:grid-cols-1 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
           {/* Brand + contact */}
-          <div>
+          <div className="col-span-full md:col-span-1">
             <Link
               href="/"
-              className="mb-5 flex items-center gap-2.5"
+              className="mb-4 flex min-h-11 items-center gap-2.5"
               aria-label="Amex Technology home"
             >
               <LogoMark size={40} />
@@ -229,7 +230,7 @@ export default function Footer() {
               </span>
             </Link>
             <p className="mb-4 max-w-[240px] text-sm leading-7 text-[#f3e9d8]">
-              Websites, apps and AI tools for businesses worldwide.
+              Custom software, websites, apps, automation and AI for businesses worldwide.
             </p>
             <address className="mb-2 max-w-[260px] text-sm not-italic leading-6 text-[#f3e9d8]">
               {COMPANY_ADDRESS_LINE}
@@ -243,7 +244,7 @@ export default function Footer() {
                     rel="noopener noreferrer"
                     aria-label={label}
                     title={label}
-                    className="grid h-10 w-10 place-items-center rounded-full border border-[#806b4e] bg-[#1b1713] text-[#f3e9d8] transition-colors hover:border-[#9a722a] hover:text-[#ffe2aa] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#936a20]"
+                    className="grid h-11 w-11 place-items-center rounded-full border border-[#806b4e] bg-[#1b1713] text-[#f3e9d8] transition-colors hover:border-[#9a722a] hover:text-[#ffe2aa] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#936a20]"
                   >
                     {icon}
                   </a>
@@ -255,7 +256,7 @@ export default function Footer() {
           <LinkColumn title="Company" links={quickLinks} />
           <LinkColumn title="Services" links={serviceLinks} />
 
-          <div className="flex flex-col gap-10">
+          <div className="col-span-full flex flex-col gap-10 md:col-span-1">
             <div>
               <h2 className={headingClass}>Contact</h2>
               <div className="flex flex-col items-start">
@@ -277,7 +278,7 @@ export default function Footer() {
               </p>
               <Link
                 href="/contact"
-                className="mt-3 inline-flex min-h-[32px] items-center gap-1.5 text-sm font-semibold text-[#e9c481] hover:underline"
+                className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-[#e9c481] hover:underline"
               >
                 Start a project
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -288,25 +289,23 @@ export default function Footer() {
 
         <section aria-labelledby="footer-mobile-apps" className="mb-8 border-t border-[#6f5438] pt-6">
           <h2 id="footer-mobile-apps" className={headingClass}>Mobile apps</h2>
-          <ul className="grid gap-4 sm:grid-cols-2">
-            <li className="flex flex-wrap items-center gap-x-4">
-              <Link href={IPO_SKY_PAGE} className={appLinkClass}>IPO Sky</Link>
-              <a href={IPO_SKY_PLAY_URL} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-[#e9c481] hover:underline">IPO Sky on Google Play <ArrowUpRight size={15} aria-hidden="true" /></a>
-            </li>
-            <li className="flex flex-wrap items-center gap-x-4">
-              <Link
-                href="/portfolio#attestbook-demo"
-                className={appLinkClass}
-                onNavigate={(event) => {
-                  if (window.location.pathname !== "/portfolio") return;
-                  event.preventDefault();
-                  window.location.hash = "attestbook-demo";
-                }}
-              >
-                AttestBook demo
-              </Link>
-              <span className="text-sm text-[#d9ccb8]">In Google Play review</span>
-            </li>
+          <ul className="grid gap-4 md:grid-cols-3">
+            {[
+              { name: "IPO Sky", page: IPO_SKY_PAGE, store: IPO_SKY_PLAY_URL },
+              { name: "AttestBook", page: "/portfolio#attestbook-demo", store: ATTESTBOOK_PLAY_URL },
+              { name: "FairPour", page: "/portfolio#fairpour", store: FAIRPOUR_PLAY },
+            ].map(({ name, page, store }) => (
+              <li key={name} className="flex flex-col items-start">
+                {page === IPO_SKY_PAGE ? (
+                  <Link href={page} className={appLinkClass}>{name}</Link>
+                ) : (
+                  <a href={page} className={appLinkClass}>{name} demo</a>
+                )}
+                <a href={store} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-[#e9c481] hover:underline">
+                  {name} on Google Play <ArrowUpRight size={15} aria-hidden="true" />
+                </a>
+              </li>
+            ))}
           </ul>
         </section>
 
@@ -323,7 +322,7 @@ export default function Footer() {
               <Link
                 key={href}
                 href={href}
-                className="inline-flex min-h-[32px] items-center text-xs text-[#f3e9d8] transition-colors hover:text-[#ffe2aa]"
+                className="inline-flex min-h-11 items-center text-xs text-[#f3e9d8] transition-colors hover:text-[#ffe2aa]"
               >
                 {label}
               </Link>

@@ -235,27 +235,27 @@ export default async function BlogPage({ searchParams }: Props) {
           </div>
 
           {totalPages > 1 && (
-            <nav aria-label="Blog pagination" className="mt-12 flex items-center justify-center gap-2">
+            <nav aria-label="Blog pagination" className="mt-12 flex flex-wrap items-center justify-center gap-2">
               {page > 1 ? (
                 <Link
                   href={page - 1 === 1 ? "/blog" : `/blog?page=${page - 1}`}
-                  className="flex items-center gap-1.5 text-sm font-medium text-[#111111] border border-[#dadcd1] rounded-lg px-4 py-2 hover:border-[#c9cbbf] hover:bg-[#efeee6] transition-colors"
+                  className="flex items-center gap-1.5 text-sm font-medium text-[#111111] border border-[#dadcd1] rounded-lg px-4 min-h-11 hover:border-[#c9cbbf] hover:bg-[#efeee6] transition-colors"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" /> Previous
                 </Link>
               ) : (
-                <span className="flex items-center gap-1.5 text-sm font-medium text-[#111111]/40 border border-[#dadcd1]/50 rounded-lg px-4 py-2 cursor-not-allowed">
+                <span className="flex items-center gap-1.5 text-sm font-medium text-[#111111]/40 border border-[#dadcd1]/50 rounded-lg px-4 min-h-11 cursor-not-allowed">
                   <ArrowLeft className="w-3.5 h-3.5" /> Previous
                 </span>
               )}
 
-              <div className="flex items-center gap-1.5">
+              <div className="order-first flex w-full flex-wrap items-center justify-center gap-1.5 sm:order-none sm:w-auto">
                 {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
                   <Link
                     key={p}
                     href={p === 1 ? "/blog" : `/blog?page=${p}`}
                     aria-current={p === page ? "page" : undefined}
-                    className={`min-w-[2.25rem] h-9 flex items-center justify-center rounded-lg text-sm font-medium border transition-colors ${
+                    className={`min-w-11 h-11 flex items-center justify-center rounded-lg text-sm font-medium border transition-colors ${
                       p === page
                         ? "bg-[#111111] text-white border-[#111111]"
                         : "text-[#111111] border-[#dadcd1] hover:border-[#c9cbbf] hover:bg-[#efeee6]"
@@ -269,12 +269,12 @@ export default async function BlogPage({ searchParams }: Props) {
               {page < totalPages ? (
                 <Link
                   href={`/blog?page=${page + 1}`}
-                  className="flex items-center gap-1.5 text-sm font-medium text-[#111111] border border-[#dadcd1] rounded-lg px-4 py-2 hover:border-[#c9cbbf] hover:bg-[#efeee6] transition-colors"
+                  className="flex items-center gap-1.5 text-sm font-medium text-[#111111] border border-[#dadcd1] rounded-lg px-4 min-h-11 hover:border-[#c9cbbf] hover:bg-[#efeee6] transition-colors"
                 >
                   Next <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               ) : (
-                <span className="flex items-center gap-1.5 text-sm font-medium text-[#111111]/40 border border-[#dadcd1]/50 rounded-lg px-4 py-2 cursor-not-allowed">
+                <span className="flex items-center gap-1.5 text-sm font-medium text-[#111111]/40 border border-[#dadcd1]/50 rounded-lg px-4 min-h-11 cursor-not-allowed">
                   Next <ArrowRight className="w-3.5 h-3.5" />
                 </span>
               )}

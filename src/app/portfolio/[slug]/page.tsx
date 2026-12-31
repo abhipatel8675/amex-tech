@@ -294,7 +294,7 @@ export default async function ProjectDetailPage({ params }: Props) {
           <div className="mt-20 md:mt-28 pt-8 border-t border-[#dadcd1]">
             <Link
               href="/portfolio"
-              className="inline-flex items-center gap-2 text-sm font-medium text-[#111111] transition-colors hover:text-[#111111]"
+              className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-[#111111] transition-colors hover:text-[#111111]"
             >
               <ArrowLeft className="w-4 h-4" /> All projects
             </Link>

@@ -1,3 +1,4 @@
+import { FAIRPOUR_PLAY } from "@/data/apps";
 import { FairPourPreview } from "./FairPourPreview";
 import { ArrowUpRight } from "lucide-react";
 import s from "./app-showcase.module.css";
@@ -47,5 +48,3 @@ export function FairPourFeature() {
     </section>
   );
 }
-
-export const FAIRPOUR_PLAY = "https://play.google.com/store/apps/details?id=com.amextech.fairpour";

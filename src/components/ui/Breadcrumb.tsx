@@ -50,7 +50,7 @@ export default function Breadcrumb({
             {item.href ? (
               <Link
                 href={item.href}
-                className="hover:text-[#111111] transition-colors"
+                className="inline-flex min-h-11 items-center -my-2.5 hover:text-[#111111] transition-colors"
               >
                 {item.label}
               </Link>

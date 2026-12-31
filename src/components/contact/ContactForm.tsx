@@ -372,7 +372,7 @@ function ContactFormFields({
                   type="button"
                   aria-pressed={form.size === b}
                   onClick={() => setForm((p) => ({ ...p, size: p.size === b ? "" : b }))}
-                  className={`text-sm font-medium px-4 py-2 rounded-[5px] border transition-all duration-200 ${
+                  className={`min-h-11 text-sm font-medium px-4 py-2 rounded-[5px] border transition-all duration-200 ${
                     form.size === b
                       ? "bg-[#1a1a1a] border-[#1a1a1a] text-white"
                       : "border-[#dadcd1] bg-white text-[#111111] hover:border-[#9a722a] hover:text-[#111111]"
