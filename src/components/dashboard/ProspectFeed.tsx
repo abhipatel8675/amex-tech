@@ -13,7 +13,7 @@ import { buyerReply, type PortfolioEntry } from "@/lib/prospects/proposal";
 import { dmStarter } from "@/lib/salesDrafts";
 import { PLATFORM_LABEL, PLATFORM_COLOR, PLATFORMS, type Platform, type Prospect } from "@/lib/prospects/types";
 import {
-  checkLinkedInReactions, findLinkedInLeads, refreshPublicJobs, importCraigslist, saveBuyerName, testOwnerMailbox, importShortlist, listProspects, markSent, markFollowedUp, markReplied, setProspectStatus, saveDraft, redraft,
+  getFeedbackSummary, reviewProspectHistory, saveProspectFeedback, checkLinkedInReactions, findLinkedInLeads, refreshPublicJobs, importCraigslist, saveBuyerName, testOwnerMailbox, importShortlist, listProspects, markSent, markFollowedUp, markReplied, setProspectStatus, saveDraft, redraft,
   type FeedQuery, type FeedStats, type FeedView,
 } from "@/app/dashboard/prospecting/actions";
 
@@ -168,13 +168,17 @@ function PlatformSearch({name, cloud}:{name:"LinkedIn"|"Reddit"; cloud?: {
   </aside>;
 }
 
-function ProspectCard({ p, view, fresh, onDone, isDev, published, allowEmail = true, currentRunId }: { currentRunId?:string; allowEmail?: boolean; published: PortfolioEntry[]; p: Prospect; view: FeedView; fresh: boolean; onDone: (msg?: string) => void; isDev: boolean }) {
+function ProspectCard({ p, view, fresh, onDone, isDev, published, allowEmail = true, currentRunId, tracking }: { tracking?:boolean; currentRunId?:string; allowEmail?: boolean; published: PortfolioEntry[]; p: Prospect; view: FeedView; fresh: boolean; onDone: (msg?: string) => void; isDev: boolean }) {
   const jobApplication = p.community === LINKEDIN_CONTRACTS || p.community === LINKEDIN_REACTIONS;
   const text = [p.title,p.body].join("\n");
   const mode=voiceFor(text,p.ai?.audience??audienceFor(text));
   const brief=mode==="individual"?text.replace(/\bno agencies\b/gi,""):text;
   const match = analyzeRequest(brief,p.platform==="jobboard");
   const starter = jobApplication || match.blocked || p.ai?.is_buyer===false ? "" : match.draft || dmStarter(text);
+  const [historyMatches,setHistoryMatches]=useState<Awaited<ReturnType<typeof reviewProspectHistory>>|null>(null);
+  const [feedback,setFeedback]=useState<NonNullable<Prospect["manual_feedback"]>["outcome"]>(p.manual_feedback?.outcome??"uncertain");
+  const [feedbackReason,setFeedbackReason]=useState(p.manual_feedback?.reason??"");
+  const [historyNotice,setHistoryNotice]=useState("");
   const recipient=!jobApplication&&allowEmail&&p.community!=="Freelancer Contests"&&p.platform!=="craigslist"&&p.status==="new"&&!p.sent_at&&!match.blocked&&p.ai?.is_buyer!==false?invitation(text):undefined;
   const suggested = !jobApplication && view === "new" && !match.blocked && p.ai?.is_buyer !== false
     ? buyerReply(brief,published,mode==="individual") : undefined;
@@ -328,6 +332,18 @@ function ProspectCard({ p, view, fresh, onDone, isDev, published, allowEmail = t
 
       {err && <p className="mt-2 text-sm text-red-600">{err}</p>}
 
+      <details className="mt-3 text-sm">
+        <summary className="cursor-pointer font-medium">Previous contact and duplicate review</summary>
+        <button type="button" className="underline" onClick={async()=>{setHistoryNotice("Checking saved history…");try{setHistoryMatches(await reviewProspectHistory(p.id));setHistoryNotice("");}catch{setHistoryNotice("History check unavailable. Review before contacting.");}}}>Check matching saved requests</button>
+        <p role="status">{historyNotice}</p>
+        {historyMatches&&<div>{historyMatches.length?historyMatches.map(m=><p key={m.id}><a className="underline" href={m.url} target="_blank" rel="noreferrer">{m.title||m.platform}</a> · {m.kind==="confirmed"?"Same request identity":"Possible match — verify manually"} · {m.contacted?"Previously contacted or pending contact":m.status}</p>):<p>No matching records in the bounded saved-history check.</p>}</div>}
+      </details>
+      {tracking&&<details className="mt-3 text-sm"><summary>Manual lead quality feedback {p.manual_feedback?"· "+p.manual_feedback.outcome.replaceAll("_"," "):""}</summary>
+        <p>Review the original; feedback is recorded, not used to send messages or change screening automatically.</p>
+        <select className={inputCls} aria-label="Lead quality outcome" value={feedback} onChange={e=>setFeedback(e.target.value as typeof feedback)}>{["qualified","not_relevant","duplicate","closed","uncertain"].map(v=><option key={v} value={v}>{v.replaceAll("_"," ")}</option>)}</select>
+        <input className={inputCls} aria-label="Feedback reason" placeholder="Reason or evidence" maxLength={500} value={feedbackReason} onChange={e=>setFeedbackReason(e.target.value)}/>
+        <button className="underline" disabled={pending} onClick={()=>run(()=>saveProspectFeedback(p.id,p.updated_at,feedback,feedbackReason),"Feedback saved")}>Save feedback</button>
+      </details>}
       {p.buyer_email && <p className="mt-2 text-sm">{p.buyer_email.state==="sending"?"Sending or awaiting verification. Check the shared mailbox before any further contact.":"Emailed"} · {p.buyer_email.to} · {p.buyer_email.subject}</p>}
       <footer className="mt-4 flex flex-wrap gap-2">
         {view==="new" && recipient && !p.buyer_email && <BuyerEmail isDev={isDev} id={p.id} version={p.updated_at} recipient={recipient} mode={mode} subject={subject.trim()||p.title?.replace(/[\r\n]+/g," ").slice(0,115)||"Your project request"} draft={draft} done={onDone}/>}
@@ -405,7 +421,8 @@ export default function ProspectFeed({ isDev, published, linkedinOnly = false }:
   linkedinOnly?: boolean;
 }) {
   const defaultPlatform = linkedinOnly ? "linkedin" : "all";
-  const [q, setQ] = useState<FeedQuery>({ view: "new", platform: defaultPlatform, maxAgeHours: 24, minScore: 0, latestLinkedInOnly: linkedinOnly });
+  const [q, changeQ] = useState<FeedQuery>({ view: "new", platform: defaultPlatform, maxAgeHours: 24, minScore: 0, latestLinkedInOnly: linkedinOnly });
+  const setQ=(next:FeedQuery|((prev:FeedQuery)=>FeedQuery))=>changeQ(prev=>({...typeof next==="function"?next(prev):next,page:0}));
   const [audience,setAudience]=useState("");
   const [freelancer,setFreelancer]=useState(false);
   function leaveFreelancer(){
@@ -432,6 +449,8 @@ export default function ProspectFeed({ isDev, published, linkedinOnly = false }:
   const [projectsFirst,setProjectsFirst]=useState(true);
   const recent=q.recent!==false;
   const [items, setItems] = useState<Prospect[]>([]);
+  const [feedbackSummary,setFeedbackSummary]=useState<Awaited<ReturnType<typeof getFeedbackSummary>>|null>(null);
+  const [feedbackNotice,setFeedbackNotice]=useState("");
   const [stats, setStats] = useState<FeedStats | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -450,10 +469,10 @@ export default function ProspectFeed({ isDev, published, linkedinOnly = false }:
       setFreelancer(window.location.hash==="#freelancer");
       if(window.location.hash==="#linkedin"){
         setShowSavedLinkedIn(false);
-        setQ(prev=>({...prev,platform:"linkedin",view:"new",minScore:0,maxAgeHours:24}));
+        changeQ(prev=>({...prev,page:0,platform:"linkedin",view:"new",minScore:0,maxAgeHours:24}));
       }
-      if(window.location.hash==="#freelancer")setQ(prev=>({...prev,view:"new",platform:"all"}));
-      if(window.location.hash==="#craigslist")setQ(prev=>({...prev,view:"new",platform:"craigslist",maxAgeHours:24}));else if(window.location.hash==="#shortlist") setQ(prev=>({...prev,view:"shortlist",platform:"all"}));};
+      if(window.location.hash==="#freelancer")changeQ(prev=>({...prev,page:0,view:"new",platform:"all"}));
+      if(window.location.hash==="#craigslist")changeQ(prev=>({...prev,page:0,view:"new",platform:"craigslist",maxAgeHours:24}));else if(window.location.hash==="#shortlist") changeQ(prev=>({...prev,page:0,view:"shortlist",platform:"all"}));};
     openList();
     window.addEventListener("hashchange",openList);
     return ()=>window.removeEventListener("hashchange",openList);
@@ -635,7 +654,7 @@ export default function ProspectFeed({ isDev, published, linkedinOnly = false }:
         <input className={inputCls+" flex-1 min-w-48"} aria-label="Find a conversation" placeholder={linkedinOnly ? "Search saved LinkedIn requests" : "Search all platforms by person, post words, email or message"} maxLength={100} value={history} onChange={e=>setHistory(e.target.value)}/>
         <button className="rounded-lg bg-slate-900 text-white px-4 py-2">{linkedinOnly ? "Search LinkedIn requests" : "Search all"}</button>
       </form>
-      {q.view==="history" && <p className="text-sm mb-3">All dates · {q.search||"All requests"} · {items.length===150?"Latest 150 matches. Narrow your search for older results.":items.length+" matches"}</p>}
+      {q.view==="history" && <p className="text-sm mb-3">All dates · {q.search||"All requests"} · {(stats?.total??items.length)+" saved matches"}</p>}
       <div className="flex gap-1 overflow-x-auto mb-3 border-b border-slate-200" role="tablist">
         {(linkedinOnly ? [VIEWS[0], { id: "contracts" as const, label: "Remote contracts" }, { id: "reactions" as const, label: "Profile reactions" }, ...VIEWS.slice(1)] : VIEWS).map((v) => (
           <button
@@ -750,8 +769,9 @@ export default function ProspectFeed({ isDev, published, linkedinOnly = false }:
           {viewRun.error&&<p role="alert">Last run error: {viewRun.error}</p>}
           <details><summary>Actual query, filters and exclusion counts</summary><pre className="whitespace-pre-wrap break-all">{JSON.stringify(viewRun.search_criteria??"Not recorded",null,2)}</pre>{viewRun.diagnostics&&<p>Invalid provider records {viewRun.diagnostics.returned-viewRun.diagnostics.normalized} · Date exclusions {viewRun.diagnostics.staleOrUnknownDate} · Scope exclusions {viewRun.diagnostics.outsideScope}</p>}</details>
         </>:<p>No recorded search for this view.</p>}
-        <label className="mt-2 flex gap-2 items-center"><input type="checkbox" checked={Boolean(q.currentRunOnly)} onChange={e=>setQ({...q,currentRunOnly:e.target.checked})}/>Only show newly saved results from this search</label>
-        <p className="text-xs text-slate-600">Current view: {q.currentRunOnly?"current search cohort only":"saved eligible posts from current and previous searches"}. {visible.length} shown after view filters. A zero in this list does not prove a zero-result provider run.</p>
+        <label className="mt-2 flex gap-2 items-center"><input type="checkbox" disabled={!stats?.diagnosticsAvailable} checked={Boolean(q.currentRunOnly)&&Boolean(stats?.diagnosticsAvailable)} onChange={e=>setQ({...q,page:0,currentRunOnly:e.target.checked})}/>Only show newly saved results from this search</label>
+        {stats&&!stats.diagnosticsAvailable&&<p>Detailed cohort tracking awaits the database migration; saved requests still work.</p>}
+        <p className="text-xs text-slate-600">Current view: {q.currentRunOnly&&stats?.diagnosticsAvailable?"current search cohort only":"saved eligible posts from current and previous searches"}. {visible.length} shown after view filters. A zero in this list does not prove a zero-result provider run.</p>
       </section>}
       {freelancer?<FreelancerProjects ref={freelancerRefresh}/>:linkedInSearchOnly?null:<>
 
@@ -838,7 +858,7 @@ export default function ProspectFeed({ isDev, published, linkedinOnly = false }:
 
       <div className="space-y-3">
         {visible.map((p) => (
-          <ProspectCard currentRunId={viewRun?.id} allowEmail={!linkedinOnly} published={published} key={q.view + p.id} p={p} view={q.view==="history"?(p.status==="sent"||p.status==="replied"||p.status==="new"?p.status:"skipped"):q.view==="shortlist"||contractsOnly||reactionsOnly?"new":q.view} fresh={fresh.has(p.id)} isDev={isDev} onDone={done} />
+          <ProspectCard tracking={stats?.diagnosticsAvailable} currentRunId={viewRun?.id} allowEmail={!linkedinOnly} published={published} key={q.view + p.id} p={p} view={q.view==="history"?(p.status==="sent"||p.status==="replied"||p.status==="new"?p.status:"skipped"):q.view==="shortlist"||contractsOnly||reactionsOnly?"new":q.view} fresh={fresh.has(p.id)} isDev={isDev} onDone={done} />
         ))}
         {loaded && !visible.length && !error && (
           <p className="text-sm text-slate-500 bg-white border border-dashed border-slate-300 rounded-xl p-8 text-center">
@@ -852,6 +872,15 @@ export default function ProspectFeed({ isDev, published, linkedinOnly = false }:
         )}
       </div>
 
+      {stats&&stats.total>150&&<nav aria-label="Saved request pages" className="mt-4 flex items-center gap-3 text-sm">
+        <button disabled={stats.page===0} onClick={()=>changeQ(prev=>({...prev,page:Math.max(0,stats.page-1)}))} className="border rounded px-3 py-2 disabled:opacity-50">Previous</button>
+        <span>Page {stats.page+1} of {Math.ceil(stats.total/150)} · {stats.total} saved before local filters</span>
+        <button disabled={(stats.page+1)*150>=stats.total} onClick={()=>changeQ(prev=>({...prev,page:stats.page+1}))} className="border rounded px-3 py-2 disabled:opacity-50">Next</button>
+      </nav>}
+      {isDev && stats && <details className="mt-6 border rounded-xl p-4 text-sm"><summary>Source health · latest check and successful run</summary>
+        <div className="overflow-x-auto"><table className="w-full text-left"><thead><tr>{["Source","State","Last check","Last success","Returned","Saved","Error"].map(h=><th className="p-2" key={h}>{h}</th>)}</tr></thead><tbody>{stats.sourceHealth.map(h=><tr key={h.source}><td>{h.source}</td><td>{h.status}</td><td>{h.lastCheck?new Date(h.lastCheck).toLocaleString():"Not recorded"}</td><td>{h.lastSuccess?new Date(h.lastSuccess).toLocaleString():"Not recorded"}</td><td>{h.found??"—"}</td><td>{h.kept??"—"}</td><td>{h.error??"—"}</td></tr>)}</tbody></table></div>{stats.sourceHealth.flatMap(h=>h.feeds??[]).map(feed=><p key={feed.source}>{feed.source} · {feed.status} · {feed.returned??"unknown"} adapter results</p>)}
+      </details>}
+      {isDev&&stats?.diagnosticsAvailable&&<details className="mt-4 border rounded-xl p-4 text-sm"><summary>Manual lead quality feedback by source</summary><button className="underline" onClick={async()=>{setFeedbackNotice("Loading…");try{setFeedbackSummary(await getFeedbackSummary());setFeedbackNotice("");}catch{setFeedbackNotice("Feedback summary unavailable.");}}}>Load latest feedback</button><p role="status">{feedbackNotice}</p>{feedbackSummary?.filter(row=>Object.values(row.outcomes).some(n=>n!==0)).map(row=><p key={row.platform}>{row.platform}: {Object.entries(row.outcomes).map(([name,n])=>name.replaceAll("_"," ")+" "+(n<0?"unavailable":n)).join(" · ")}</p>)}</details>}
       {isDev && stats && stats.lastRuns.some(run => !linkedinOnly || run.source==="linkedin") && (
         <p className="mt-6 text-xs text-slate-500">
           Last checks: {stats.lastRuns.filter(run => !linkedinOnly || run.source==="linkedin").map((r) => `${r.source} ${ago(r.created_at)} (${r.status === "failed" ? `failed: ${r.error ?? ""}` : r.status === "running" ? "running" : `${r.kept} new`})`).join(" · ")}

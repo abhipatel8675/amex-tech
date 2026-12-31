@@ -8,14 +8,16 @@ import { bookmarks } from "@/lib/prospects/craigslist";
 import { revalidatePath } from "next/cache";
 import { currentUser } from "@/lib/access";
 import { leadsDb } from "@/lib/leads";
+import { feedPage } from "@/lib/prospects/feedPagination";
+import { canonicalOpportunity,opportunityMatch } from "@/lib/prospects/opportunityIdentity";
 import { historyFilters } from "@/lib/prospects/historySearch";
 import nodemailer from "nodemailer";
 import { invitation, voiceFor, validMessage, definiteFailure, senderName, mailbox, type Voice } from "@/lib/prospects/buyerMail";
 import { parseShortlist, audienceFor } from "@/lib/prospects/shortlist";
 import { analyzeRequest, initialReview } from "@/lib/prospects/intent";
 import { classifyProspect, aiConfigured } from "@/lib/prospects/ai";
-import { fetchJobBoards, apifyEnabled, officialX, redditConfigured, xConfigured } from "@/lib/prospects/sources";
-import { storePosts, loadSettings, apifySpendThisMonth, requestLinkedInSearch, tick } from "@/lib/prospects/engine";
+import { fetchJobBoards, apifyEnabled, officialX, redditConfigured, xConfigured, type JobFeedHealth } from "@/lib/prospects/sources";
+import { diagnosticsAvailable, storePosts, loadSettings, apifySpendThisMonth, requestLinkedInSearch, tick } from "@/lib/prospects/engine";
 import { PLATFORMS, AUTO_SOURCES, mergeSettings, pacificDay, platformFromUrl, type Platform, type Prospect, type ProspectSettings } from "@/lib/prospects/types";
 
 // Server Functions are reachable by direct POST, so every one re-checks the user.
@@ -37,9 +39,11 @@ const clean = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? 
 
 export type FeedView = "reactions" | "contracts" | "history" | "shortlist" | "new" | "followup" | "sent" | "replied" | "skipped";
 
-export type FeedQuery = { currentRunOnly?:boolean; latestLinkedInOnly?: boolean; jobSource?:string; recent?:boolean; search?:string; view: FeedView; platform: Platform | "all"; maxAgeHours: number; minScore: number };
+export type FeedQuery = { page?:number; currentRunOnly?:boolean; latestLinkedInOnly?: boolean; jobSource?:string; recent?:boolean; search?:string; view: FeedView; platform: Platform | "all"; maxAgeHours: number; minScore: number };
 
 export type FeedStats = {
+  diagnosticsAvailable:boolean; page:number; total:number;
+  sourceHealth:{source:string;status:string;lastCheck:string|null;lastSuccess:string|null;found:number|null;kept:number|null;error:string|null;feeds?:JobFeedHealth[]}[];
   availability: Partial<Record<Platform,string>>;
   todayFound: number;
   sentToday: Partial<Record<Platform, number>>;
@@ -69,16 +73,18 @@ export async function listProspects(q: FeedQuery): Promise<{ items: Prospect[]; 
   const today = pacificDay();
   const dayStart = startOfPacificDayIso();
 
+  const tracking=await diagnosticsAvailable(db);
+  const {page,from,to}=feedPage(q.page);
   const linkedInView=q.platform==="linkedin"&&["new","contracts","reactions"].includes(q.view);
   const searchKind=q.view==="reactions"?"reactions":q.view==="contracts"?"contract":"buyer";
   const [linkedInRun,linkedInSuccess]=await Promise.all(linkedInView?[
-    db.from("prospect_runs").select("id,apify_run_id,created_at,finished_at,status,found,kept,error,search_criteria,diagnostics").eq("source","linkedin").eq("search_kind",searchKind).order("created_at",{ascending:false}).limit(1).maybeSingle(),
-    db.from("prospect_runs").select("created_at,finished_at").eq("source","linkedin").eq("search_kind",searchKind).eq("status","done").order("created_at",{ascending:false}).limit(1).maybeSingle()
+    db.from("prospect_runs").select("*").eq("source","linkedin").eq("search_kind",searchKind).order("created_at",{ascending:false}).limit(1).maybeSingle(),
+    db.from("prospect_runs").select("*").eq("source","linkedin").eq("search_kind",searchKind).eq("status","done").order("created_at",{ascending:false}).limit(1).maybeSingle()
   ]:[Promise.resolve({data:null,error:null}),Promise.resolve({data:null,error:null})]);
   if(linkedInRun.error||linkedInSuccess.error)throw Error("Could not load LinkedIn run diagnostics.");
   const run=linkedInRun.data;
-  let query = db.from("prospects").select("*").limit(150);
-  if(linkedInView&&q.currentRunOnly)query=query.eq("discovery_run_id",run?.id??"00000000-0000-0000-0000-000000000000");
+  let query = db.from("prospects").select("*",{count:"exact"});
+  if(tracking&&linkedInView&&q.currentRunOnly)query=query.eq("discovery_run_id",run?.id??"00000000-0000-0000-0000-000000000000");
   if (q.platform !== "all" && PLATFORMS.includes(q.platform)) query = query.eq("platform", q.platform);
   if(q.platform==="jobboard" && q.jobSource && /^[a-zA-Z0-9 .-]{1,40}$/.test(q.jobSource)){
     query=query.or("community.eq."+q.jobSource+",community.like."+q.jobSource+" · %");
@@ -109,7 +115,7 @@ export async function listProspects(q: FeedQuery): Promise<{ items: Prospect[]; 
   } else {
     query = query.in("status", ["skipped", "expired", "lost"]).order("updated_at", { ascending: false });
   }
-  const { data, error } = await query;
+  const { data, error, count } = await query.order("id",{ascending:true}).range(from,to);
   if (error) throw new Error(error.message);
 
   const [found, sent, replied, skipped, due, waiting, runs, spend] = await Promise.all([
@@ -123,8 +129,13 @@ export async function listProspects(q: FeedQuery): Promise<{ items: Prospect[]; 
     apifySpendThisMonth(db),
   ]);
 
+  const sourceHealth=await Promise.all(AUTO_SOURCES.map(async source=>{
+    const base=()=>db.from("prospect_runs").select("*").eq("source",source).order("created_at",{ascending:false}).limit(1);
+    const [latest,success]=await Promise.all([base().maybeSingle(),base().eq("status","done").maybeSingle()]);
+    return {source,status:latest.error||success.error?"unavailable":latest.data?.status??"not recorded",lastCheck:latest.data?.created_at??null,lastSuccess:success.data?.finished_at??success.data?.created_at??null,found:latest.data?.found??null,kept:latest.data?.kept??null,error:latest.error||success.error?"Run history could not be checked":latest.data?.error??null,feeds:source==="jobs"&&Array.isArray(latest.data?.diagnostics?.feeds)?latest.data.diagnostics.feeds:undefined};
+  }));
   let cohort:NonNullable<FeedStats["latestLinkedInRun"]>["cohort"]=null;
-  if(run?.diagnostics){
+  if(tracking&&run?.diagnostics){
     const base=()=>db.from("prospects").select("id",{count:"exact",head:true}).eq("discovery_run_id",run.id);
     const [pending,rejected,qualified,visible]=await Promise.all([base().eq("status","pending_ai"),base().eq("status","filtered"),base().not("qualified_at","is",null),base().not("visible_at","is",null)]);
     if(![pending,rejected,qualified,visible].some(r=>r.error||r.count===null))cohort={pending:pending.count!,rejected:rejected.count!,qualified:qualified.count!,everVisible:visible.count!};
@@ -139,6 +150,7 @@ export async function listProspects(q: FeedQuery): Promise<{ items: Prospect[]; 
       ? activeCompanyLead(p)
       : !(p.status === "new" && rejectedPost(p))),
     stats: {
+      diagnosticsAvailable:tracking,page,total:count??0,sourceHealth,
       availability: {
         linkedin: !s.linkedin.enabled?"Off":!apifyEnabled("linkedin")?"Paused · approval required":"Enabled",
         x: !s.x.enabled?"Off":officialX()?(xConfigured()?"Enabled":"Setup needed"):apifyEnabled("x")?"Enabled":"Paused · approval required",
@@ -154,7 +166,7 @@ export async function listProspects(q: FeedQuery): Promise<{ items: Prospect[]; 
       waitingForAi: waiting.count ?? 0,
       apifySpend: spend,
       apifyBudget: s.monthlyBudgetUsd,
-      latestLinkedInRun: run?{...run,lastSuccess:linkedInSuccess.data?.finished_at??linkedInSuccess.data?.created_at??null,cohort}:null,
+      latestLinkedInRun: run?{...run,finished_at:run.finished_at??null,search_criteria:run.search_criteria??null,diagnostics:run.diagnostics??null,lastSuccess:linkedInSuccess.data?.finished_at??linkedInSuccess.data?.created_at??null,cohort}:null,
       lastRuns: AUTO_SOURCES.map((src) => latest.get(src)).filter((r): r is FeedStats["lastRuns"][number] => Boolean(r)),
     },
   };
@@ -164,6 +176,59 @@ async function getProspect(db: NonNullable<ReturnType<typeof leadsDb>>, id: stri
   const { data, error } = await db.from("prospects").select("*").eq("id", id).single<Prospect>();
   if (error || !data) throw new Error("Post not found");
   return data;
+}
+
+const feedbackOutcomes=["qualified","not_relevant","duplicate","closed","uncertain"] as const;
+type FeedbackOutcome=typeof feedbackOutcomes[number];
+
+export async function getFeedbackSummary(){
+  const {db}=await requireDevRole();
+  const tracking=await diagnosticsAvailable(db);
+  const feedbackSummary=tracking?await Promise.all(PLATFORMS.map(async platform=>{
+    const results=await Promise.all(feedbackOutcomes.map(async outcome=>{
+      const r=await db.from("prospects").select("id",{count:"exact",head:true}).eq("platform",platform).eq("manual_feedback->>outcome",outcome);
+      return [outcome,r.error||r.count===null?-1:r.count] as const;
+    }));
+    return {platform,outcomes:Object.fromEntries(results)};
+  })):[];
+  return feedbackSummary;
+}
+export async function saveProspectFeedback(id:string,version:string,outcome:FeedbackOutcome,reason:string){
+  const {db,user}=await requireTeam();
+  if(!feedbackOutcomes.includes(outcome)||typeof reason!=="string"||reason.length>500)return {error:"Choose a valid feedback outcome and a short reason."};
+  if(!await diagnosticsAvailable(db))return {error:"Feedback tracking awaits the database migration."};
+  const {error}=await db.from("prospects").update({manual_feedback:{outcome,reason:clean(reason,500),by:user.email,at:new Date().toISOString()}}).eq("id",id).eq("updated_at",version).select("id").single();
+  return error?{error:"Request changed; refresh and try again."}:{};
+}
+
+// Bounded manual review of campaign/history matches, never an automatic merge.
+async function previousMatches(db:NonNullable<ReturnType<typeof leadsDb>>,p:Prospect){
+  const lookups=[];
+  const canonical=canonicalOpportunity(p.url);
+  if(canonical){
+    // Find variants for the same path, then compare canonical URLs precisely.
+    const hostPath=canonical.split("?")[0];
+    const escaped=hostPath.replace(/[\\%_]/g,"\\$&");
+    lookups.push(db.from("prospects").select("*").ilike("url","%"+escaped+"%").neq("id",p.id).limit(100));
+  }
+  if(p.external_id)lookups.push(db.from("prospects").select("*").eq("platform",p.platform).eq("external_id",p.external_id).neq("id",p.id).limit(100));
+  if(p.title&&p.title.length>=24)lookups.push(db.from("prospects").select("*").eq("title",p.title).neq("id",p.id).limit(100));
+  const recipient=invitation([p.title,p.body].join("\n"));
+  if(recipient)lookups.push(db.from("prospects").select("*").eq("buyer_email->>to",recipient).neq("id",p.id).limit(100));
+  const results=await Promise.all(lookups);
+  if(results.some(r=>r.error))throw Error("Previous contact history could not be checked.");
+  const seen=new Set<string>();
+  return results.flatMap(result=>((result.data??[]) as Prospect[]).flatMap(candidate=>{
+    if(seen.has(candidate.id))return [];
+    seen.add(candidate.id);
+    const kind=opportunityMatch(p,candidate)??(recipient&&candidate.buyer_email?.to===recipient?"ambiguous":null);
+    return kind?[{id:candidate.id,url:candidate.url,title:candidate.title,platform:candidate.platform,status:candidate.status,sent_at:candidate.sent_at,contacted:Boolean(candidate.sent_at||candidate.buyer_email||candidate.status==="sent"||candidate.status==="replied"),kind}]:[];
+  }));
+}
+export async function reviewProspectHistory(id:string){
+  const {db}=await requireTeam();
+  const p=await getProspect(db,id);
+  return previousMatches(db,p);
 }
 
 const addDays = (days: number) => pacificDay(new Date(Date.now() + days * 86400000));
@@ -396,6 +461,8 @@ export async function sendBuyerEmail(id:string,version:string,recipient:string,m
   if((p.origin==="auto"&&!activeCompanyLead(p))||p.platform==="craigslist"||!recipient||invitation(text)!==recipient||p.ai?.is_buyer===false||analyzeRequest(text).blocked||
     voiceFor(text,p.ai?.audience??audienceFor(text))==="individual"||p.status!=="new"||p.updated_at!==version||p.buyer_email||p.sent_at)
     return {error:"Request unavailable for company email. Refresh and review the original."};
+  const history=await previousMatches(db,p);
+  if(history.some(match=>match.kind==="confirmed"&&match.contacted))return {error:"This same request has already been contacted. Review saved history; do not resend."};
   const transport=buyerTransport();
   if(!transport)return {error:"The Amex contact mailbox is not configured."};
   const settings=await loadSettings(db);
@@ -470,11 +537,14 @@ export async function refreshPublicJobs(){
   const settings=await loadSettings(db);
   if(!settings.jobs.enabled)return "Enable job boards in Search settings first.";
   try{
-    const posts=await fetchJobBoards();
-    const kept=await storePosts(db,posts,settings,true);
-    await db.from("prospect_runs").insert({source:"jobs",status:"done",found:posts.length,kept});
+    let feeds:JobFeedHealth[]=[];
+    const posts=await fetchJobBoards(health=>{feeds=health;});
+    const tracking=await diagnosticsAvailable(db);
+    const kept=await storePosts(db,posts,settings,true,undefined,tracking);
+    await db.from("prospect_runs").insert({source:"jobs",status:"done",found:posts.length,kept,...(tracking?{finished_at:new Date().toISOString(),diagnostics:{feeds}}:{}),error:feeds.some(f=>f.status==="failed")?"One or more job adapters failed":null});
     return "Public job boards checked. "+kept+" new records saved.";
   }catch{
+    await db.from("prospect_runs").insert({source:"jobs",status:"failed",error:"Manual job board refresh failed"});
     return "Job board refresh failed. Check the source connections.";
   }
 }

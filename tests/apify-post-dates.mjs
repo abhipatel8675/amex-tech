@@ -84,7 +84,7 @@ test("social imports enforce the current inclusive 24-hour window", async t => {
       if (context.parentURL?.endsWith("/prospects/engine.ts")) {
         if (specifier === "./ai") return { shortCircuit: true, url:
           "data:text/javascript,export const aiConfigured=()=>false,classifyProspect=()=>{throw Error()},ScreeningUnavailable=Error" };
-        if (["./intent", "./types", "./sources"].includes(specifier)) return next(specifier + ".ts", context);
+        if (["./intent", "./types", "./sources", "./opportunityIdentity"].includes(specifier)) return next(specifier + ".ts", context);
       }
       return next(specifier, context);
     },

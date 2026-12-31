@@ -1,3 +1,4 @@
+import { canonicalOpportunity } from "./opportunityIdentity";
 import { companyFit, freshPost } from "./companyFit.mjs";
 import type { LinkedInTerms } from "@/lib/prospects/sources";
 import { isRemoteHiring, linkedInProfile, LINKEDIN_REACTIONS, LINKEDIN_REACTIONS_ACTOR } from "./linkedinReactions.mjs";
@@ -6,11 +7,21 @@ import { analyzeRequest, initialReview, SEARCHES } from "./intent";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { mergeSettings, pacificDay, AUTO_SOURCES, type AutoSource, type Prospect, type ProspectSettings, type ScheduledSource } from "./types";
 import { classifyProspect, aiConfigured, ScreeningUnavailable } from "./ai";
-import { fetchRecentX, officialX, xConfigured, fetchReddit, fetchHn, fetchBluesky, fetchJobBoards, redditConfigured, apifyEnabled, apifyInput, startApifyRun, collectApifyRun, normalizeApifyItem, normalizeLinkedInReaction, type RawPost } from "./sources";
+import { fetchRecentX, officialX, xConfigured, fetchReddit, fetchHn, fetchBluesky, fetchJobBoards, redditConfigured, apifyEnabled, apifyInput, startApifyRun, collectApifyRun, normalizeApifyItem, normalizeLinkedInReaction, type RawPost, type JobFeedHealth } from "./sources";
 
 export async function loadSettings(db: SupabaseClient): Promise<ProspectSettings> {
   const { data } = await db.from("prospect_settings").select("data").eq("id", 1).maybeSingle();
   return mergeSettings(data?.data);
+}
+
+// An auto-deploy may precede the additive SQL migration. Probe only the new
+// schema, distinguish missing columns from genuine DB errors, and keep core
+// prospecting operational on the previous schema.
+export async function diagnosticsAvailable(db:SupabaseClient):Promise<boolean>{
+  const probe=await db.from("prospects").select("discovery_run_id,screening_retry_at,manual_feedback,canonical_key").limit(1);
+  if(!probe.error)return true;
+  if(["42703","PGRST204"].includes(probe.error.code))return false;
+  throw Error("Could not verify prospect diagnostics schema.");
 }
 
 const lower = (p: RawPost) => `${p.title ?? ""}\n${p.body ?? ""}`.toLowerCase();
@@ -28,7 +39,7 @@ export function passesKeywords(p: RawPost, s: ProspectSettings): boolean {
 // Job-board posts are already filtered to project and contract roles, so they skip the keyword gate.
 export type RunDiagnosticCounts={returned:number; normalized:number; rejected:number; staleOrUnknownDate:number; outsideScope:number; duplicateInRun:number; duplicateExisting:number; saved:number};
 type RunContext={id:string; discoveredAt:string; counts:RunDiagnosticCounts};
-export async function storePosts(db: SupabaseClient, posts: RawPost[], s: ProspectSettings, skipKeywords = false, run?:RunContext): Promise<number> {
+export async function storePosts(db: SupabaseClient, posts: RawPost[], s: ProspectSettings, skipKeywords = false, run?:RunContext, trackIdentity=Boolean(run)): Promise<number> {
   const now = Date.now();
   const seen = new Set<string>(), identities=new Set<string>();
   const counts=run?.counts;
@@ -37,9 +48,10 @@ export async function storePosts(db: SupabaseClient, posts: RawPost[], s: Prospe
     if(!companyFit([p.title,p.body].join("\n"),p.community==="Freelancer Contests")){if(counts)counts.outsideScope++;return false;}
     if (!/^https?:\/\//i.test(p.url)){if(counts)counts.outsideScope++;return false;}
     const identity=p.platform==="linkedin" && p.external_id ? p.external_id : "";
-    if(seen.has(p.url)||(identity&&identities.has(identity))){if(counts)counts.duplicateInRun++;return false;}
+    const url=canonicalOpportunity(p.url)??p.url;
+    if(seen.has(url)||(identity&&identities.has(identity))){if(counts)counts.duplicateInRun++;return false;}
     if(!skipKeywords&&!passesKeywords(p,s)){if(counts)counts.outsideScope++;return false;}
-    seen.add(p.url);if(identity)identities.add(identity);
+    seen.add(url);if(identity)identities.add(identity);
     return true;
   });
   // Existing source IDs can arrive under a different canonical LinkedIn URL.
@@ -52,11 +64,22 @@ export async function storePosts(db: SupabaseClient, posts: RawPost[], s: Prospe
     counts!.duplicateExisting+=existingCount;
     keep=keep.filter(p=>!p.external_id||!existing.has(p.external_id));
   }
+  if(trackIdentity&&keep.length){
+    const keys=keep.map(p=>canonicalOpportunity(p.url)).filter((key):key is string=>Boolean(key));
+    if(keys.length){
+      const {data,error}=await db.from("prospects").select("canonical_key,discovery_run_id").in("canonical_key",keys);
+      if(error)throw Error("Could not verify saved request identities.");
+      const existing=new Set((data??[]).filter(row=>!run||row.discovery_run_id!==run.id).map(row=>row.canonical_key));
+      if(counts)counts.duplicateExisting+=keep.filter(p=>existing.has(canonicalOpportunity(p.url))).length;
+      keep=keep.filter(p=>!existing.has(canonicalOpportunity(p.url)));
+    }
+  }
   if (!keep.length) return 0;
   const screening=aiConfigured();
   const { data, error } = await db
     .from("prospects")
     .upsert(keep.map((p) => ({ ...p, ...initialReview(p.title,p.body,p.platform), ...([LINKEDIN_CONTRACTS, LINKEDIN_REACTIONS].includes(p.community ?? "") ? { draft: null } : {}), origin: "auto", status:screening ? "pending_ai" : "new",
+      ...(trackIdentity?{canonical_key:canonicalOpportunity(p.url)}:{}),
       ...(run?{discovery_run_id:run.id,discovered_at:run.discoveredAt,...(!screening?{visible_at:run.discoveredAt}:{})}:{})
     })), { onConflict: "url", ignoreDuplicates: true })
     .select("id");
@@ -116,8 +139,9 @@ export async function requestLinkedInSearch(db: SupabaseClient, s: ProspectSetti
   const spend = await apifySpendThisMonth(db);
   if (spend + maxChargeUsd > s.monthlyBudgetUsd) return "The run limit exceeds the remaining prospecting budget.";
 
+  const tracking=await diagnosticsAvailable(db);
   const { data: reservation, error } = await db.from("prospect_runs").insert({
-    source: "linkedin", status: "running", cost_usd: maxChargeUsd, search_kind: searchKind, search_criteria: input
+    source: "linkedin", status: "running", cost_usd: maxChargeUsd, search_kind: searchKind, ...(tracking?{search_criteria:input}:{})
   }).select("id").single();
   if (error?.code === "23505") return "A LinkedIn search is already running.";
   if (error || !reservation) throw new Error("Could not reserve a LinkedIn search.");
@@ -135,6 +159,8 @@ async function finishRun(db:SupabaseClient,s:ProspectSettings,source:"x"|"linked
   const reactions = source === "linkedin" && searchKind === "reactions";
   const contracts = source === "linkedin" && searchKind === "contract";
   const discoveredAt=new Date().toISOString();
+  const hasDiagnostics=await diagnosticsAvailable(db);
+  const tracking=source==="linkedin"&&hasDiagnostics;
   const posts = state.items.map(item => reactions ? normalizeLinkedInReaction(item) : normalizeApifyItem(source, item))
     .filter((post): post is RawPost => post !== null);
   const candidates = reactions || contracts
@@ -143,8 +169,8 @@ async function finishRun(db:SupabaseClient,s:ProspectSettings,source:"x"|"linked
     : posts;
   const counts:RunDiagnosticCounts={returned:state.items.length,normalized:posts.length,rejected:0,staleOrUnknownDate:0,outsideScope:posts.length-candidates.length,
     duplicateInRun:0,duplicateExisting:0,saved:0};
-  let kept=state.status === "done" ? await storePosts(db, candidates, s, reactions || contracts, source==="linkedin"?{id,discoveredAt,counts}:undefined) : 0;
-  if(source==="linkedin"&&state.status==="done"){
+  let kept=state.status === "done" ? await storePosts(db, candidates, s, reactions || contracts, tracking?{id,discoveredAt,counts}:undefined,hasDiagnostics) : 0;
+  if(tracking&&state.status==="done"){
     // Webhook and cron may collect the same provider run concurrently; the
     // actual attributed cohort, not the winner's insert response, determines saved.
     const cohort=await db.from("prospects").select("id",{count:"exact",head:true}).eq("discovery_run_id",id);
@@ -156,7 +182,7 @@ async function finishRun(db:SupabaseClient,s:ProspectSettings,source:"x"|"linked
   counts.rejected=counts.returned-counts.normalized+counts.staleOrUnknownDate+counts.outsideScope;
   const cost = Math.max(state.usageUsd, state.items.length * (reactions ? 0.002 : s[source].pricePerItem));
   const {error}=await db.from("prospect_runs").update({status:state.status,found:state.items.length,kept,cost_usd:cost,error:state.error??null,
-    ...(source==="linkedin"?{finished_at:discoveredAt,diagnostics:counts}:{})
+    ...(tracking?{finished_at:discoveredAt,diagnostics:counts}:{})
   }).eq("id",id).eq("status","running");
   if(error)throw error;
   return kept;
@@ -210,6 +236,7 @@ export async function tick(db: SupabaseClient, deadline: number): Promise<{ runs
 
   // 2) Start whichever sources are due.
   const spend = await apifySpendThisMonth(db);
+  const trackIdentity=await diagnosticsAvailable(db);
   for (const source of AUTO_SOURCES) {
     const cfg = s[source];
     if (!cfg.enabled || !inWindow(cfg, now)) continue;
@@ -221,30 +248,32 @@ export async function tick(db: SupabaseClient, deadline: number): Promise<{ runs
       if (source === "reddit") {
         if (!redditConfigured()) continue;
         const posts = await fetchReddit(s.reddit);
-        const kept = await storePosts(db, posts, s);
+        const kept = await storePosts(db, posts, s,false,undefined,trackIdentity);
         await logRun(db, { source, found: posts.length, kept });
         runs.push({ source, result: `${posts.length} → ${kept} new` });
       } else if (source === "x" && officialX()) {
         if (!xConfigured()) continue;
         const posts = await fetchRecentX(s.x, last);
-        const kept = await storePosts(db, posts, s);
+        const kept = await storePosts(db, posts, s,false,undefined,trackIdentity);
         await logRun(db, { source, found: posts.length, kept });
         runs.push({ source, result: posts.length+" → "+kept+" new" });
       } else if (source === "bluesky") {
         const since = new Date(Date.now() - 24 * 3600000).toISOString();
         const posts = await fetchBluesky(Array.from(new Set([...s.bluesky.queries, ...SEARCHES])), since);
-        const kept = await storePosts(db, posts, s);
+        const kept = await storePosts(db, posts, s,false,undefined,trackIdentity);
         await logRun(db, { source, found: posts.length, kept });
         runs.push({ source, result: `${posts.length} → ${kept} new` });
       } else if (source === "jobs") {
-        const posts = await fetchJobBoards();
-        const kept = await storePosts(db, posts, s, true);
-        await logRun(db, { source, found: posts.length, kept });
+        let feeds:JobFeedHealth[]=[];
+        const posts = await fetchJobBoards(health=>{feeds=health;});
+        const kept = await storePosts(db, posts, s,true,undefined,trackIdentity);
+        const tracking=await diagnosticsAvailable(db);
+        await logRun(db, { source, found: posts.length, kept, ...(tracking?{finished_at:new Date().toISOString(),diagnostics:{feeds}}:{}) ,error:feeds.some(f=>f.status==="failed")?"One or more job adapters failed":null});
         runs.push({ source, result: `${posts.length} → ${kept} new` });
       } else if (source === "hn") {
         const since = Math.floor((last || Date.now() - 86400000) / 1000) - 60;
         const posts = await fetchHn(since);
-        const kept = await storePosts(db, posts, s);
+        const kept = await storePosts(db, posts, s,false,undefined,trackIdentity);
         await logRun(db, { source, found: posts.length, kept });
         runs.push({ source, result: `${posts.length} → ${kept} new` });
       } else if (source === "linkedin") {
@@ -281,12 +310,13 @@ export async function tick(db: SupabaseClient, deadline: number): Promise<{ runs
 
 export async function classifyPending(db: SupabaseClient, s: ProspectSettings, deadline: number, onlyPlatform?:"linkedin"): Promise<number> {
   if (!aiConfigured()) return 0;
+  const tracking=await diagnosticsAvailable(db);
   let done = 0;
   while (Date.now() < deadline - 8000) {
     const query=db.from("prospects").select("*").eq("status","pending_ai");
     if(onlyPlatform)query.eq("platform",onlyPlatform);
+    if(tracking)query.or("screening_retry_at.is.null,screening_retry_at.lte."+new Date().toISOString());
     const { data,error } = await query
-      .or("screening_retry_at.is.null,screening_retry_at.lte."+new Date().toISOString())
       .order("created_at", { ascending: false })
       .limit(3);
     if(error)throw Error("Could not query pending screening: "+error.message);
@@ -300,7 +330,7 @@ export async function classifyPending(db: SupabaseClient, s: ProspectSettings, d
           const c = await classifyProspect(p, s, timeout);
           // Hand-added posts always reach the feed; the AI only drafts for them.
           const status = p.origin === "manual" || c.ai.is_buyer ? "new" : "filtered";
-          const {error:updateError}=await db.from("prospects").update({ ai: c.ai, score: c.score, draft: c.draft ?? (c.ai.is_buyer ? p.draft : null), status, ai_attempts: Math.min(32767,p.ai_attempts + 1), screening_retry_at:null, qualified_at:new Date().toISOString(), ...(status==="new"?{visible_at:new Date().toISOString()}:{}) }).eq("id", p.id).eq("status","pending_ai");
+          const {error:updateError}=await db.from("prospects").update({ ai: c.ai, score: c.score, draft: c.draft ?? (c.ai.is_buyer ? p.draft : null), status, ai_attempts: Math.min(32767,p.ai_attempts + 1), ...(tracking?{screening_retry_at:null, qualified_at:new Date().toISOString(), ...(status==="new"?{visible_at:new Date().toISOString()}:{})}:{}) }).eq("id", p.id).eq("status","pending_ai");
           if(updateError)throw Error("Could not save screening outcome: "+updateError.message);
           done++;
         } catch (err) {
@@ -315,9 +345,10 @@ export async function classifyPending(db: SupabaseClient, s: ProspectSettings, d
             return;
           }
           // Transient review failures are not qualification decisions. Retry with a bounded backoff.
+          if(!tracking)unavailable=true; // old schema: retry on next tick, never loop on the same failed post
           await db
             .from("prospects")
-            .update({ ai_attempts: attempts, ai: { ...p.ai, error: msg }, screening_retry_at:new Date(Date.now()+Math.min(3600000,60000*2**Math.min(attempts,6))).toISOString() })
+            .update({ ai_attempts: attempts, ai: { ...p.ai, error: msg }, ...(tracking?{screening_retry_at:new Date(Date.now()+Math.min(3600000,60000*2**Math.min(attempts,6))).toISOString()}:{}) })
             .eq("id", p.id).eq("status","pending_ai");
         }
       }),

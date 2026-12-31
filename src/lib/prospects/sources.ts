@@ -501,9 +501,12 @@ async function contestSearch(query: string): Promise<RawPost[]> {
   return posts;
 }
 
-export async function fetchJobBoards(): Promise<RawPost[]> {
+export type JobFeedHealth={source:string;status:"success"|"failed";returned:number|null;error:string|null};
+export async function fetchJobBoards(report?:(health:JobFeedHealth[])=>void): Promise<RawPost[]> {
   const results=await Promise.allSettled([remotive(),weWorkRemotely(),remoteOk(),wordpressJobs(),publicContracts("Jobicy"),publicContracts("Himalayas"),fetchEmployerBoards(),smartRecruiters(),additionalJobs(),freelancerContests()]);
   const hosts=["remotive.com","weworkremotely.com","remoteok.com","jobs.wordpress.net","jobicy.com","himalayas.app"];
+  const labels=[...hosts,"employer boards","SmartRecruiters","additional jobs","Freelancer Contests"];
+  report?.(results.map((r,i)=>({source:labels[i],status:r.status==="fulfilled"?"success":"failed",returned:r.status==="fulfilled"?r.value.length:null,error:r.status==="rejected"?"Feed unavailable":null})));
   if(results.every(r=>r.status==="rejected"))throw Error("Job feeds unavailable");
   return results.flatMap((r,i)=>{
     if(r.status==="rejected"){ console.warn("Feed unavailable",hosts[i]??["employer boards","SmartRecruiters","additional jobs","Freelancer Contests"][i-hosts.length]);return []; }

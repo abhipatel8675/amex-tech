@@ -3,12 +3,14 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import ts from "typescript";
 import {normalizeApifyItem,normalizeLinkedInReaction} from "../src/lib/prospects/sources.ts";
+import * as identity from "../src/lib/prospects/opportunityIdentity.ts";
 import {companyFit,freshPost} from "../src/lib/prospects/companyFit.mjs";
 
 const makeEngine=(overrides={})=>{
  const code=ts.transpileModule(readFileSync("src/lib/prospects/engine.ts","utf8"),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
  const exports={};
  const deps={
+   "./opportunityIdentity":identity,
    "./companyFit.mjs":{companyFit,freshPost},
    "./linkedinReactions.mjs":{isRemoteHiring:()=>true,linkedInProfile:()=>null,LINKEDIN_REACTIONS:"reactions"},
    "./linkedinContracts.mjs":{isLinkedInContract:()=>true,LINKEDIN_CONTRACTS:"contracts"},
@@ -24,13 +26,15 @@ const makeEngine=(overrides={})=>{
 
 // Query-aware in-memory Supabase fixture checks table, operation, filters and the
 // actual rows matched. No mock production credentials or calls.
-function fakeDb(tables){
+function fakeDb(tables,legacy=false){
  let sequence=0;
  const query=table=>{
    let mode="select", values, fields="*", options={}, conditions=[], maximum=Infinity;
    const matches=row=>conditions.every(f=>f(row));
    const project=row=>fields==="*"?{...row}:Object.fromEntries(fields.split(",").map(k=>[k,row[k]]));
    const result=()=>{
+     if(legacy&&fields.includes("screening_retry_at"))return {data:null,error:{code:"42703",message:"missing column"}};
+     if(legacy&&values){const all=Array.isArray(values)?values:[values];for(const v of all)for(const key of ["discovery_run_id","screening_retry_at","manual_feedback","qualified_at","visible_at","diagnostics","finished_at","search_criteria"])assert.ok(!(key in v),"legacy schema must not write new column "+key);}
      const rows=tables[table];assert.ok(rows,"unexpected table "+table);
      const found=rows.filter(matches).slice(0,maximum);
      if(mode==="upsert"){
@@ -103,4 +107,18 @@ test("a transient screening error remains pending, waits, then records the actua
  reject=false;post.screening_retry_at=new Date(Date.now()-1000).toISOString();
  assert.equal(await engine.classifyPending(db,{},Date.now()+30000,"linkedin"),1);
  assert.equal(post.status,"new");assert.equal(post.screening_retry_at,null);assert.ok(post.qualified_at);assert.ok(post.visible_at);assert.equal(post.ai.error,undefined);
+});
+
+
+test("unmigrated database retains pending leads and never writes new columns",async()=>{
+ let calls=0,fail=true;
+ const engine=makeEngine({"./ai":{aiConfigured:()=>true,ScreeningUnavailable:class extends Error{},classifyProspect:async()=>{calls++;if(fail)throw Error("temporary failure");return {ai:{is_buyer:true},score:8};}}});
+ const post={id:"legacy",origin:"auto",platform:"linkedin",status:"pending_ai",ai_attempts:0,ai:{}};
+ const db=fakeDb({prospects:[post]},true);
+ assert.equal(await engine.diagnosticsAvailable(db),false);
+ assert.equal(await engine.classifyPending(db,{},Date.now()+30000),0);
+ assert.equal(post.status,"pending_ai");assert.equal(calls,1);
+ fail=false;
+ assert.equal(await engine.classifyPending(db,{},Date.now()+30000),1);
+ assert.equal(post.status,"new");assert.equal(post.qualified_at,undefined);
 });

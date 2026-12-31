@@ -63,6 +63,7 @@ export type Prospect = {
   qualified_at?:string|null;
   visible_at?:string|null;
   screening_retry_at?:string|null;
+  manual_feedback?:{outcome:"qualified"|"not_relevant"|"duplicate"|"closed"|"uncertain";reason:string|null;at:string;by:string}|null;
   platform: Platform;
   origin: "auto" | "manual";
   url: string;

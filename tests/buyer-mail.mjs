@@ -31,6 +31,7 @@ console.log("Buyer reply checks passed");
 // Exercise the real server action with an in-memory conditional update and no network.
 import ts from "typescript";
 import {readFileSync} from "node:fs";
+import * as identity from "../src/lib/prospects/opportunityIdentity.ts";
 import * as mail from "../src/lib/prospects/buyerMail.ts";
 const source=readFileSync("src/app/dashboard/prospecting/actions.ts","utf8");
 const js=ts.transpile(source,{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true});
@@ -38,15 +39,15 @@ let calls=0, outcome="ok";
 const fresh=()=>({id:"test",body:text,updated_at:"1",status:"new",buyer_email:null,sent_at:null});
 let row=fresh();
 const db={from(){
- let changes,filters=[];
+ let changes,filters=[],multiple=false;
  const query={
    eq(k,v){filters.push(()=>row[k]===v||(k==="buyer_email->>token"&&row.buyer_email?.token===v));return query},
-   is(k,v){return query.eq(k,v)}, select(){return query},update(v){changes=v;return query},
+   neq(k,v){filters.push(()=>row[k]!==v);return query},ilike(){return query},limit(){multiple=true;return query},is(k,v){return query.eq(k,v)}, select(){return query},update(v){changes=v;return query},
    single(){if(!filters.every(f=>f()))return {data:null};if(changes)Object.assign(row,changes);return {data:{...row}}},
-   maybeSingle(){return query.single()},then(resolve){resolve(query.single())}
+   maybeSingle(){return query.single()},then(resolve){resolve(multiple?{data:filters.every(f=>f())?[{...row}]:[],error:null}:query.single())}
  };return query;
 }};
-const mock={currentUser:async()=>({email:"team@test.invalid",role:"sales"}),leadsDb:()=>db,analyzeRequest:()=>({blocked:false}),audienceFor:()=>"Agency",loadSettings:async()=>({dailyCaps:{},followUpDays:2}),pacificDay:()=>"today",...mail,
+const mock={currentUser:async()=>({email:"team@test.invalid",role:"sales"}),leadsDb:()=>db,analyzeRequest:()=>({blocked:false}),audienceFor:()=>"Agency",loadSettings:async()=>({dailyCaps:{},followUpDays:2}),pacificDay:()=>"today",...mail,...identity,
 createTransport:({auth})=>({async sendMail(options){assert.equal(auth.user,"abhi@amextech.org");assert.equal(options.from.address,mail.mailbox);calls++;assert.equal(options.to.address,recipient);if(outcome!=="ok")throw {code:outcome};return {accepted:[recipient]}}})};
 const actions={};
 const env={ZOHO_USER:"other@studio.test",ZOHO_APP_PASSWORD:"fixture"};
