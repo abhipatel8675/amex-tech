@@ -3362,6 +3362,7 @@ Share your store URL or catalogue and describe how you plan to deliver orders. A
     tags: ["Razorpay", "Next.js", "Payments", "India"],
     readTime: "3 min read",
     publishedAt: "2026-12-02",
+    updatedAt: "2026-12-31",
     gradientFrom: "#4F46E5",
     gradientTo: "#111827",
     featured: false,
@@ -3376,17 +3377,17 @@ A useful first step is to draw three separate records: the order in your applica
 
 ## Start the order on the server
 
-When the customer checks out, your server should determine what they are buying and create the Razorpay order using your stored product and order data. Store the Razorpay order ID with your internal order. Your frontend can open Checkout with the returned order ID and the publishable key. Keep the key secret on the server. [Razorpay Standard Checkout documentation](https://razorpay.com/docs/payments/payment-gateway/web-integration/standard/)
+When the customer checks out, your server should determine what they are buying and create the Razorpay order with the Orders API, which is a server-side call, using your stored product and order data. Store the Razorpay order ID with your internal order. Your frontend can open Checkout with the returned order ID and your API \`key_id\`, which is safe to use in the browser. The \`key_secret\` stays on the server only: never put it in client code or in a \`NEXT_PUBLIC_\` environment variable. [Razorpay Standard Checkout integration steps](https://razorpay.com/docs/payments/payment-gateway/web-integration/standard/integration-steps/)
 
 That separation matters when a customer refreshes after opening Checkout or tries again later. Use a stable internal order reference and decide when the customer can resume an existing order or needs a new one.
 
 ## Verify the callback and confirm the payment state
 
-When Checkout sends its response, send the payment ID, order ID, and signature to your server. Follow Razorpay’s verification instructions and use the order ID your server originally stored. Check that the records belong to the same customer or transaction. Keep the application’s order pending until it reaches the provider state your business requires, such as a captured payment before fulfilment. [Razorpay payment integration guide](https://razorpay.com/docs/payments/payment-gateway/web-integration/standard/)
+When Checkout sends its response, send \`razorpay_payment_id\`, \`razorpay_order_id\`, and \`razorpay_signature\` to your server. There, compute an HMAC SHA256 of \`order_id + "|" + razorpay_payment_id\` with your \`key_secret\`, using the order ID your server originally stored rather than the one sent back by the browser, and compare it with \`razorpay_signature\`. Check that the records belong to the same customer or transaction. Keep the application’s order pending until it reaches the provider state your business requires, such as a captured payment before fulfilment.
 
 ## Handle events when the customer closes the page
 
-A webhook is a message Razorpay sends to your server when a payment event occurs. Verify the signature against the original request body and the webhook secret. Record processed event IDs or use another stable key for deduplication. A repeat delivery should leave the business action, such as booking a slot or activating access, completed once. [Razorpay webhook validation](https://razorpay.com/docs/webhooks/validate-test/)
+A webhook is a message Razorpay sends to your server when a payment event occurs. Verify the \`X-Razorpay-Signature\` header by computing an HMAC SHA256 of the raw request body with your webhook secret (set when you create the webhook, and separate from \`key_secret\`). Read the raw body before parsing it as JSON. Razorpay can deliver the same event more than once, so record the \`x-razorpay-event-id\` header of each processed event and skip repeats. A repeat delivery should leave the business action, such as booking a slot or activating access, completed once. [Razorpay webhook validation](https://razorpay.com/docs/webhooks/validate-test/)
 
 Design for the callback and webhook to arrive in either order. If the browser closes after payment, the server should still be able to update the correct order. A pending page can tell the customer where to check confirmation or how to contact support.
 
@@ -4560,7 +4561,7 @@ Log into [vercel.com](https://vercel.com) and open the project you want to conne
 
 ### Add the Domain
 
-Click **Add Domain** and type in your domain name. Enter just the root domain — for example, \`yourdomain.com\` — without any \`http://\` or \`www\` prefix.
+Click **Add Existing** and type in your domain name. Enter just the root domain — for example, \`yourdomain.com\` — without any \`http://\` or \`www\` prefix.
 
 Vercel will then ask you how you want to handle the \`www\` subdomain:
 
@@ -4568,7 +4569,7 @@ Vercel will then ask you how you want to handle the \`www\` subdomain:
 - **Redirect root to \`www\`** — \`yourdomain.com\` redirects to \`www.yourdomain.com\`
 - **No redirect** — both work independently
 
-For most projects, choosing **"Redirect www to root"** is the cleanest setup. Users who type \`www\` will land on the canonical version of your site.
+For most projects, choosing **"Redirect www to root"** is the cleanest setup. Users who type \`www\` will land on the canonical version of your site. (Vercel itself recommends making \`www\` the primary domain, because a \`www\` CNAME gives it more routing flexibility than a fixed A record. Either choice works.)
 
 After selecting your preference, click **Add**. Vercel will now show you the exact DNS records you need to configure.
 
@@ -4576,25 +4577,25 @@ After selecting your preference, click **Add**. Vercel will now show you the exa
 
 ![Complete step-by-step infographic for connecting a GoDaddy domain to Vercel with DNS records and SSL](/images/blog/connect-vercel-app-godaddy-domain/2.webp)
 
-Vercel will show you two records (sometimes three, depending on your setup). The standard records for a root + www configuration are:
+Vercel will show you two records (sometimes three, depending on your setup). The values are **specific to your project**, so always copy them from **Settings → Domains** rather than from a guide (including this one). The records for a root + www configuration look like this:
 
 ### A Record (for the root domain)
 
 | Type | Name | Value |
 | --- | --- | --- |
-| A | @ | 76.76.21.21 |
+| A | @ | The IP shown in Vercel, e.g. 76.76.21.21 |
 
-The \`@\` symbol represents your root domain (\`yourdomain.com\`). This A record tells DNS resolvers to send traffic for your bare domain to Vercel's anycast IP address \`76.76.21.21\`.
+The \`@\` symbol represents your root domain (\`yourdomain.com\`). This A record tells DNS resolvers to send traffic for your bare domain to Vercel's anycast IP address. Vercel assigns these addresses per project: many projects show \`76.76.21.21\`, while newer projects can show a different address such as \`216.198.79.1\`. Using an address copied from another project or an older guide can leave the domain marked **DNS Change Recommended** or **Invalid Configuration**. [Vercel: records for an apex domain and www](https://vercel.com/docs/domains/troubleshooting#records-for-an-apex-domain-and-www)
 
 ### CNAME Record (for the www subdomain)
 
 | Type | Name | Value |
 | --- | --- | --- |
-| CNAME | www | cname.vercel-dns.com |
+| CNAME | www | The target shown in Vercel, e.g. d1d4fc829fe7bc7c.vercel-dns-017.com |
 
-The CNAME for \`www\` points to \`cname.vercel-dns.com\`, which Vercel uses to route \`www\` traffic and handle SSL provisioning for the subdomain.
+Each Vercel project has its own unique CNAME target, in the form \`something.vercel-dns-0XX.com\`. Older guides list the generic \`cname.vercel-dns.com\`; use the project-specific value your dashboard shows instead.
 
-**Important:** Do not point the CNAME at your \`.vercel.app\` deployment URL. Always use \`cname.vercel-dns.com\` — this is the stable, load-balanced endpoint Vercel maintains for custom domains.
+**Important:** Do not point the CNAME at your \`.vercel.app\` deployment URL. Use the exact CNAME target from **Settings → Domains**. [Vercel: add a custom domain](https://vercel.com/docs/domains/working-with-domains/add-a-domain)
 
 ## Step 3: Update DNS Records in GoDaddy
 
@@ -4609,11 +4610,13 @@ This opens the GoDaddy DNS Manager — a table listing all your current DNS reco
 Look for an existing A record with the **Name** set to \`@\`. GoDaddy typically adds a default A record pointing to a GoDaddy parking page. You need to change its value.
 
 1. Click the **pencil/edit icon** on the existing \`@\` A record
-2. Change the **Value** field to \`76.76.21.21\`
-3. Set the **TTL** to **1 Hour** (or the minimum available — lower TTL means faster propagation)
+2. Change the **Value** field to the A record IP Vercel showed you (for example \`76.76.21.21\`)
+3. Set the **TTL** to **1 Hour** (or the minimum available)
 4. Click **Save**
 
-If no \`@\` A record exists, click **Add** → select type **A** → set Name to \`@\` → set Value to \`76.76.21.21\`.
+If no \`@\` A record exists, click **Add** → select type **A** → set Name to \`@\` → set Value to the IP Vercel showed you.
+
+Remove any other A or AAAA records for \`@\` so they don't conflict with Vercel's record.
 
 ### Add or Update the CNAME Record
 
@@ -4621,14 +4624,14 @@ Now look for a CNAME record with the **Name** \`www\`.
 
 If one already exists (GoDaddy often creates one):
 1. Click the **edit icon** on the \`www\` CNAME record
-2. Change the **Value** to \`cname.vercel-dns.com\`
+2. Change the **Value** to the CNAME target Vercel showed you
 3. Click **Save**
 
 If no \`www\` CNAME exists:
 1. Click **Add**
 2. Select type **CNAME**
 3. Set **Name** to \`www\`
-4. Set **Value** to \`cname.vercel-dns.com\`
+4. Set **Value** to the CNAME target Vercel showed you
 5. Set **TTL** to **1 Hour**
 6. Click **Save**
 
@@ -4640,7 +4643,7 @@ GoDaddy will show a confirmation dialog asking you to review the changes. Confir
 
 ![DNS propagation world map — changes spreading from your registrar to global DNS servers](/images/blog/connect-vercel-app-godaddy-domain/4.webp)
 
-DNS changes do not apply instantly — they propagate across global DNS servers over time. The propagation window is technically up to **48 hours**, but in practice most DNS resolvers pick up changes within **15–60 minutes**.
+DNS changes do not apply instantly — they propagate across global DNS servers over time. How long it takes depends mostly on the TTL of the record you replaced. Changes to A and CNAME records usually propagate faster than nameserver changes, which can take **24–48 hours**; in practice most resolvers pick up an A or CNAME change within **15–60 minutes**. [Vercel: DNS record propagation times](https://vercel.com/docs/domains/troubleshooting#dns-record-propagation-times)
 
 During propagation, different users around the world may see different results depending on which DNS server their ISP is using. This is normal.
 
@@ -4653,7 +4656,7 @@ Use [whatsmydns.net](https://www.whatsmydns.net) to monitor how your DNS records
 3. Select record type **A**
 4. Click **Search**
 
-You'll see a world map showing which DNS servers have updated to show \`76.76.21.21\` and which are still serving the old value. Once the majority of locations show Vercel's IP, your domain is live.
+You'll see a world map showing which DNS servers have updated to show your Vercel A record IP and which are still serving the old value. Once the majority of locations show Vercel's IP, your domain is live.
 
 You can also run a quick check from your terminal:
 
@@ -4661,7 +4664,7 @@ You can also run a quick check from your terminal:
 dig yourdomain.com A +short
 \`\`\`
 
-When this returns \`76.76.21.21\`, your A record has propagated to your local DNS resolver.
+When this returns the IP shown in Vercel, your A record has propagated to your local DNS resolver.
 
 ## Step 5: SSL Certificate — Automatic via Let's Encrypt
 
@@ -4669,7 +4672,7 @@ When this returns \`76.76.21.21\`, your A record has propagated to your local DN
 
 One of Vercel's best features is **automatic SSL provisioning**. You do not need to buy or configure a certificate separately.
 
-Once Vercel detects that your DNS records are pointing correctly, it automatically issues a TLS certificate from **Let's Encrypt** and provisions it for both your root domain and \`www\` subdomain. This usually happens within a few minutes of successful DNS propagation.
+Once Vercel detects that your DNS records are pointing correctly, it automatically issues a TLS certificate from **Let's Encrypt** (with Google Trust Services and ZeroSSL as backup authorities) and provisions it for both your root domain and \`www\` subdomain. This usually happens within a few minutes of successful DNS propagation. If your domain has CAA records that restrict certificate issuers, add \`0 issue "letsencrypt.org"\` or the certificate cannot be issued. [Vercel: common SSL certificate issues](https://vercel.com/docs/domains/troubleshooting#common-ssl-certificate-issues)
 
 In the Vercel Domains dashboard, you'll see the domain status change from **"Invalid Configuration"** (orange) to a green checkmark once SSL is active.
 
@@ -4683,7 +4686,7 @@ This is the most common issue after adding a domain. It means Vercel can see tha
 
 **What to do:**
 - Wait 15–30 minutes and refresh the Vercel Domains page
-- Double-check the GoDaddy DNS Manager to confirm you saved the correct values — copy-paste \`76.76.21.21\` and \`cname.vercel-dns.com\` directly rather than typing them
+- Double-check the GoDaddy DNS Manager to confirm you saved the correct values — copy-paste the A and CNAME values from Vercel's Settings → Domains page rather than typing them
 - Use whatsmydns.net to confirm propagation has happened before concluding something is misconfigured
 
 If the error persists after 2+ hours: re-check your records. A common mistake is editing the wrong record (e.g., updating a subdomain record instead of the root \`@\` record).
@@ -4705,7 +4708,7 @@ Go to the DNS Manager → scroll to the **Forwarding** section at the bottom →
 
 ### "This site can't be reached" After Propagation
 
-If DNS has propagated (whatsmydns shows \`76.76.21.21\`) but the browser still shows an error, check:
+If DNS has propagated (whatsmydns shows your Vercel A record IP) but the browser still shows an error, check:
 
 1. **Is the domain added in Vercel?** Confirm it appears under Settings → Domains with a green status
 2. **Is your Vercel project deployed?** Go to the Deployments tab and confirm there's a successful deployment
@@ -4724,16 +4727,16 @@ If you use **Google Workspace** or another third-party email provider with your 
 ## Frequently Asked Questions
 
 **How long does DNS propagation really take with GoDaddy?**
-In most cases, 15–60 minutes. GoDaddy's default TTL is 1 hour, so once your changes are saved, it takes at most one TTL cycle for most resolvers to pick up the change. Setting TTL to the minimum (600 seconds / 10 minutes) before making changes can speed this up.
+In most cases, 15–60 minutes. GoDaddy's default TTL is 1 hour, so once your changes are saved, it takes at most one TTL cycle for most resolvers to pick up the change. To switch faster, lower the TTL of the existing record (for example to 600 seconds) and wait for the old TTL to expire before pointing it at Vercel.
 
 **Do I need to transfer my domain from GoDaddy to Vercel?**
 No. Vercel does not require you to transfer your domain. You keep your domain registered at GoDaddy and simply point the DNS records at Vercel's infrastructure. Transfers are optional and generally not worth the hassle unless you want everything in one place.
 
 **Can I connect multiple domains to the same Vercel project?**
-Yes. You can add as many custom domains as you like under Settings → Domains in your Vercel project. All of them will serve the same deployment, and each gets its own SSL certificate.
+Yes. You can add multiple custom domains under Settings → Domains in your Vercel project: up to 50 per project on the Hobby plan, and unlimited on Pro. All of them will serve the same deployment, and each gets its own SSL certificate.
 
 **What if I'm on Vercel's free (Hobby) plan?**
-Custom domains are fully supported on Vercel's free Hobby plan. You can connect one custom domain per project with automatic SSL at no cost. Vercel's paid plans add features like more team members and analytics, but custom domains are not behind a paywall.
+Custom domains are fully supported on Vercel's free Hobby plan, with up to 50 domains per project and automatic SSL at no cost. Note that Hobby is limited to personal, non-commercial use; a business or client site needs the Pro plan (or Enterprise). Pro also adds team collaboration and higher limits.
 
 **What happens to my Vercel \`.vercel.app\` URL after I add a custom domain?**
 It keeps working. Adding a custom domain does not remove your \`.vercel.app\` URL — both will serve your project. This is useful for testing during propagation. If you want to disable the \`.vercel.app\` URL for security reasons (to prevent direct access), you can do so from the Vercel project settings.
@@ -4756,14 +4759,14 @@ Explore our [software development services](/services), see our [Portfolio](/por
     image: "/images/blog/connect-vercel-app-godaddy-domain/heroimage.webp",
     imagePosition: "object-top",
     author: { name: "Amex Technology Team", url: "https://amextechnology.com/about" },
-    updatedAt: "2026-07-15",
+    updatedAt: "2026-12-31",
     keywords: ["Vercel", "GoDaddy", "DNS", "Deployment", "connect GoDaddy domain to Vercel", "custom domain"],
     metaTitle: "How to Connect GoDaddy Domain to Vercel (2026 Guide)",
     metaDescription: "How to connect a GoDaddy domain to Vercel, no transfer needed: the exact A record and CNAME, SSL setup, and fixes for slow DNS propagation.",
     faq: [
       {
         question: "How long does DNS propagation really take with GoDaddy?",
-        answer: "In most cases, 15–60 minutes. GoDaddy's default TTL is 1 hour, so once your changes are saved, it takes at most one TTL cycle for most resolvers to pick up the change. Setting TTL to the minimum (600 seconds / 10 minutes) before making changes can speed this up.",
+        answer: "In most cases, 15–60 minutes. GoDaddy's default TTL is 1 hour, so once your changes are saved, it takes at most one TTL cycle for most resolvers to pick up the change. To switch faster, lower the TTL of the existing record (for example to 600 seconds) and wait for the old TTL to expire before pointing it at Vercel.",
       },
       {
         question: "Do I need to transfer my domain from GoDaddy to Vercel?",
@@ -4771,11 +4774,11 @@ Explore our [software development services](/services), see our [Portfolio](/por
       },
       {
         question: "Can I connect multiple domains to the same Vercel project?",
-        answer: "Yes. You can add as many custom domains as you like under Settings → Domains in your Vercel project. All of them will serve the same deployment, and each gets its own SSL certificate.",
+        answer: "Yes. You can add multiple custom domains under Settings → Domains in your Vercel project: up to 50 per project on the Hobby plan, and unlimited on Pro. All of them will serve the same deployment, and each gets its own SSL certificate.",
       },
       {
         question: "What if I'm on Vercel's free (Hobby) plan?",
-        answer: "Custom domains are fully supported on Vercel's free Hobby plan. You can connect one custom domain per project with automatic SSL at no cost. Vercel's paid plans add features like more team members and analytics, but custom domains are not behind a paywall.",
+        answer: "Custom domains are fully supported on Vercel's free Hobby plan, with up to 50 domains per project and automatic SSL at no cost. Note that Hobby is limited to personal, non-commercial use; a business or client site needs the Pro plan (or Enterprise). Pro also adds team collaboration and higher limits.",
       },
       {
         question: "What happens to my Vercel .vercel.app URL after I add a custom domain?",
