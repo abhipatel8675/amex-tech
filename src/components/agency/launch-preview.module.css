@@ -470,3 +470,9 @@
   color: #eadcc5;
   font-size: .74rem;
 }
+.heroServices {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.4rem;}
+.capability{text-align:center;min-width:0;}
+@media(max-width:980px){.heroServices{grid-template-columns:repeat(3,minmax(0,1fr));}}
+@media(max-width:560px){.heroServices{grid-template-columns:repeat(2,minmax(0,1fr));}.capability:last-child{grid-column:auto;}}
+.serviceCards {grid-template-columns:repeat(2,minmax(0,1fr));}
+@media(max-width:560px){.serviceCards{grid-template-columns:minmax(0,1fr);}}

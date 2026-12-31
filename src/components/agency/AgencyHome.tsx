@@ -14,7 +14,7 @@ import StackExplorer from "./StackExplorer";
 import ShowcaseDeck from "./ShowcaseDeck";
 import deck from "./showcase.module.css";
 import { ProjectEnquiry } from "./AgencyContact";
-import ServiceShowcase from "./ServiceShowcase";
+import ServiceDirectory from "./ServiceDirectory";
 import HomeReviews from "./HomeReviews";
 import { clientReviews } from "@/data/reviews";
 import s from "./agency.module.css";
@@ -65,6 +65,7 @@ export default function AgencyHome() {
             <Link className={launch.capability} href="/services/ai-services"><Sparkles size={18} aria-hidden="true" /> Applied AI</Link>
             <Link className={launch.capability} href="/services/crm-automation"><Workflow size={18} aria-hidden="true" /> Workflow automation</Link>
             <Link className={launch.capability} href="/services/seo-services"><Globe2 size={18} aria-hidden="true" /> Search &amp; discovery</Link>
+            <Link className={launch.capability} href="/services/saas-development"><Code2 size={18} aria-hidden="true" /> Custom software</Link>
           </nav>
         </div>
       </section>
@@ -105,10 +106,11 @@ export default function AgencyHome() {
             <h2>Our <em>services.</em></h2>
             <p>From the product your customers see to the systems that keep your team moving.</p>
           </header>
-          <ServiceShowcase />
+          <ServiceDirectory />
           <div className={launch.sectionEnd}><Link href="/services" className={launch.heroSecondary}>See all services <ArrowUpRight size={17} aria-hidden="true" /></Link></div>
         </div>
       </section>
+      <section className={s.section} aria-labelledby="solutions-intro"><div className={`${s.wrap} ${s.sectionHead}`}><div><p className={s.eyebrow}>Our solutions</p><h2 id="solutions-intro" className={s.heading}>Explore our <em>product workstreams.</em></h2></div><div><p className={s.sectionText}>Try public app experiences and discover the business tools we develop, from industrial discovery to content and sales workflows.</p><Link href="/solutions" className={`${s.textLink} mt-3`}>Browse all seven solutions <ArrowUpRight size={16}/></Link></div></div></section>
       <section id="featured-work" className={`${s.section} ${s.dark} ${launch.work}`}>
         <div className={s.wrap}>
           <header className={`${launch.sectionIntro} ${launch.reveal}`}>

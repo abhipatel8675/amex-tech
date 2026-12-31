@@ -19,6 +19,7 @@ import {
 const quickLinks = [
   { label: "Home", href: "/" },
   { label: "Services", href: "/services" },
+  { label: "Solutions", href: "/solutions" },
   { label: "Hire Developers", href: "/hire-developers" },
   { label: "Our Work", href: "/portfolio" },
   { label: "Insights", href: "/blog" },

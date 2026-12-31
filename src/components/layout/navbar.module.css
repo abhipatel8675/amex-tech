@@ -154,7 +154,7 @@
     display: none;
   }
 }
-@media (max-width: 1160px) {
+@media (max-width: 1240px) {
   .links,
   .nav > .cta {
     display: none;
@@ -207,3 +207,17 @@
   .whatsapp { transition: none; }
   .whatsapp:hover { transform: none; }
 }
+.serviceNav{display:flex;align-items:center;gap:.2rem;}
+.serviceNav>button{display:grid;place-items:center;min-width:28px;height:44px;color:#f2ca84;}
+.mega{position:absolute;top:100%;left:50%;transform:translateX(-50%);width:min(1140px,calc(100vw - 48px));max-height:calc(100dvh - 96px);overflow:auto;padding:1.35rem;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;background:#1c1813;border:1px solid #725737;box-shadow:0 16px 36px #1118;border-radius:0 0 .75rem .75rem;}
+.mega section{padding:.75rem;border:1px solid #5e4831;border-radius:.4rem;min-width:0;}
+.mega h3{color:#f3cc8b;font-size:.95rem;font-weight:650;margin-bottom:.4rem;}
+.mega section a{display:flex;min-height:40px;font-size:.82rem;white-space:normal;line-height:1.35;}
+.mega section a::after{display:none;}
+@media(max-width:1320px){.links{gap:13px;}.links a{font-size:14px;}}
+
+.mobileServices{padding:1rem 0;border-bottom:1px solid #715735;color:#f2e8d8;}
+.mobileServices summary{cursor:pointer;font-weight:650;min-height:44px;}
+.mobileServices section{padding:.6rem;border:1px solid #715735;border-radius:.4rem;margin:.5rem 0;}
+.mobileServices h3{color:#f2ca84;font-weight:650;}
+.mobileServices a{display:flex;align-items:center;min-height:44px;font-size:.9rem;}

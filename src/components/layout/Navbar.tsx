@@ -2,12 +2,15 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, Menu, MessageCircle, X } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Menu, MessageCircle, X } from "lucide-react";
 import { LogoMark } from "@/components/ui/Logo";
 import { WHATSAPP_BUSINESS_URL } from "@/data/company";
 import s from "./navbar.module.css";
+import {serviceGroups} from "@/data/serviceCatalog";
 const links = [
   ["Services", "/services"],
+  ["Solutions", "/solutions"],
+  ["Technologies", "/#technologies"],
   ["Hire Developers", "/hire-developers"],
   ["Our Work", "/portfolio"],
   ["About", "/about"],
@@ -15,6 +18,7 @@ const links = [
 ];
 export default function Navbar() {
   const [open, setOpen] = useState(false);
+  const [servicesOpen,setServicesOpen]=useState(false);
   const [phoneOverlap, setPhoneOverlap] = useState(false);
   const pathname = usePathname();
   const toggle = useRef<HTMLButtonElement>(null);
@@ -33,9 +37,9 @@ export default function Navbar() {
         const focusables = [
           toggle.current,
           ...Array.from(
-            panel.current?.querySelectorAll<HTMLAnchorElement>("a") ?? [],
+            panel.current?.querySelectorAll<HTMLElement>("a,summary,button") ?? [],
           ),
-        ].filter(Boolean) as HTMLElement[];
+        ].filter((item):item is HTMLElement=>Boolean(item&&item.getClientRects().length));
         const first = focusables[0];
         const last = focusables[focusables.length - 1];
         if (event.shiftKey && document.activeElement === first) {
@@ -48,7 +52,7 @@ export default function Navbar() {
       }
     }
     function onResize() {
-      if (window.innerWidth > 1160) setOpen(false);
+      if (window.innerWidth > 1240) setOpen(false);
     }
     window.addEventListener("keydown", onKey);
     window.addEventListener("resize", onResize);
@@ -92,13 +96,11 @@ export default function Navbar() {
           </Link>
           <div className={s.links}>
             {links.map(([label, href]) => (
-              <Link
-                key={href}
-                href={href}
-                aria-current={active(href) ? "page" : undefined}
-              >
-                {label}
-              </Link>
+              href==="/services"?<div key={href} className={s.serviceNav} onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget))setServicesOpen(false);}} onKeyDown={event=>{if(event.key==="Escape"){setServicesOpen(false);event.currentTarget.querySelector("button")?.focus();}}}>
+                <Link href={href} onClick={()=>setServicesOpen(false)} aria-current={active(href)?"page":undefined}>{label}</Link>
+                <button aria-label="Show service categories" aria-expanded={servicesOpen} aria-controls="service-mega-menu" onClick={()=>setServicesOpen(v=>!v)}><ChevronDown size={16}/></button>
+                {servicesOpen&&<div id="service-mega-menu" className={s.mega}>{serviceGroups.map(group=><section key={group.title}><h3>{group.title}</h3>{group.links.map(link=><Link key={link.href} href={link.href} onClick={()=>setServicesOpen(false)}>{link.label}</Link>)}</section>)}</div>}
+              </div>:<Link key={href} href={href} onClick={()=>setServicesOpen(false)} aria-current={active(href)?"page":undefined}>{label}</Link>
             ))}
           </div>
           <Link className={s.cta} href="/contact">
@@ -137,6 +139,7 @@ export default function Navbar() {
                 {label}
               </Link>
             ))}
+            <details className={s.mobileServices}><summary>Explore service categories</summary>{serviceGroups.map(group=><section key={group.title}><h3>{group.title}</h3>{group.links.map(link=><Link key={link.href} href={link.href} onClick={()=>setOpen(false)}>{link.label}</Link>)}</section>)}</details>
             <Link
               className={s.cta}
               href="/contact"

@@ -5,21 +5,11 @@ import {
   HirePreview,
   Process,
 } from "@/components/agency/AgencySections";
-import ShowcaseDeck from "@/components/agency/ShowcaseDeck";
+import ServiceDirectory from "@/components/agency/ServiceDirectory";
 import deck from "@/components/agency/showcase.module.css";
-import { services } from "@/data/services";
 import ServiceShowcase from "@/components/agency/ServiceShowcase";
 import launch from "@/components/agency/launch-preview.module.css";
 import s from "@/components/agency/agency.module.css";
-const serviceCards = ["ai-services", "web-development", "mobile-app-development", "crm-automation"]
-  .flatMap((slug) => services.filter((service) => service.slug === slug))
-  .map((service) => ({
-    title: service.title,
-    description: service.shortDesc,
-    details: service.technologies.slice(0, 3),
-    href: `/services/${service.slug}`,
-  }));
-
 export default function ServicesPageContent() {
   return (
     <div className={s.site}>
@@ -43,12 +33,12 @@ export default function ServicesPageContent() {
             </Link>
           </div>
           </div>
-          <ShowcaseDeck label="Explore services" cards={serviceCards} />
+          <div className="border border-[#856a49] bg-[#1c1813] text-[#f6f0e5] rounded-2xl p-6 sm:p-8"><h2 className="text-2xl font-semibold">A complete engineering team</h2><p className="mt-3">From AI strategy and software development to design, growth and ongoing support.</p><Link href="#services-overview" className={`${s.textLink} mt-4`}>Explore eight service categories <ArrowUpRight size={16}/></Link><Link href="/solutions" className={`${s.textLink} mt-4`}>See our product showcases <ArrowUpRight size={16}/></Link></div>
         </div>
       </section>
       <section id="services-overview" className={`${s.section} ${launch.servicesOverview}`}>
         <div className={s.wrap}>
-          <ServiceShowcase full />
+          <header className={launch.sectionIntro}><p className={launch.sectionLabel}>Service categories</p><h2>Find the <em>right capability.</em></h2></header><ServiceDirectory/><header className={`${launch.sectionIntro} mt-14`}><p className={launch.sectionLabel}>Service details</p><h2>Explore each service.</h2></header><ServiceShowcase full />
         </div>
       </section>
       <section id="ai-demo" className={`${s.section} ${deck.index}`}>
