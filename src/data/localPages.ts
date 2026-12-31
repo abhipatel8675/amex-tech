@@ -38,7 +38,7 @@ export const localPages: LocalPage[] = [
     slug: "law-firm-web-design",
     title: "Law Firm Web Design",
     description:
-      "Fast, credible websites for law firms and solo attorneys worldwide: practice-area pages, intake forms, Google Business Profile and local SEO. Fixed quote before work starts.",
+      "Fast, credible websites for law firms and solo attorneys: practice-area pages, intake forms, Google Business Profile and local SEO. Fixed quote up front.",
     eyebrow: "For law firms & solo attorneys",
     h1: "Law firm websites that turn searches into consultations.",
     intro:
@@ -121,7 +121,7 @@ export const localPages: LocalPage[] = [
     slug: "affordable-web-design",
     title: "Affordable Web Design for Small Businesses",
     description:
-      "Affordable websites for small businesses anywhere: 5 pages, your own domain, a contact or quote form and Google setup, with a fixed written quote and no monthly fee.",
+      "Affordable websites for small businesses: 5 pages, your own domain, a contact or quote form and Google setup, with a fixed quote and no monthly fee.",
     eyebrow: "Affordable web design",
     h1: "A professional website for your business, without agency overhead.",
     intro:
@@ -173,7 +173,7 @@ export const localPages: LocalPage[] = [
     slug: "google-business-profile-setup",
     title: "Google Business Profile Setup",
     description:
-      "We set up, verify and optimise your Google Business Profile so your local business can appear in Google Maps and local search: categories, services, photos, reviews and website link.",
+      "We set up, verify and optimise your Google Business Profile so you can appear in Google Maps and local search: categories, services, photos and reviews.",
     eyebrow: "Google Business Profile",
     h1: "Get your business on Google Maps, set up properly.",
     intro:
@@ -239,7 +239,7 @@ export const localPages: LocalPage[] = [
     slug: "hire-nextjs-developer",
     title: "Hire a Next.js Developer",
     description:
-      "Hire an experienced Next.js developer for your SaaS, web app or business website: App Router, TypeScript, Supabase, Stripe and Vercel. Remote, in your time zone. Fixed quote or hourly.",
+      "Hire an experienced Next.js developer for your SaaS, web app or business site: App Router, TypeScript, Supabase, Stripe and Vercel. Fixed quote or hourly.",
     eyebrow: "Next.js development",
     h1: "Hire a Next.js developer who ships production apps.",
     intro:
@@ -289,7 +289,7 @@ export const localPages: LocalPage[] = [
     slug: "gohighlevel-expert",
     title: "GoHighLevel Expert for Agencies & Businesses",
     description:
-      "GoHighLevel expert for agencies and businesses: funnels and websites, workflows, pipelines, calendars, SMS/A2P setup, custom API integrations and snapshots. Fixed quote before work starts.",
+      "GoHighLevel expert for agencies and businesses: funnels, websites, workflows, pipelines, calendars, SMS/A2P setup, API integrations and snapshots.",
     eyebrow: "GoHighLevel (GHL) expert",
     h1: "A GoHighLevel expert to build and fix your funnels, workflows and integrations.",
     intro:
@@ -346,7 +346,7 @@ export const localPages: LocalPage[] = [
     slug: "hire-react-developer",
     title: "Hire a React Developer",
     description:
-      "Hire a React developer for web apps, dashboards and front ends: React, TypeScript, Vite or Next.js, connected to your API, Supabase or Firebase. Remote, fixed quote or hourly.",
+      "Hire a React developer for web apps, dashboards and front ends: React, TypeScript, Vite or Next.js, linked to your API, Supabase or Firebase. Fixed quote.",
     eyebrow: "React development",
     h1: "Hire a React developer for your web app or dashboard.",
     intro:
@@ -395,7 +395,7 @@ export const localPages: LocalPage[] = [
     slug: "supabase-developer",
     title: "Supabase Developer for Hire",
     description:
-      "Supabase developer for hire: database design, Row Level Security, auth, edge functions, storage and fixes for Lovable, Bolt and Next.js apps built on Supabase. Fixed quote or hourly.",
+      "Supabase developer for hire: database design, Row Level Security, auth, edge functions, storage and fixes for Lovable, Bolt and Next.js apps. Fixed quote.",
     eyebrow: "Supabase development",
     h1: "A Supabase developer to set up, secure and fix your backend.",
     intro:
@@ -444,7 +444,7 @@ export const localPages: LocalPage[] = [
     slug: "shopify-developer",
     title: "Hire a Shopify Developer",
     description:
-      "Hire a Shopify developer for custom store design, front-end development and fixes to an existing store. See our live Shopify stores. Remote, fixed quote before work starts.",
+      "Hire a Shopify developer for custom store design, front-end work and fixes to an existing store. See our live Shopify stores. Fixed quote before we start.",
     eyebrow: "Shopify developer",
     h1: "A Shopify developer to design, build and fix your online store.",
     intro:

@@ -7,7 +7,7 @@ import WebsiteGrader from "@/components/tools/WebsiteGrader";
 
 const title = "Free Website Grader for Local Businesses";
 const description =
-  "Is your website losing you calls? Get a free score in 10 seconds: mobile, tap-to-call, quote form, Google basics, speed and security. Built for contractors and local service businesses.";
+  "Is your website losing you calls? Get a free score in 10 seconds: mobile, tap-to-call, quote form, Google basics, speed and security. For local businesses.";
 const pageUrl = "https://amextechnology.com/tools/website-grader";
 
 export const metadata: Metadata = {

@@ -7,7 +7,7 @@ import {solutions} from "@/data/solutions";
 import {ArrowUpRight, ChartNoAxesCombined, Factory, Scissors, BookOpen, Gamepad2, Video, Users} from "lucide-react";
 import s from "@/components/agency/agency.module.css";
 import d from "@/components/agency/directory.module.css";
-export const metadata:Metadata={title:"Solutions & Products",description:"Explore Amex Technology’s application showcases and product workstreams across finance, industrial discovery, salon operations, notary workflows, games, content and sales.",alternates:{canonical:"https://amextechnology.com/solutions"}};
+export const metadata:Metadata={title:"Solutions & Products",description:"Explore Amex Technology’s apps and product work across finance, industrial discovery, salon operations, notary workflows, games, content and sales.",alternates:{canonical:"https://amextechnology.com/solutions"}};
 const icons=[ChartNoAxesCombined,Factory,Scissors,BookOpen,Gamepad2,Video,Users];
 export default function SolutionsPage(){
  return <div className={s.site}><Navbar/><main id="main-content">

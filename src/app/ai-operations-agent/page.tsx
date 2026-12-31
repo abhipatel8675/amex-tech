@@ -17,7 +17,7 @@ import s from "@/components/agency/agency.module.css";
 const url = "https://amextechnology.com/ai-operations-agent";
 const title = "AI Assistant for Your Business";
 const description =
-  "Ask your business anything. An AI assistant connected to the tools you already use (spreadsheets, project boards, accounting, CRM and email) that answers status questions, flags what needs attention and keeps your systems in sync. Fixed written quote before we start.";
+  "An AI assistant connected to your spreadsheets, project boards, accounting, CRM and email that answers status questions and keeps your systems in sync.";
 
 export const metadata: Metadata = {
   title: { absolute: `${title} | Amex Technology` },

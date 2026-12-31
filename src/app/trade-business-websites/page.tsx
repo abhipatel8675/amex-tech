@@ -14,7 +14,7 @@ import s from "@/components/agency/agency.module.css";
 const pageUrl = "https://amextechnology.com/trade-business-websites";
 const title = "Website for Trade Businesses";
 const description =
-  "A new website for plumbers, handymen, HVAC engineers and contractors anywhere: your own domain, a quote request form, and Google setup. Fixed quote up front, live in about 5 days.";
+  "A new website for plumbers, handymen, HVAC engineers and contractors: your own domain, a quote form and Google setup. Fixed quote, live in about 5 days.";
 
 export const metadata: Metadata = {
   title: { absolute: "Trade Business Website in 5 Days | Amex Technology" },

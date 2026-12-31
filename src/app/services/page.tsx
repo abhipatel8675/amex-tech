@@ -11,20 +11,20 @@ export const metadata: Metadata = {
   keywords:
     "AI automation, website development, web app development, software MVP, SEO services, AI search visibility, local SEO, GoHighLevel, CRM automation, mobile app development",
   description:
-    "AI assistants and automation, websites and web apps, software products, mobile apps, CRM automation, and SEO so customers find you on Google and in AI assistants.",
+    "AI assistants and automation, websites, web apps, software products, mobile apps, CRM automation and SEO so customers find you on Google and AI assistants.",
   alternates: {
     canonical: "https://amextechnology.com/services",
   },
   openGraph: {
     title: "Website, AI & SEO Services | Amex Technology",
     description:
-      "AI assistants and automation, websites and web apps, software products, mobile apps, CRM automation, and SEO so customers find you on Google and in AI assistants.",
+      "AI assistants and automation, websites, web apps, software products, mobile apps, CRM automation and SEO so customers find you on Google and AI assistants.",
     url: "https://amextechnology.com/services",
   },
   twitter: {
     title: "Website, AI & SEO Services | Amex Technology",
     description:
-      "AI assistants and automation, websites and web apps, software products, mobile apps, CRM automation, and SEO so customers find you on Google and in AI assistants.",
+      "AI assistants and automation, websites, web apps, software products, mobile apps, CRM automation and SEO so customers find you on Google and AI assistants.",
   },
 };
 

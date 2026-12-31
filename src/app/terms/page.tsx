@@ -8,7 +8,7 @@ import Breadcrumb from "@/components/ui/Breadcrumb";
 export const metadata: Metadata = {
   title: "Terms of Service",
   description:
-    "Read the Terms of Service for Amex Technology. By using our website and services you agree to these terms governing acceptable use, accounts, liability, and more.",
+    "Terms of Service for Amex Technology. By using our website and services you agree to these terms covering acceptable use, accounts, liability and more.",
   alternates: {
     canonical: "https://amextechnology.com/terms",
   },

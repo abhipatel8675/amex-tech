@@ -10,7 +10,7 @@ import { blogPosts } from "@/data/blog";
 
 const title = "Fix Your App Problem in 24 Hours";
 const description =
-  "Stuck on an error in an app built with Lovable, Bolt, Supabase, Firebase or Vercel? Our experienced developers fix it, usually within 24 hours. Get a free assessment.";
+  "Stuck on an error in an app built with Lovable, Bolt, Supabase, Firebase or Vercel? Our developers fix it, usually within 24 hours. Get a free assessment.";
 
 export const metadata: Metadata = {
   title: { absolute: `${title} | Amex Technology` },

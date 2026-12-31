@@ -217,7 +217,7 @@ export const servicePages: Record<string, ServicePage> = {
   "saas-development": {
     metaTitle: "SaaS & MVP Development Company for Startups",
     metaDescription:
-      "SaaS and MVP development services: we turn your idea into a launch-ready product with sign-up, subscription payments, private customer accounts and AI features, or fix an app built in Lovable, Bolt or Replit.",
+      "SaaS and MVP development: we build a launch-ready product with sign-up, subscription payments and AI features, or fix a Lovable, Bolt or Replit app.",
     h1: "SaaS & MVP Development: From Idea to Paying Customers",
     intro: [
       "Amex Technology is a SaaS and MVP development company. We take software and AI product ideas from concept to a launch-ready first version (MVP): sign-up and login, subscription payments, separate private accounts for each customer, AI features with cost controls, and usage reporting.",
@@ -303,7 +303,7 @@ export const servicePages: Record<string, ServicePage> = {
   "seo-services": {
     metaTitle: "SEO & AI SEO Services: Google, ChatGPT & AI Search",
     metaDescription:
-      "SEO and AI SEO services for businesses worldwide: website fixes, local search, Google Business Profile and AI search visibility so customers find you on Google, ChatGPT and Perplexity.",
+      "SEO and AI SEO services: website fixes, local search, Google Business Profile and AI search visibility so you are found on Google, ChatGPT and Perplexity.",
     h1: "SEO & AI SEO Services: Get Found on Google and in AI Search",
     intro: [
       "Customers now search on Google and by asking AI assistants like ChatGPT, Perplexity and Gemini. Amex Technology fixes the problems that hold your website back, builds pages around what your customers actually search for, optimizes your Google Business Profile for local search, and helps AI tools understand and recommend your business.",
@@ -374,7 +374,7 @@ export const servicePages: Record<string, ServicePage> = {
   "aeo-services": {
     metaTitle: "AEO Services: Answer Engine Optimization Agency",
     metaDescription:
-      "AEO services that get your business quoted in Google AI Overviews, ChatGPT, Perplexity and voice search. Question research, answer-first pages and monthly AI mention tracking.",
+      "AEO services to get your business quoted in Google AI Overviews, ChatGPT, Perplexity and voice search: answer-first pages and monthly AI mention tracking.",
     h1: "AEO Services: Get Your Business Quoted in AI Answers",
     intro: [
       "Answer engine optimization (AEO) is the work of making your website the source that AI tools quote. When someone asks Google AI Overviews, ChatGPT, Perplexity, Gemini or a voice assistant a question, the tool writes one answer and cites a handful of websites. AEO makes sure your pages give the clearest, most trustworthy answer to the questions your customers ask, so your business is one of those citations.",
@@ -464,7 +464,7 @@ export const servicePages: Record<string, ServicePage> = {
   "crm-automation": {
     metaTitle: "GoHighLevel Expert & CRM Automation Services",
     metaDescription:
-      "GoHighLevel and HubSpot setup, repair and automation: forms and calls sent to your sales pipeline, automatic text and email follow-up, and checks for lost enquiries.",
+      "GoHighLevel and HubSpot setup, repair and automation: forms and calls sent to your pipeline, automatic text and email follow-up, and lost-enquiry checks.",
     h1: "GoHighLevel Expert & CRM Automation",
     intro: [
       "Amex Technology sets up and repairs customer management systems (CRMs) so no enquiry slips through. Website forms and calls go straight into your GoHighLevel or HubSpot pipeline, follow-ups send automatically by text and email, and you can see which sources actually turn into customers.",
@@ -594,7 +594,7 @@ export const servicePages: Record<string, ServicePage> = {
   "ui-ux-design": {
     metaTitle: "Website, App & Product Design",
     metaDescription:
-      "Website and app design: customer journeys, page layouts, consistent styling and clickable mockups that developers can build exactly. Design and building in one team.",
+      "Website and app design: user journeys, page layouts, consistent styling and clickable mockups developers can build exactly. Design and build in one team.",
     h1: "Website & App Design",
     intro: [
       "Amex Technology designs websites, web apps and mobile apps with clear customer journeys, modern layouts and a consistent look. We hand over designs that developers can build exactly, or we build them ourselves.",

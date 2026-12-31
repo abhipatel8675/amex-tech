@@ -18,7 +18,7 @@ import s from "@/components/agency/agency.module.css";
 const pageUrl = "https://amextechnology.com/hire-developers";
 const pageTitle = "Hire Developers for Your Business | Amex Technology";
 const pageDescription =
-  "Talk to Amex Technology about adding developers to your team for websites, web apps, AI, mobile apps and ongoing maintenance. Explore project and ongoing options.";
+  "Talk to Amex Technology about adding developers to your team for websites, web apps, AI, mobile apps and maintenance. Explore project and ongoing options.";
 export const metadata: Metadata = {
   title: "Hire Developers for Your Business",
   description: pageDescription,
