@@ -6,11 +6,11 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { IPO_SKY_PLAY_URL } from "@/data/apps";
 
-const title = "IPO Sky – India IPO Calendar, GMP & Allotment";
+const title = "IPO Sky – India IPO Calendar, GMP & Allotment App";
 const description = "Track Indian Mainboard and SME IPOs on Android. View the IPO calendar, price bands, grey market premium, reminders, and official registrar allotment links.";
 
 export const metadata: Metadata = {
-  title,
+  title: { absolute: title },
   description,
   alternates: { canonical: "/ipo-sky" },
   openGraph: {

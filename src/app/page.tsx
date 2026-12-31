@@ -5,23 +5,23 @@ import AgencyHome from "@/components/agency/AgencyHome";
 import { agencyFaqs } from "@/components/agency/AgencySections";
 
 export const metadata: Metadata = {
-  title: { absolute: "Web & App Development in Ahmedabad | Amex Technology" },
+  title: { absolute: "Software, Web & App Development Ahmedabad | Amex Technology" },
   description:
-    "Ahmedabad software company building business websites, mobile apps and AI automations for clients in India and worldwide. See our work and request a free quote.",
+    "Amex Technology is an Ahmedabad software company. We build custom platforms, customer portals, CRM automation, websites and mobile apps. Get a free quote.",
   alternates: {
     canonical: "https://amextechnology.com",
   },
   openGraph: {
-    title: "Web & App Development in Ahmedabad | Amex Technology",
+    title: "Software, Web & App Development Ahmedabad | Amex Technology",
     description:
-      "We build websites, web and mobile apps and AI automations for businesses worldwide, and help customers find them online.",
+      "Amex Technology is an Ahmedabad software company. We build custom platforms, customer portals, CRM automation, websites and mobile apps. Get a free quote.",
     url: "https://amextechnology.com",
     type: "website",
   },
   twitter: {
-    title: "Web & App Development in Ahmedabad | Amex Technology",
+    title: "Software, Web & App Development Ahmedabad | Amex Technology",
     description:
-      "We build websites, web and mobile apps and AI automations for businesses worldwide, and help customers find them online.",
+      "Amex Technology is an Ahmedabad software company. We build custom platforms, customer portals, CRM automation, websites and mobile apps. Get a free quote.",
   },
 };
 

@@ -6,7 +6,7 @@ import Footer from "@/components/layout/Footer";
 import Breadcrumb from "@/components/ui/Breadcrumb";
 import AppChecker from "@/components/tools/AppChecker";
 
-const title = "Free App Checker for Lovable, Bolt & AI-Built Apps";
+const title = "Free App Checker for Lovable & Bolt Apps";
 const description =
   "Check an app built with Lovable, Bolt, Replit or v0 for security problems, search visibility problems and slow loading. Free score in 30 seconds.";
 const pageUrl = "https://amextechnology.com/tools/app-checker";

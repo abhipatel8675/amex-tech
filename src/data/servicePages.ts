@@ -301,7 +301,7 @@ export const servicePages: Record<string, ServicePage> = {
   },
 
   "seo-services": {
-    metaTitle: "SEO & AI SEO Services: Google, ChatGPT & AI Search",
+    metaTitle: "SEO & AI SEO Services for Google & ChatGPT",
     metaDescription:
       "SEO and AI SEO services: website fixes, local search, Google Business Profile and AI search visibility so you are found on Google, ChatGPT and Perplexity.",
     h1: "SEO & AI SEO Services: Get Found on Google and in AI Search",
@@ -462,7 +462,7 @@ export const servicePages: Record<string, ServicePage> = {
   },
 
   "crm-automation": {
-    metaTitle: "GoHighLevel Expert & CRM Automation Services",
+    metaTitle: "CRM Automation & GoHighLevel Setup",
     metaDescription:
       "GoHighLevel and HubSpot setup, repair and automation: forms and calls sent to your pipeline, automatic text and email follow-up, and lost-enquiry checks.",
     h1: "GoHighLevel Expert & CRM Automation",

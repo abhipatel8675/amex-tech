@@ -4413,7 +4413,7 @@ Explore our [web development services](/services/web-development), browse our [P
     author: { name: "Amex Technology Team", url: "https://amextechnology.com/about" },
     updatedAt: "2026-12-03",
     keywords: ["Replit", "Developer Tools", "Workflow", "download ZIP from Replit", "export Replit project"],
-    metaTitle: "How to Download a ZIP From Replit (3 Methods, 2026)",
+    metaTitle: "How to Download a ZIP File From Replit (3 Methods)",
     metaDescription: "Download your Replit project as a ZIP: the file tree menu, a Shell zip command, or GitHub. What's inside the ZIP and how to fix common errors.",
     faq: [
       {
@@ -4761,7 +4761,7 @@ Explore our [software development services](/services), see our [Portfolio](/por
     author: { name: "Amex Technology Team", url: "https://amextechnology.com/about" },
     updatedAt: "2026-12-31",
     keywords: ["Vercel", "GoDaddy", "DNS", "Deployment", "connect GoDaddy domain to Vercel", "custom domain"],
-    metaTitle: "How to Connect GoDaddy Domain to Vercel (2026 Guide)",
+    metaTitle: "How to Connect a GoDaddy Domain to Vercel (DNS Steps)",
     metaDescription: "How to connect a GoDaddy domain to Vercel, no transfer needed: the exact A record and CNAME, SSL setup, and fixes for slow DNS propagation.",
     faq: [
       {
@@ -5978,7 +5978,7 @@ Explore our [web app development](/services/web-development) and [SaaS developme
     author: { name: "Amex Technology Team", url: "https://amextechnology.com/about" },
     updatedAt: "2026-10-18",
     keywords: ["supabase next js", "nextjs supabase", "supabase nextjs auth", "@supabase/ssr", "supabase publishable key", "Next.js 16 proxy supabase"],
-    metaTitle: "Supabase + Next.js: Complete Setup Guide (2026)",
+    metaTitle: "How to Use Supabase With Next.js: Auth, Database & Env Keys",
     metaDescription: "Connect Supabase to Next.js step by step: where to find your project URL and anon (publishable) key, @supabase/ssr clients, auth, RLS and real-time.",
     faq: [
       {
@@ -6316,7 +6316,7 @@ Explore our [software development services](/services), see our [Portfolio](/por
     author: { name: "Amex Technology Team", url: "https://amextechnology.com/about" },
     updatedAt: "2026-07-14",
     keywords: ["Lovable", "Custom Domain", "DNS", "connect custom domain to Lovable", "Lovable custom domain"],
-    metaTitle: "How to Add a Custom Domain to Lovable (2026 Guide)",
+    metaTitle: "Lovable Custom Domain: How to Connect It and Fix Errors",
     metaDescription: "Add a custom domain to your Lovable project: publish, connect the domain, set A/CNAME DNS records, enable HTTPS, and fix propagation issues.",
     faq: [
       {

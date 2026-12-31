@@ -287,7 +287,7 @@ export const localPages: LocalPage[] = [
   },
   {
     slug: "gohighlevel-expert",
-    title: "GoHighLevel Expert for Agencies & Businesses",
+    title: "GoHighLevel (GHL) Expert for Agencies",
     description:
       "GoHighLevel expert for agencies and businesses: funnels, websites, workflows, pipelines, calendars, SMS/A2P setup, API integrations and snapshots.",
     eyebrow: "GoHighLevel (GHL) expert",
