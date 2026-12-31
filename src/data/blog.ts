@@ -970,7 +970,7 @@ If session expiration keeps breaking your app's auth flow, we can help you set u
   },
   {
     slug: "website-development-cost-india",
-    title: "Website Development Cost in India: What Affects the Price in 2026",
+    title: "Website Development Cost in India: What Affects the Price",
     excerpt: "What a business website really costs in India depends on pages, content, features and handover. Here is how to scope it and compare quotes properly.",
     category: "Business",
     tags: ["Website Development", "Pricing", "India", "Small Business"],
@@ -2563,7 +2563,7 @@ If your app's queries keep hitting index errors as your data grows, we can help 
   },
   {
     slug: "supabase-vs-firebase",
-    title: "Supabase vs Firebase: Which Backend Fits Your App in 2026?",
+    title: "Supabase vs Firebase: Which Backend Fits Your App?",
     excerpt: "Compare Supabase and Firebase on data model, security rules, pricing shape and lock-in, so you can pick a backend before the app gets too big to move.",
     category: "Engineering",
     tags: ["Supabase", "Firebase", "Backend", "Database"],
@@ -3628,7 +3628,7 @@ RLS errors are usually a sign the data layer needs a careful review. At **Amex T
   },
   {
     slug: "fix-cors-error-supabase-edge-functions",
-    title: "How to Fix CORS Errors in Supabase Edge Functions (2026)",
+    title: "How to Fix CORS Errors in Supabase Edge Functions",
     excerpt:
       "Getting a CORS error calling a Supabase Edge Function from the browser? Here's why it happens and the exact code to handle the preflight request and fix it.",
     content: `
@@ -4030,7 +4030,7 @@ A white screen after publish is often the moment a no-code project needs real en
   },
   {
     slug: "bolt-new-review",
-    title: "Bolt.new Review 2026: Can It Really Ship Production-Ready Apps?",
+    title: "Bolt.new Review: Can It Really Ship Production-Ready Apps?",
     excerpt:
       "An honest, developer-led Bolt.new review — how StackBlitz's AI app builder works, its pricing and token model, what it nails, and where you still need a real developer.",
     content: `
@@ -4150,7 +4150,7 @@ Explore our [software development services](/services), see our [Portfolio](/por
     author: { name: "Amex Technology Team", url: "https://amextechnology.com/about" },
     updatedAt: "2026-12-03",
     keywords: ["Bolt.new", "Bolt.new review", "Bolt.new pricing", "is Bolt.new good", "Bolt.new vs Lovable", "vibe coding", "AI app builder"],
-    metaTitle: "Bolt.new Review 2026: Is It Ready for Real Apps?",
+    metaTitle: "Bolt.new Review: Is It Ready for Real Apps?",
     metaDescription: "An honest Bolt.new review for 2026 — how StackBlitz's AI app builder works, pricing and tokens, what it nails, and where you still need a developer.",
     faq: [
       {
@@ -4177,7 +4177,7 @@ Explore our [software development services](/services), see our [Portfolio](/por
   },
   {
     slug: "how-to-download-zip-file-from-replit",
-    title: "How to Download a ZIP File From Replit (3 Methods, 2026 Guide)",
+    title: "How to Download a ZIP File From Replit (3 Methods)",
     excerpt:
       "Three ways to download your Replit project as a ZIP file: the file tree menu, a one-line Shell command, and GitHub. Plus what's inside the ZIP and how to run it locally.",
     content: `
@@ -4538,7 +4538,7 @@ If your team wants to connect an AI assistant to its CRM or enquiry process, sha
   },
   {
     slug: "connect-vercel-app-godaddy-domain",
-    title: "How to Connect a GoDaddy Domain to Vercel (2026 Step-by-Step Guide)",
+    title: "How to Connect a GoDaddy Domain to Vercel (Step-by-Step Guide)",
     excerpt:
       "Step-by-step guide to pointing your GoDaddy domain to a Vercel deployment — including DNS records, SSL, and fixing propagation issues.",
     content: `
@@ -4788,7 +4788,7 @@ Explore our [software development services](/services), see our [Portfolio](/por
   },
   {
     slug: "how-to-setup-cloudflare-dns",
-    title: "How to Set Up Cloudflare DNS: Complete Step-by-Step Guide (2026)",
+    title: "How to Set Up Cloudflare DNS: Complete Step-by-Step Guide",
     excerpt:
       "Learn how to set up Cloudflare DNS — from adding your site and updating nameservers, to configuring SSL, security, and performance settings.",
     content: `
@@ -5030,7 +5030,7 @@ Explore our [software development services](/services), see our [Portfolio](/por
     author: { name: "Amex Technology Team", url: "https://amextechnology.com/about" },
     updatedAt: "2026-12-03",
     keywords: ["Cloudflare", "DNS", "Security", "Performance", "Cloudflare DNS setup", "nameservers"],
-    metaTitle: "How to Set Up Cloudflare DNS: Step-by-Step Guide (2026)",
+    metaTitle: "How to Set Up Cloudflare DNS: Step-by-Step Guide",
     metaDescription: "Set up Cloudflare DNS from scratch: add your site, update nameservers, configure SSL/TLS, security, and performance. Full 2026 walkthrough.",
     faq: [
       {
@@ -5168,7 +5168,7 @@ If you're planning a first business website in Ahmedabad, send Amex a short desc
   },
   {
     slug: "how-to-setup-resend-email",
-    title: "How to Set Up Resend Transactional Email in Next.js (2026 Guide)",
+    title: "How to Set Up Resend Transactional Email in Next.js",
     excerpt:
       "Complete guide to setting up Resend — from domain verification and DNS records to sending your first email with Next.js and React Email templates.",
     content: `
@@ -5503,7 +5503,7 @@ If you're building a product that needs reliable email, explore our [web develop
     author: { name: "Amex Technology Team", url: "https://amextechnology.com/about" },
     updatedAt: "2026-12-03",
     keywords: ["Resend", "Email", "Next.js", "Transactional Email", "SPF DKIM DMARC", "React Email"],
-    metaTitle: "How to Set Up Resend Email in Next.js (2026 Guide)",
+    metaTitle: "How to Set Up Resend Email in Next.js",
     metaDescription: "Set up Resend in Next.js: the DKIM, SPF and DMARC records to add, a Sending access API key, and sending React Email templates from a route.",
     faq: [
       {
@@ -5530,7 +5530,7 @@ If you're building a product that needs reliable email, explore our [web develop
   },
   {
     slug: "connect-nextjs-react-with-supabase",
-    title: "How to Connect Next.js with Supabase: Auth, Database & Real-Time (2026)",
+    title: "How to Connect Next.js with Supabase: Auth, Database & Real-Time",
     excerpt:
       "A comprehensive guide to integrating Supabase with Next.js or React — covering database queries, authentication, Row Level Security, and real-time subscriptions.",
     content: `
@@ -6017,7 +6017,7 @@ Explore our [web app development](/services/web-development) and [SaaS developme
   },
   {
     slug: "how-to-connect-github-with-lovable",
-    title: "How to Connect GitHub With Lovable (2026 Step-by-Step Guide)",
+    title: "How to Connect GitHub With Lovable (Step-by-Step Guide)",
     excerpt:
       "Sync your Lovable project to GitHub in a few clicks — set up two-way sync, work locally, and keep real version control. A clear step-by-step guide.",
     content: `
@@ -6211,7 +6211,7 @@ Explore our [software development services](/services), see our [Portfolio](/por
   },
   {
     slug: "how-to-connect-custom-domain-with-lovable",
-    title: "How to Connect a Custom Domain to Lovable (2026 Step-by-Step Guide)",
+    title: "How to Connect a Custom Domain to Lovable (Step-by-Step Guide)",
     excerpt:
       "Point your custom domain to a Lovable project — publish, connect the domain, set the DNS records, and enable HTTPS. A clear step-by-step walkthrough.",
     content: `
