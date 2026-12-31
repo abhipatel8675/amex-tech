@@ -34,3 +34,36 @@ const expanded=listing({...p,preview_description:"Brief",description:fullDescrip
 assert.equal(expanded.brief,fullDescription)
 assert.equal(expanded.preview,"Brief")
 assert.equal(listing({...p,preview_description:"Short"},Date.now()).brief,"Short")
+
+
+// Actual Dec 30 alert: public ID and release-time analysis, not a synthetic buyer.
+const observed={id:40890574,title:"Gmail Account Recovery Assistance",status:"active",seo_url:"account-management/Gmail-Account-Recovery-Assistance-40890574",submitdate:1798674224,
+ preview_description:"I need assistance recovering access to my personal Gmail account after forgetting my password. Pleas",
+ description:"I need assistance recovering access to my personal Gmail account after forgetting my password. Please guide me through the legitimate Gmail account recovery process and help identify any available recovery options while keeping my information secure."};
+const reportTime=Date.parse("2026-12-30T23:48:00Z");
+const {listingExclusion,traceFreelancerId,freelancerQuerySummary}=await import("../src/lib/prospects/freelancer.ts");
+assert.equal(listingExclusion(observed,reportTime),"outside_service_keywords");
+assert.equal(listingExclusion(observed,reportTime,true),null);
+assert.equal(listing(observed,reportTime),null);
+let seen=new Set();
+const scoped={...p,submitdate:Math.floor(reportTime/1000)-60};
+const traced=await searchFreelancer(reportTime,async url=>{
+ const q=url.searchParams.get("query");seen.add(q);
+ assert.equal(url.searchParams.get("limit"),"50");
+ if(q==="SEO")return new Response("",{status:429});
+ if(q==="web hosting")return Response.json({status:"success",result:{projects:Array.from({length:50},(_,i)=>({...scoped,id:i+100}))}});
+ if(q==="website")return Response.json({status:"success",result:{projects:[observed,scoped,scoped]}});
+ if(q==="mobile app")return Response.json({status:"success",result:{projects:[scoped]}});
+ return Response.json({status:"success",result:{projects:[]}});
+});
+assert.equal(seen.size,15);
+assert.equal(traced.total,15);
+assert.equal(traced.failed,1);
+assert.equal(traced.items.length,51);
+assert(!traced.items.some(x=>x.id===observed.id));
+const traces=traceFreelancerId(traced.queries,observed.id);
+assert.deepEqual(traces.find(q=>q.query==="website").matches,[{id:observed.id,rank:1,reason:"outside_service_keywords"}]);
+assert.equal(traces.find(q=>q.query==="SEO").status,"rate_limited");
+assert.equal(traces.find(q=>q.query==="web hosting").capped,true);
+assert.equal(traces.find(q=>q.query==="web hosting").matches.length,0);
+assert.equal(freelancerQuerySummary(traced.queries).find(q=>q.query==="website").excluded,1);

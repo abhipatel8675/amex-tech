@@ -27,7 +27,7 @@ const engine = load("engine",{"./ai":ai});
 const post = {id:1,platform:"linkedin",origin:"auto",status:"pending_ai",ai_attempts:2,ai:{}};
 let reads = 0;
 const db = {from:()=>({
-  select(){return this},eq(){return this},lt(){return this},order(){return this},
+  select(){return this},eq(){return this},or(){return this},order(){return this},
   limit(){
     assert.ok(++reads < 6, "Must stop after configuration failure");
     return {data: post.status==="pending_ai" ? [post] : []};

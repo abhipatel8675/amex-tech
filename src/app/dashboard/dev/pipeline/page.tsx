@@ -5,6 +5,7 @@ import { currentUser } from "@/lib/access";
 import { localReview, readReview } from "@/lib/localOutreach";
 import { qualify } from "./qualify";
 import { freelancerFeed } from "@/lib/prospects/freelancerCache";
+import { freelancerQuerySummary } from "@/lib/prospects/freelancer";
 import {
   remotive,
   remoteOk,
@@ -24,7 +25,7 @@ export default async function Pipeline() {
   if ((!localReview && process.env.NODE_ENV!=="production")) notFound();
   if ((await currentUser())?.role !== "dev") redirect("/dashboard");
   const [
-    { report, stats, rows, checked, feedInfo },
+    { report, stats, rows, checked, feedInfo, freelancerDiagnostics },
     { drafts, pending, asOf },
   ] = await Promise.all([
     collectRequests(),
@@ -36,6 +37,7 @@ export default async function Pipeline() {
       todayCount={countDays(drafts)[dayKey(asOf)] ?? 0}
       checked={checked}
       feedInfo={feedInfo}
+      freelancerDiagnostics={freelancerDiagnostics}
       pending={pending.map(({id,account}) => ({id,account}))}
       existing={drafts.map(({id,account,stage,amount,period,description,version,budget}) => ({
         id, account, stage,
@@ -76,11 +78,13 @@ async function collectRequests() {
   >();
   let checked = 0;
   let feedInfo = "Freelancer feed unavailable";
+  let freelancerDiagnostics:ReturnType<typeof freelancerQuerySummary>=[];
   const feeds: Record<string, () => Promise<RawPost[]>> = {
     "WordPress Jobs": wordpressJobs,
     "Freelancer projects": async () => {
       const result = await freelancerFeed();
       checked = result.checked;
+      freelancerDiagnostics=freelancerQuerySummary(result.queries);
       feedInfo =
         result.fetched +
         " listings across " +
@@ -187,5 +191,5 @@ async function collectRequests() {
       question:
         "Check the mobile estimate form, confirm the business and decision-maker, and record a reproducible issue before drafting.",
     });
-  return { report, stats, rows, checked, feedInfo };
+  return { report, stats, rows, checked, feedInfo, freelancerDiagnostics };
 }

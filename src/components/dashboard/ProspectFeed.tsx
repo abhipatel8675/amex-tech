@@ -168,7 +168,7 @@ function PlatformSearch({name, cloud}:{name:"LinkedIn"|"Reddit"; cloud?: {
   </aside>;
 }
 
-function ProspectCard({ p, view, fresh, onDone, isDev, published, allowEmail = true }: { allowEmail?: boolean; published: PortfolioEntry[]; p: Prospect; view: FeedView; fresh: boolean; onDone: (msg?: string) => void; isDev: boolean }) {
+function ProspectCard({ p, view, fresh, onDone, isDev, published, allowEmail = true, currentRunId }: { currentRunId?:string; allowEmail?: boolean; published: PortfolioEntry[]; p: Prospect; view: FeedView; fresh: boolean; onDone: (msg?: string) => void; isDev: boolean }) {
   const jobApplication = p.community === LINKEDIN_CONTRACTS || p.community === LINKEDIN_REACTIONS;
   const text = [p.title,p.body].join("\n");
   const mode=voiceFor(text,p.ai?.audience??audienceFor(text));
@@ -236,6 +236,12 @@ function ProspectCard({ p, view, fresh, onDone, isDev, published, allowEmail = t
           {fresh && <span className="font-bold text-[#7A5807]">NEW</span>}
           <span className="ml-auto text-xs text-slate-600" title={p.posted_at ?? p.created_at}>{p.posted_at ? "Posted "+ago(p.posted_at) : "Post date unknown · Saved "+ago(p.created_at)}</span>
         </div>
+        {p.platform==="linkedin"&&p.origin==="auto"&&<div className="mt-1 flex flex-wrap gap-2 text-xs text-slate-600">
+          <span>{p.discovery_run_id?(p.discovery_run_id===currentRunId?"Current search":"Earlier search")+" · Run "+p.discovery_run_id:"Previously saved · run not recorded"}</span>
+          {p.discovered_at&&<span>Discovered {new Date(p.discovered_at).toLocaleString()}</span>}
+          {p.qualified_at&&<span>Screened {new Date(p.qualified_at).toLocaleString()}</span>}
+          {p.visible_at&&<span>Released to feed {new Date(p.visible_at).toLocaleString()}</span>}
+        </div>}
         {p.title && <h2 className="mt-3 break-words text-lg font-semibold leading-snug text-slate-950">{p.title}</h2>}
         <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-slate-600">
         <strong className="text-slate-800">{match.service}</strong>
@@ -734,6 +740,19 @@ export default function ProspectFeed({ isDev, published, linkedinOnly = false }:
         </p>
         {linkedInNotice && <p className="mt-1 text-sm text-slate-600">{linkedInNotice}</p>}
       </form>}
+      {linkedinOnly && ["new","contracts","reactions"].includes(q.view) && <section className="mb-4 rounded-xl border border-slate-200 bg-white p-4 text-sm" aria-label="LinkedIn search diagnostics">
+        <h2 className="font-semibold">LinkedIn search diagnostics</h2>
+        {viewRun ? <>
+          <p>Run {viewRun.id} · {viewRun.apify_run_id?"Provider "+viewRun.apify_run_id:"Provider confirmation pending"} · {viewRun.status}</p>
+          <p>Started {new Date(viewRun.created_at).toLocaleString()} · Finished {viewRun.finished_at?new Date(viewRun.finished_at).toLocaleString():"Not recorded"} · Last success {viewRun.lastSuccess?new Date(viewRun.lastSuccess).toLocaleString():"Not recorded"}</p>
+          <p>{viewRun.found} returned · {viewRun.kept} newly saved {viewRun.diagnostics?<>· {viewRun.diagnostics.rejected} excluded before AI · {viewRun.diagnostics.duplicateInRun+viewRun.diagnostics.duplicateExisting} duplicate results</>:<>· detailed historical exclusions not recorded</>}</p>
+          {viewRun.cohort?<p>{viewRun.cohort.pending} pending screening · {viewRun.cohort.rejected} rejected by screening · {viewRun.cohort.qualified} screened · {viewRun.cohort.everVisible} released to the feed (not necessarily still visible)</p>:<p>Exact cohort screening counts unavailable; this run may predate tracking.</p>}
+          {viewRun.error&&<p role="alert">Last run error: {viewRun.error}</p>}
+          <details><summary>Actual query, filters and exclusion counts</summary><pre className="whitespace-pre-wrap break-all">{JSON.stringify(viewRun.search_criteria??"Not recorded",null,2)}</pre>{viewRun.diagnostics&&<p>Invalid provider records {viewRun.diagnostics.returned-viewRun.diagnostics.normalized} · Date exclusions {viewRun.diagnostics.staleOrUnknownDate} · Scope exclusions {viewRun.diagnostics.outsideScope}</p>}</details>
+        </>:<p>No recorded search for this view.</p>}
+        <label className="mt-2 flex gap-2 items-center"><input type="checkbox" checked={Boolean(q.currentRunOnly)} onChange={e=>setQ({...q,currentRunOnly:e.target.checked})}/>Only show newly saved results from this search</label>
+        <p className="text-xs text-slate-600">Current view: {q.currentRunOnly?"current search cohort only":"saved eligible posts from current and previous searches"}. {visible.length} shown after view filters. A zero in this list does not prove a zero-result provider run.</p>
+      </section>}
       {freelancer?<FreelancerProjects ref={freelancerRefresh}/>:linkedInSearchOnly?null:<>
 
       {q.view==="shortlist" && <div className="mb-4 p-4 border rounded-xl border-indigo-100 bg-indigo-50 text-sm text-indigo-950">
@@ -819,7 +838,7 @@ export default function ProspectFeed({ isDev, published, linkedinOnly = false }:
 
       <div className="space-y-3">
         {visible.map((p) => (
-          <ProspectCard allowEmail={!linkedinOnly} published={published} key={q.view + p.id} p={p} view={q.view==="history"?(p.status==="sent"||p.status==="replied"||p.status==="new"?p.status:"skipped"):q.view==="shortlist"||contractsOnly||reactionsOnly?"new":q.view} fresh={fresh.has(p.id)} isDev={isDev} onDone={done} />
+          <ProspectCard currentRunId={viewRun?.id} allowEmail={!linkedinOnly} published={published} key={q.view + p.id} p={p} view={q.view==="history"?(p.status==="sent"||p.status==="replied"||p.status==="new"?p.status:"skipped"):q.view==="shortlist"||contractsOnly||reactionsOnly?"new":q.view} fresh={fresh.has(p.id)} isDev={isDev} onDone={done} />
         ))}
         {loaded && !visible.length && !error && (
           <p className="text-sm text-slate-500 bg-white border border-dashed border-slate-300 rounded-xl p-8 text-center">

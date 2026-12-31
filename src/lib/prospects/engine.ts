@@ -26,23 +26,44 @@ export function passesKeywords(p: RawPost, s: ProspectSettings): boolean {
 
 // Inserts new posts, skipping URLs already stored. Returns how many were new.
 // Job-board posts are already filtered to project and contract roles, so they skip the keyword gate.
-export async function storePosts(db: SupabaseClient, posts: RawPost[], s: ProspectSettings, skipKeywords = false): Promise<number> {
+export type RunDiagnosticCounts={returned:number; normalized:number; rejected:number; staleOrUnknownDate:number; outsideScope:number; duplicateInRun:number; duplicateExisting:number; saved:number};
+type RunContext={id:string; discoveredAt:string; counts:RunDiagnosticCounts};
+export async function storePosts(db: SupabaseClient, posts: RawPost[], s: ProspectSettings, skipKeywords = false, run?:RunContext): Promise<number> {
   const now = Date.now();
-  const seen = new Set<string>();
-  const keep = posts.filter((p) => {
-    if (!freshPost(p.posted_at,now) || !companyFit([p.title,p.body].join("\n"),p.community==="Freelancer Contests")) return false;
-    if (!/^https?:\/\//i.test(p.url) || seen.has(p.url)) return false;
-    seen.add(p.url);
-    return skipKeywords || passesKeywords(p, s);
+  const seen = new Set<string>(), identities=new Set<string>();
+  const counts=run?.counts;
+  let keep = posts.filter((p) => {
+    if(!freshPost(p.posted_at,now)){if(counts)counts.staleOrUnknownDate++;return false;}
+    if(!companyFit([p.title,p.body].join("\n"),p.community==="Freelancer Contests")){if(counts)counts.outsideScope++;return false;}
+    if (!/^https?:\/\//i.test(p.url)){if(counts)counts.outsideScope++;return false;}
+    const identity=p.platform==="linkedin" && p.external_id ? p.external_id : "";
+    if(seen.has(p.url)||(identity&&identities.has(identity))){if(counts)counts.duplicateInRun++;return false;}
+    if(!skipKeywords&&!passesKeywords(p,s)){if(counts)counts.outsideScope++;return false;}
+    seen.add(p.url);if(identity)identities.add(identity);
+    return true;
   });
+  // Existing source IDs can arrive under a different canonical LinkedIn URL.
+  // Don't overwrite or merge historical/cross-source records blindly.
+  if(run && identities.size){
+    const {data,error}=await db.from("prospects").select("external_id,discovery_run_id").eq("platform","linkedin").in("external_id",[...identities]);
+    if(error)throw Error("Could not verify existing LinkedIn source identities.");
+    const existing=new Set((data??[]).filter(row=>row.discovery_run_id!==run.id).map(row=>row.external_id));
+    const existingCount=keep.filter(p=>p.external_id&&existing.has(p.external_id)).length;
+    counts!.duplicateExisting+=existingCount;
+    keep=keep.filter(p=>!p.external_id||!existing.has(p.external_id));
+  }
   if (!keep.length) return 0;
+  const screening=aiConfigured();
   const { data, error } = await db
     .from("prospects")
-    // Without an AI key, show posts unscored rather than holding them for screening.
-    .upsert(keep.map((p) => ({ ...p, ...initialReview(p.title,p.body,p.platform), ...([LINKEDIN_CONTRACTS, LINKEDIN_REACTIONS].includes(p.community ?? "") ? { draft: null } : {}), origin: "auto", status: aiConfigured() ? "pending_ai" : "new" })), { onConflict: "url", ignoreDuplicates: true })
+    .upsert(keep.map((p) => ({ ...p, ...initialReview(p.title,p.body,p.platform), ...([LINKEDIN_CONTRACTS, LINKEDIN_REACTIONS].includes(p.community ?? "") ? { draft: null } : {}), origin: "auto", status:screening ? "pending_ai" : "new",
+      ...(run?{discovery_run_id:run.id,discovered_at:run.discoveredAt,...(!screening?{visible_at:run.discoveredAt}:{})}:{})
+    })), { onConflict: "url", ignoreDuplicates: true })
     .select("id");
   if (error) throw new Error(error.message);
-  return data?.length ?? 0;
+  const saved=data?.length??0;
+  if(counts)counts.duplicateExisting+=keep.length-saved;
+  return saved;
 }
 
 // ---------- Scheduling ----------
@@ -96,13 +117,15 @@ export async function requestLinkedInSearch(db: SupabaseClient, s: ProspectSetti
   if (spend + maxChargeUsd > s.monthlyBudgetUsd) return "The run limit exceeds the remaining prospecting budget.";
 
   const { data: reservation, error } = await db.from("prospect_runs").insert({
-    source: "linkedin", status: "running", cost_usd: maxChargeUsd, search_kind: searchKind
+    source: "linkedin", status: "running", cost_usd: maxChargeUsd, search_kind: searchKind, search_criteria: input
   }).select("id").single();
   if (error?.code === "23505") return "A LinkedIn search is already running.";
   if (error || !reservation) throw new Error("Could not reserve a LinkedIn search.");
 
   // Keep the reservation on uncertain provider or database failures to prevent a duplicate paid run.
-  const runId = await startApifyRun("linkedin", actor, input, maxChargeUsd);
+  let runId:string;
+  try {runId=await startApifyRun("linkedin", actor, input, maxChargeUsd);}
+  catch(err){await db.from("prospect_runs").update({error:err instanceof Error?err.message.slice(0,300):"Provider start unconfirmed"}).eq("id",reservation.id);throw err;}
   const { error: updateError } = await db.from("prospect_runs").update({ apify_run_id: runId }).eq("id", reservation.id);
   if (updateError) throw new Error("Could not record the LinkedIn search.");
   return "Cloud search started. Drafts will appear here after screening.";
@@ -111,15 +134,30 @@ export async function requestLinkedInSearch(db: SupabaseClient, s: ProspectSetti
 async function finishRun(db:SupabaseClient,s:ProspectSettings,source:"x"|"linkedin",id:string,state:Awaited<ReturnType<typeof collectApifyRun>>, searchKind: string | null){
   const reactions = source === "linkedin" && searchKind === "reactions";
   const contracts = source === "linkedin" && searchKind === "contract";
+  const discoveredAt=new Date().toISOString();
   const posts = state.items.map(item => reactions ? normalizeLinkedInReaction(item) : normalizeApifyItem(source, item))
-    .filter((post): post is RawPost => post !== null && (source !== "linkedin" || Boolean(post.posted_at && Date.parse(post.posted_at) <= Date.now() + 60000)));
+    .filter((post): post is RawPost => post !== null);
   const candidates = reactions || contracts
     ? posts.filter(post => (reactions ? isRemoteHiring : isLinkedInContract)(post.body ?? ""))
       .map(post => ({ ...post, community: reactions ? LINKEDIN_REACTIONS : LINKEDIN_CONTRACTS }))
     : posts;
-  const kept = state.status === "done" ? await storePosts(db, candidates, s, reactions || contracts) : 0;
+  const counts:RunDiagnosticCounts={returned:state.items.length,normalized:posts.length,rejected:0,staleOrUnknownDate:0,outsideScope:posts.length-candidates.length,
+    duplicateInRun:0,duplicateExisting:0,saved:0};
+  let kept=state.status === "done" ? await storePosts(db, candidates, s, reactions || contracts, source==="linkedin"?{id,discoveredAt,counts}:undefined) : 0;
+  if(source==="linkedin"&&state.status==="done"){
+    // Webhook and cron may collect the same provider run concurrently; the
+    // actual attributed cohort, not the winner's insert response, determines saved.
+    const cohort=await db.from("prospects").select("id",{count:"exact",head:true}).eq("discovery_run_id",id);
+    if(cohort.error||cohort.count===null)throw Error("Could not verify LinkedIn run cohort.");
+    kept=cohort.count;
+    counts.saved=kept;
+    counts.duplicateExisting=Math.max(0,counts.normalized-counts.outsideScope-counts.staleOrUnknownDate-counts.duplicateInRun-kept);
+  }
+  counts.rejected=counts.returned-counts.normalized+counts.staleOrUnknownDate+counts.outsideScope;
   const cost = Math.max(state.usageUsd, state.items.length * (reactions ? 0.002 : s[source].pricePerItem));
-  const {error}=await db.from("prospect_runs").update({status:state.status,found:state.items.length,kept,cost_usd:cost,error:state.error??null}).eq("id",id).eq("status","running");
+  const {error}=await db.from("prospect_runs").update({status:state.status,found:state.items.length,kept,cost_usd:cost,error:state.error??null,
+    ...(source==="linkedin"?{finished_at:discoveredAt,diagnostics:counts}:{})
+  }).eq("id",id).eq("status","running");
   if(error)throw error;
   return kept;
 }
@@ -247,10 +285,11 @@ export async function classifyPending(db: SupabaseClient, s: ProspectSettings, d
   while (Date.now() < deadline - 8000) {
     const query=db.from("prospects").select("*").eq("status","pending_ai");
     if(onlyPlatform)query.eq("platform",onlyPlatform);
-    const { data } = await query
-      .lt("ai_attempts", 3)
+    const { data,error } = await query
+      .or("screening_retry_at.is.null,screening_retry_at.lte."+new Date().toISOString())
       .order("created_at", { ascending: false })
       .limit(3);
+    if(error)throw Error("Could not query pending screening: "+error.message);
     const batch = (data as Prospect[]) ?? [];
     if (!batch.length) break;
     let unavailable = false;
@@ -261,10 +300,11 @@ export async function classifyPending(db: SupabaseClient, s: ProspectSettings, d
           const c = await classifyProspect(p, s, timeout);
           // Hand-added posts always reach the feed; the AI only drafts for them.
           const status = p.origin === "manual" || c.ai.is_buyer ? "new" : "filtered";
-          await db.from("prospects").update({ ai: c.ai, score: c.score, draft: c.draft ?? (c.ai.is_buyer ? p.draft : null), status, ai_attempts: p.ai_attempts + 1 }).eq("id", p.id).eq("status","pending_ai");
+          const {error:updateError}=await db.from("prospects").update({ ai: c.ai, score: c.score, draft: c.draft ?? (c.ai.is_buyer ? p.draft : null), status, ai_attempts: Math.min(32767,p.ai_attempts + 1), screening_retry_at:null, qualified_at:new Date().toISOString(), ...(status==="new"?{visible_at:new Date().toISOString()}:{}) }).eq("id", p.id).eq("status","pending_ai");
+          if(updateError)throw Error("Could not save screening outcome: "+updateError.message);
           done++;
         } catch (err) {
-          const attempts = p.ai_attempts + 1;
+          const attempts = Math.min(32767,p.ai_attempts + 1);
           const msg = err instanceof Error ? err.message : String(err);
           // A missing model is a configuration problem, not a verdict on the post.
           if (err instanceof ScreeningUnavailable) {
@@ -274,10 +314,10 @@ export async function classifyPending(db: SupabaseClient, s: ProspectSettings, d
             }).eq("id", p.id).eq("status", "pending_ai");
             return;
           }
-          // Never promote a failed automatic review into the sales queue.
+          // Transient review failures are not qualification decisions. Retry with a bounded backoff.
           await db
             .from("prospects")
-            .update({ ai_attempts: attempts, ai: { ...p.ai, error: msg }, ...(attempts >= 3 ? { status: p.origin==="manual" ? "new" : "filtered" } : {}) })
+            .update({ ai_attempts: attempts, ai: { ...p.ai, error: msg }, screening_retry_at:new Date(Date.now()+Math.min(3600000,60000*2**Math.min(attempts,6))).toISOString() })
             .eq("id", p.id).eq("status","pending_ai");
         }
       }),

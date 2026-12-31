@@ -37,7 +37,7 @@ const clean = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? 
 
 export type FeedView = "reactions" | "contracts" | "history" | "shortlist" | "new" | "followup" | "sent" | "replied" | "skipped";
 
-export type FeedQuery = { latestLinkedInOnly?: boolean; jobSource?:string; recent?:boolean; search?:string; view: FeedView; platform: Platform | "all"; maxAgeHours: number; minScore: number };
+export type FeedQuery = { currentRunOnly?:boolean; latestLinkedInOnly?: boolean; jobSource?:string; recent?:boolean; search?:string; view: FeedView; platform: Platform | "all"; maxAgeHours: number; minScore: number };
 
 export type FeedStats = {
   availability: Partial<Record<Platform,string>>;
@@ -50,7 +50,7 @@ export type FeedStats = {
   waitingForAi: number;
   apifySpend: number;
   apifyBudget: number;
-  latestLinkedInRun: { created_at: string; status: string; found: number; kept: number; error: string | null } | null;
+  latestLinkedInRun: { id:string; apify_run_id:string|null; created_at:string; finished_at:string|null; status:string; found:number; kept:number; error:string|null; search_criteria:Record<string,unknown>|null; diagnostics:import("@/lib/prospects/engine").RunDiagnosticCounts|null; lastSuccess:string|null; cohort:{pending:number;rejected:number;qualified:number;everVisible:number}|null } | null;
   lastRuns: { source: string; created_at: string; status: string; kept: number; error: string | null }[];
 };
 
@@ -69,7 +69,16 @@ export async function listProspects(q: FeedQuery): Promise<{ items: Prospect[]; 
   const today = pacificDay();
   const dayStart = startOfPacificDayIso();
 
+  const linkedInView=q.platform==="linkedin"&&["new","contracts","reactions"].includes(q.view);
+  const searchKind=q.view==="reactions"?"reactions":q.view==="contracts"?"contract":"buyer";
+  const [linkedInRun,linkedInSuccess]=await Promise.all(linkedInView?[
+    db.from("prospect_runs").select("id,apify_run_id,created_at,finished_at,status,found,kept,error,search_criteria,diagnostics").eq("source","linkedin").eq("search_kind",searchKind).order("created_at",{ascending:false}).limit(1).maybeSingle(),
+    db.from("prospect_runs").select("created_at,finished_at").eq("source","linkedin").eq("search_kind",searchKind).eq("status","done").order("created_at",{ascending:false}).limit(1).maybeSingle()
+  ]:[Promise.resolve({data:null,error:null}),Promise.resolve({data:null,error:null})]);
+  if(linkedInRun.error||linkedInSuccess.error)throw Error("Could not load LinkedIn run diagnostics.");
+  const run=linkedInRun.data;
   let query = db.from("prospects").select("*").limit(150);
+  if(linkedInView&&q.currentRunOnly)query=query.eq("discovery_run_id",run?.id??"00000000-0000-0000-0000-000000000000");
   if (q.platform !== "all" && PLATFORMS.includes(q.platform)) query = query.eq("platform", q.platform);
   if(q.platform==="jobboard" && q.jobSource && /^[a-zA-Z0-9 .-]{1,40}$/.test(q.jobSource)){
     query=query.or("community.eq."+q.jobSource+",community.like."+q.jobSource+" · %");
@@ -103,7 +112,7 @@ export async function listProspects(q: FeedQuery): Promise<{ items: Prospect[]; 
   const { data, error } = await query;
   if (error) throw new Error(error.message);
 
-  const [found, sent, replied, skipped, due, waiting, runs, linkedInRun, spend] = await Promise.all([
+  const [found, sent, replied, skipped, due, waiting, runs, spend] = await Promise.all([
     db.from("prospects").select("id", { count: "exact", head: true }).gte("created_at", dayStart).not("status", "in", "(pending_ai,filtered)"),
     db.from("prospects").select("platform").gte("sent_at", dayStart),
     db.from("prospects").select("id", { count: "exact", head: true }).gte("replied_at", dayStart),
@@ -111,13 +120,15 @@ export async function listProspects(q: FeedQuery): Promise<{ items: Prospect[]; 
     db.from("prospects").select("id", { count: "exact", head: true }).eq("status", "sent").lte("follow_up_at", today),
     db.from("prospects").select("id", { count: "exact", head: true }).eq("status", "pending_ai"),
     db.from("prospect_runs").select("source, created_at, status, kept, error").order("created_at", { ascending: false }).limit(20),
-    q.platform === "linkedin" && ["new","contracts","reactions"].includes(q.view)
-      ? db.from("prospect_runs").select("created_at, status, found, kept, error").eq("source", "linkedin")
-        .eq("search_kind", q.view === "reactions" ? "reactions" : q.view === "contracts" ? "contract" : "buyer").order("created_at", { ascending: false }).limit(1).maybeSingle()
-      : Promise.resolve({ data: null }),
     apifySpendThisMonth(db),
   ]);
 
+  let cohort:NonNullable<FeedStats["latestLinkedInRun"]>["cohort"]=null;
+  if(run?.diagnostics){
+    const base=()=>db.from("prospects").select("id",{count:"exact",head:true}).eq("discovery_run_id",run.id);
+    const [pending,rejected,qualified,visible]=await Promise.all([base().eq("status","pending_ai"),base().eq("status","filtered"),base().not("qualified_at","is",null),base().not("visible_at","is",null)]);
+    if(![pending,rejected,qualified,visible].some(r=>r.error||r.count===null))cohort={pending:pending.count!,rejected:rejected.count!,qualified:qualified.count!,everVisible:visible.count!};
+  }
   const sentToday: Partial<Record<Platform, number>> = {};
   for (const r of sent.data ?? []) sentToday[r.platform as Platform] = (sentToday[r.platform as Platform] ?? 0) + 1;
   const latest = new Map<string, FeedStats["lastRuns"][number]>();
@@ -143,7 +154,7 @@ export async function listProspects(q: FeedQuery): Promise<{ items: Prospect[]; 
       waitingForAi: waiting.count ?? 0,
       apifySpend: spend,
       apifyBudget: s.monthlyBudgetUsd,
-      latestLinkedInRun: linkedInRun.data,
+      latestLinkedInRun: run?{...run,lastSuccess:linkedInSuccess.data?.finished_at??linkedInSuccess.data?.created_at??null,cohort}:null,
       lastRuns: AUTO_SOURCES.map((src) => latest.get(src)).filter((r): r is FeedStats["lastRuns"][number] => Boolean(r)),
     },
   };
@@ -382,7 +393,7 @@ export async function sendBuyerEmail(id:string,version:string,recipient:string,m
   if(mode!=="company"||!validMessage(subject,body,mode))return {error:"Review the company subject and message."};
   const p=await getProspect(db,id);
   const text=[p.title,p.body].join("\n");
-  if(p.platform==="craigslist"||!recipient||invitation(text)!==recipient||p.ai?.is_buyer===false||analyzeRequest(text).blocked||
+  if((p.origin==="auto"&&!activeCompanyLead(p))||p.platform==="craigslist"||!recipient||invitation(text)!==recipient||p.ai?.is_buyer===false||analyzeRequest(text).blocked||
     voiceFor(text,p.ai?.audience??audienceFor(text))==="individual"||p.status!=="new"||p.updated_at!==version||p.buyer_email||p.sent_at)
     return {error:"Request unavailable for company email. Refresh and review the original."};
   const transport=buyerTransport();

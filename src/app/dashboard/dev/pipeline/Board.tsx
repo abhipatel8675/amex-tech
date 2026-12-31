@@ -24,7 +24,7 @@ import { byCompetition } from "@/lib/prospects/competition";
 import Art from "./Art";
 import { base } from "./Nav";
 import { useSearchParams, useRouter } from "next/navigation";
-import { lookupProject, refreshProjects } from "./refresh";
+import { diagnoseProject, lookupProject, refreshProjects } from "./refresh";
 import { RefreshCw } from "lucide-react";
 import {
   useTransition,
@@ -87,6 +87,7 @@ export default function Board({
   pending: allPending,
   checked,
   feedInfo,
+  freelancerDiagnostics,
   todayCount,
 }: {
   batchApproved: boolean;
@@ -97,6 +98,7 @@ export default function Board({
   checked: number;
   todayCount: number;
   feedInfo: string;
+  freelancerDiagnostics:ReturnType<typeof import("@/lib/prospects/freelancer").freelancerQuerySummary>;
   submitted: {
     account?:number;
     id: number;
@@ -189,6 +191,7 @@ export default function Board({
   const [found, setFound] = useState<Opportunity | null>(null);
   const [looking, lookup] = useTransition();
   const [lookupNote, explain] = useState("");
+  const [diagnostic,setDiagnostic]=useState<Awaited<ReturnType<typeof diagnoseProject>>|null>(null);
   const currentRows = found && String(found.projectId) === search.trim()
     ? [found, ...rows.filter(r=>r.projectId!==found.projectId)] : rows;
   const cards = [
@@ -460,7 +463,7 @@ export default function Board({
           aria-label="Search projects"
           placeholder="Search title, country or project ID…"
           value={search}
-          onChange={(e) => {setSearch(e.target.value);explain("");setFound(null)}}
+          onChange={(e) => {setSearch(e.target.value);explain("");setFound(null);setDiagnostic(null)}}
           disabled={looking}
         />
         {focused && /^[1-9]\d{0,11}$/.test(search.trim()) && <button className="outlineBtn" disabled={looking}
@@ -474,6 +477,10 @@ export default function Board({
               explain(result?"Loaded from Freelancer.":"No eligible active public project found for that ID.");
             }catch{explain("Freelancer lookup unavailable. Try again later.")}
           })}>{looking?"Checking…":"Look up ID"}</button>}
+        {focused && /^[1-9]\d{0,11}$/.test(search.trim()) && <button className="outlineBtn" disabled={looking} onClick={()=>lookup(async()=>{
+          setDiagnostic(null);explain("");
+          try{setDiagnostic(await diagnoseProject(Number(search.trim())));}catch{explain("Diagnostic unavailable. Try again later.");}
+        })}>Trace ID</button>}
         {lookupNote && <span role="status">{lookupNote}</span>}
         {focused && (
           <select
@@ -528,6 +535,12 @@ export default function Board({
           </button>
         )}
       </div>
+      {focused && diagnostic && <section className="panel p-4" aria-label="Project lookup diagnostics">
+        <h3 className="font-semibold">Project ID trace · {pacificTime(diagnostic.checked)}</h3>
+        <p role="status">{diagnostic.eligibility}</p>
+        <ul className="space-y-1">{diagnostic.queries.map(q=><li key={q.query}>{q.query}: {q.status!=="success"?q.status:q.matches.length?q.matches.map(m=>"rank "+m.rank+" · "+(m.reason??"passed listing filter")).join(", "):"not returned on this page"}{q.capped?" · cap reached":""} ({q.returned}/{q.pageLimit})</li>)}</ul>
+        <p>Current snapshot only, not historical evidence. The direct lookup tests current eligibility separately.</p>
+      </section>}
       {focused ? (
         <section className="projectOverview" aria-label="Project results">
           <div className="projectSummary">
@@ -544,6 +557,9 @@ export default function Board({
             <details className="competitionHelp">
               <summary>How projects are selected <ChevronDown size={15} aria-hidden /></summary>
               <p>{feedInfo} Select a title to see project details. Refresh pauses while the tab is hidden, a dialog is open or you’re editing.</p>
+              {freelancerDiagnostics.length>0 && <div className="overflow-auto"><table><thead><tr><th>Query</th><th>Returned</th><th>Passed listing filter</th><th>Excluded</th><th>Outcome</th></tr></thead><tbody>
+                {freelancerDiagnostics.map(q=><tr key={q.query}><td>{q.query}</td><td>{q.returned}/{q.pageLimit}</td><td>{q.passed}</td><td>{q.excluded}</td><td>{q.status==="success"?(q.capped?"Page cap reached":"Success"):q.status}</td></tr>)}
+              </tbody></table><p>Per-query results before cross-query deduplication and board qualification. A capped page is not a complete source search.</p></div>}
               <p>With 9 existing bids, yours would be 1 of 10. The 10% figure assumes a random choice. It ignores fit, reviews, timing and future bids. Counts come from the latest feed. Unknown counts appear last when sorted by competition.</p>
             </details>
           </div>

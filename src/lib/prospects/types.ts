@@ -58,6 +58,11 @@ export type Prospect = {
   id: string;
   created_at: string;
   updated_at: string;
+  discovery_run_id?:string|null;
+  discovered_at?:string|null;
+  qualified_at?:string|null;
+  visible_at?:string|null;
+  screening_retry_at?:string|null;
   platform: Platform;
   origin: "auto" | "manual";
   url: string;
