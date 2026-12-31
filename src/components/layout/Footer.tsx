@@ -142,13 +142,28 @@ export default function Footer() {
     setStatus("loading");
     setFeedback("");
     try {
-      const res = await fetch("/api/subscribe", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Something went wrong.");
+      const post = (url: string, payload: Record<string, string>) =>
+        fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: AbortSignal.timeout(12000),
+          body: JSON.stringify(payload),
+        })
+          .then(async (r) => r.ok && (await r.json()).success === true)
+          .catch(() => false);
+      // Web3Forms only accepts browser-side submissions, so the email goes from here.
+      const [stored, notified] = await Promise.all([
+        post("/api/subscribe", { email }),
+        post("https://api.web3forms.com/submit", {
+          access_key: "034118ee-2ebc-45db-813d-1d54e5dff988",
+          subject: `New newsletter subscriber — ${email}`,
+          from_name: "Amex Technology Newsletter",
+          replyto: email,
+          email,
+          message: `New newsletter subscription request from ${email}`,
+        }),
+      ]);
+      if (!stored && !notified) throw new Error("Could not subscribe. Please try again.");
       setStatus("success");
       setFeedback("You're subscribed.");
       setEmail("");
