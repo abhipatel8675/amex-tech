@@ -118,6 +118,7 @@ function LinkColumn({
 const FOOTER_SERVICE_SLUGS = [
   "web-development",
   "seo-services",
+  "social-media-marketing",
   "ai-services",
   "saas-development",
   "mobile-app-development",

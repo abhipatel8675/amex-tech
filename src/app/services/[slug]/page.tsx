@@ -12,7 +12,7 @@ import CTASection from "@/components/home/CTASection";
 import deck from "@/components/agency/showcase.module.css";
 import launch from "@/components/agency/launch-preview.module.css";
 import Breadcrumb from "@/components/ui/Breadcrumb";
-import { services } from "@/data/services";
+import { contactServiceHref, services } from "@/data/services";
 import { servicePages } from "@/data/servicePages";
 import { projects } from "@/data/projects";
 import { blogPosts } from "@/data/blog";
@@ -106,8 +106,8 @@ export default async function ServiceDetailPage({ params }: Props) {
                 <h1>{page.h1}</h1>
                 <p className={agencyStyles.intro}>{page.intro[0]}</p>
                 <div className={agencyStyles.actions}>
-                  <Link href={`/contact?service=${encodeURIComponent(service.title)}`} className={agencyStyles.button}>
-                    Get a free quote <ArrowRight size={16} aria-hidden="true" />
+                  <Link href={contactServiceHref(service.title)} className={agencyStyles.button}>
+                    {page.ctaLabel ?? "Get a free quote"} <ArrowRight size={16} aria-hidden="true" />
                   </Link>
                   <Link href="#deliverables" className={agencyStyles.outline}>What&apos;s included</Link>
                 </div>
@@ -197,7 +197,7 @@ export default async function ServiceDetailPage({ params }: Props) {
 
         {related.length > 0 && (
           <section id="related-work" className={`pb-12 max-w-5xl mx-auto px-6 ${deck.index}`}>
-            <h2 className="text-2xl font-bold mb-6">Related work</h2>
+            <h2 className="text-2xl font-bold mb-6">{page.relatedWorkLabel ?? "Related work"}</h2>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
               {related.map((p) => (
                 <Link

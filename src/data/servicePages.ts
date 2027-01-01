@@ -4,6 +4,8 @@ export type ServicePage = {
   metaTitle: string;
   metaDescription: string;
   h1: string;
+  ctaLabel?: string;
+  relatedWorkLabel?: string;
   // Answer-first opening: what it is, who it's for, how we do it.
   intro: string[];
   whoFor: string[];
@@ -368,6 +370,44 @@ export const servicePages: Record<string, ServicePage> = {
         answer:
           "Yes. AI assistants pull from search results and well-known websites, so pages that rank well and are mentioned elsewhere are also the ones AI tools recommend. Good SEO is the foundation of AI visibility.",
       },
+    ],
+  },
+
+  "social-media-marketing": {
+    metaTitle: "Social Media Marketing & Short-Form Content",
+    metaDescription: "Social media content planning, original branded posts and reels, approval workflows, scheduling and reporting for your business.",
+    h1: "Social media marketing and short-form content",
+    ctaLabel: "Discuss your content plan",
+    relatedWorkLabel: "See our social publishing work",
+    intro: [
+      "Amex Technology helps businesses build a consistent presence on the social platforms their customers use. We plan useful topics, create original branded posts and short-form videos, and agree a realistic review and publishing schedule with your team.",
+      "We can support the content workflow as well as the software behind it. Our Molar AI case study shows how we built a branded content and scheduling solution for dental practices. Platform performance depends on the audience, content and distribution; we do not promise a particular follower count.",
+    ],
+    whoFor: [
+      "Businesses that need a consistent social presence but have limited time",
+      "Founders and teams introducing a product or service to a new audience",
+      "Local businesses explaining what they do through useful posts and reels",
+      "Marketing teams that want a simpler planning and approval workflow",
+    ],
+    deliverables: [
+      { title: "Content strategy and calendar", body: "Research your audience and relevant topics; agree content themes, formats, channels and a practical calendar." },
+      { title: "Branded content and reels", body: "Original posts, captions and short-form video concepts aligned with your services and brand voice." },
+      { title: "Review and publishing workflow", body: "Agree who reviews, approves and publishes each piece. Scheduling and account management are included only when scoped and authorized." },
+      { title: "Performance reporting", body: "Measure available platform reach and engagement, and track enquiries separately where website or CRM attribution is available." },
+    ],
+    process: [
+      { title: "Understand your audience", body: "Agree the people, platforms, services and objectives you want content to support." },
+      { title: "Plan your content", body: "Build a calendar with specific topics, formats and sign-off responsibilities." },
+      { title: "Create and review", body: "Develop original, platform-appropriate content in your brand voice and review before publication." },
+      { title: "Measure and improve", body: "Review available performance indicators and adjust the next content plan based on evidence." },
+    ],
+    projectSlugs: ["molar-ai"],
+    blogSlugs: [],
+    faq: [
+      { question: "Do you manage social media accounts or just create content?", answer: "We can scope content creation, scheduling and account management separately. We agree the channels and who approves and publishes before starting." },
+      { question: "Can you create short-form videos and reels?", answer: "Yes. We build original concepts, captions and short-form content around your brand and audience, with review before publication." },
+      { question: "Do you guarantee viral reels or follower growth?", answer: "No. We track actual reach, engagement and enquiries where available, then use the results to improve the next content plan." },
+      { question: "Is advertising spend included?", answer: "No advertising spend or publishing permissions are assumed. We agree any paid campaign or account access separately." },
     ],
   },
 

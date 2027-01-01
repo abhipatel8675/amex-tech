@@ -119,6 +119,22 @@ export const services: Service[] = [
     image: "/images/services/answers-in-ai-search.webp",
   },
   {
+    slug: "social-media-marketing",
+    title: "Social Media Marketing & Content",
+    shortDesc: "Brand-specific social posts and short-form reels, with a content plan, approval workflow and reporting.",
+    description:
+      "We help businesses plan and create social content around what their customers care about. From branded posts and short-form video to scheduling and clear performance reports, we agree the right scope and approval process with your team.",
+    technologies: ["Content strategy", "Branded posts", "Short-form reels", "Content calendars", "Publishing workflows", "Performance reporting"],
+    benefits: [
+      "Content topics and a repeatable calendar built around your audience",
+      "Original branded posts, captions and short-form video",
+      "A review and approval process that fits your team",
+      "Reporting on reach, engagement and enquiries where data is available",
+    ],
+    accentColor: "#B8860B",
+    iconName: "MessageSquareQuote",
+  },
+  {
     slug: "crm-automation",
     title: "Automation",
     shortDesc: "Automatic follow-ups, lead routing, reminders and reports across GoHighLevel, HubSpot, email and your other tools, so routine work runs itself.",
@@ -188,3 +204,27 @@ export const services: Service[] = [
     aliases: ["maintenance-support"],
   },
 ];
+
+// Contact intake uses the same labels as the service directory and detail CTA.
+export const contactServiceOptions = [
+  ...services.map((service) => service.title),
+  "AI Operations Assistant",
+  "Hire Developers",
+  "Quick Bug Fix",
+  "Other / Not Sure",
+];
+
+const contactServiceAliases: Record<string, string> = {
+  "Law firm website": "Websites & Web Apps",
+  "Google Business Profile setup": "SEO, AEO & GEO",
+  Website: "Websites & Web Apps",
+};
+
+export function resolveContactService(raw: string | null): string {
+  if (!raw) return "";
+  return contactServiceOptions.includes(raw) ? raw : (contactServiceAliases[raw] ?? "");
+}
+
+export function contactServiceHref(title: string): string {
+  return `/contact?service=${encodeURIComponent(title)}`;
+}

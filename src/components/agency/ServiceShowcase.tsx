@@ -12,6 +12,7 @@ const capabilityFlows: Record<string, string[]> = {
   "crm-automation": ["New lead", "Assign", "Follow up"],
   "seo-services": ["Audit", "Improve", "Measure"],
   "aeo-services": ["Research", "Write answers", "Track visibility"],
+  "social-media-marketing": ["Plan", "Create & review", "Measure"],
   "ui-ux-design": ["Research", "Prototype", "Test"],
   "devops-deployment": ["Build", "Deploy", "Monitor"],
   "shopify-development": ["Design", "Build store", "Launch"],

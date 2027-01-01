@@ -3,25 +3,7 @@
 import { useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { Send, CheckCircle2 } from "lucide-react";
-import { services as listedServices } from "@/data/services";
-
-// Listed services plus "Quick Bug Fix", which isn't a listed service but is
-// what the blog fix CTAs and App Checker prefill.
-const services = [
-  ...listedServices.map((s) => s.title),
-  "AI Operations Assistant",
-  "Hire Developers",
-  "Quick Bug Fix",
-  "Other / Not Sure",
-];
-
-// Older links (local SEO pages, Website Grader emails) use these
-// service names; map them to an option in the list so the select is prefilled.
-const SERVICE_ALIASES: Record<string, string> = {
-  "Law firm website": "Websites & Web Apps",
-  "Google Business Profile setup": "SEO, AEO & GEO",
-  Website: "Websites & Web Apps",
-};
+import { contactServiceOptions as services, resolveContactService } from "@/data/services";
 
 const designPreview = process.env.NEXT_PUBLIC_AMEX_DESIGN_PREVIEW === "1";
 
@@ -65,11 +47,7 @@ function ContactFormWithParams() {
   const params = useSearchParams();
   const raw = params.get("service");
   const message = params.get("message");
-  const service = raw
-    ? services.includes(raw)
-      ? raw
-      : (SERVICE_ALIASES[raw] ?? "")
-    : "";
+  const service = resolveContactService(raw);
   return (
     <ContactFormFields
       key={`${raw}:${message}`}
